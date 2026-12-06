@@ -213,6 +213,13 @@
       gap: 10px;
     }
 
+    .summary-box {
+      background: #f9fafb;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+    }
+
     .summary-row {
       display: flex;
       align-items: center;
@@ -242,9 +249,56 @@
     .triangle-icon.open { transform: rotate(90deg); }
 
     .income-drawer {
-      margin-top: 8px;
-      padding-top: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px dashed var(--border);
+    }
+
+    /* 支出カード別内訳ドロワー */
+    .card-breakdown-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .card-breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    .card-calc-summary {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+    }
+
+    .card-calc-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card-calc-net {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--primary-soft);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
     }
 
     /* スワイプ削除対応リストアイテム */
@@ -904,6 +958,15 @@
       font-weight: 700;
     }
 
+    .badge-card {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
     /* トースト通知 */
     .toast {
       position: fixed;
@@ -948,15 +1011,15 @@
         <div class="hero-amount" id="homeTotalAssets">¥0</div>
       </div>
 
-      <!-- 今月の家計簿 -->
+      <!-- 今月の家計簿（左に「今月の家計簿」、右にカレンダー） -->
       <div class="card">
         <div class="card-header">
+          <div class="card-title">今月の家計簿</div>
           <button class="month-trigger" id="homeMonthTrigger">
             <span id="homeMonthLabel">12月</span>
             <span>▼</span>
             <input type="month" id="homeMonthPicker" />
           </button>
-          <span style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">今月の家計簿</span>
         </div>
 
         <!-- タップで拡大する支出円グラフ -->
@@ -967,7 +1030,7 @@
 
         <div class="kakeibo-rows">
           <!-- 収入（三角矢印タップで内訳＋銀行口座残高を展開） -->
-          <div style="background: #f9fafb; border-radius: 12px; border: 1px solid var(--border); padding: 11px 13px;">
+          <div class="summary-box">
             <div class="summary-row clickable" id="toggleIncomeDrawer" style="border: none; padding: 0; background: transparent;">
               <div class="summary-row-left">
                 <span>収入・銀行口座残高</span>
@@ -982,12 +1045,30 @@
             </div>
           </div>
 
-          <!-- 支出 -->
-          <div class="summary-row">
-            <div class="summary-row-left">
-              <span>支出</span>
+          <!-- 支出（タップでクレジットカード別内訳＋カード支払い差し引き額を展開） -->
+          <div class="summary-box">
+            <div class="summary-row clickable" id="toggleExpenseDrawer" style="border: none; padding: 0; background: transparent;">
+              <div class="summary-row-left">
+                <span>支出</span>
+                <span class="triangle-icon" id="expenseTriangle">▶</span>
+              </div>
+              <div style="font-weight: 800; color: var(--expense); font-variant-numeric: tabular-nums;" id="homeExpenseTotal">¥0</div>
             </div>
-            <div style="font-weight: 800; color: var(--expense); font-variant-numeric: tabular-nums;" id="homeExpenseTotal">¥0</div>
+
+            <div class="income-drawer" id="expenseDrawer" style="display: none;">
+              <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 8px;">クレジットカード別 支払い合計</div>
+              <div class="card-breakdown-list" id="cardExpenseBreakdownList"></div>
+              <div class="card-calc-summary">
+                <div class="card-calc-line">
+                  <span>クレジットカード合計</span>
+                  <span id="homeCardExpenseTotal">¥0</span>
+                </div>
+                <div class="card-calc-net">
+                  <span>支出 − カード支払い分</span>
+                  <span id="homeNonCardExpenseTotal">¥0</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- 収支 -->
@@ -1064,7 +1145,7 @@
             </div>
           </div>
 
-          <!-- 4段目：決済方法（カテゴリーと同じUI） -->
+          <!-- 4段目：決済方法（追加したクレジットカードも選択可能） -->
           <div class="form-row" id="togglePayDrawer" style="cursor: pointer;">
             <span class="form-row-label">決済方法</span>
             <div class="selector-pill">
@@ -1151,7 +1232,7 @@
     </header>
 
     <div class="page-container">
-      <!-- 固定費カード（一番上に円グラフ＆合計） -->
+      <!-- 固定費カード（一番上に円グラフ＆合計・カード選択対応） -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">固定費</div>
@@ -1160,6 +1241,16 @@
         <div class="donut-wrap" id="fixedCostDonutContainer"></div>
         <div class="swipe-list" id="fixedCostList"></div>
         <button type="button" class="add-row-btn" id="addFixedCostBtn">＋ 固定費を追加</button>
+      </div>
+
+      <!-- クレジットカード管理 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">クレジットカード</div>
+          <span style="font-size: 0.78rem; color: var(--muted);" id="creditCardCountText">0枚</span>
+        </div>
+        <div class="swipe-list" id="creditCardList"></div>
+        <button type="button" class="add-row-btn" id="addCreditCardBtn">＋ クレジットカードを追加</button>
       </div>
 
       <!-- アカウントボタン（ボタンのみ実装） -->
@@ -1265,10 +1356,10 @@
       ],
       paymentMethods: [
         { id: "pay_paypay", name: "PayPay", color: "#ef4444" },
-        { id: "pay_card", name: "クレジットカード", color: "#3b82f6" },
         { id: "pay_cash", name: "現金", color: "#10b981" },
         { id: "pay_bank", name: "銀行口座・その他", color: "#6366f1" }
       ],
+      creditCards: [],
       incomeSources: [
         { id: "inc_bank", name: "銀行口座残高", color: "#3b82f6", amount: 0 },
         { id: "inc_salary", name: "給与・バイト代", color: "#10b981", amount: 0 }
@@ -1283,7 +1374,7 @@
       ],
       debts: [],
       fixedCosts: [
-        { id: "fix_phone", name: "スマホ・通信費", color: "#6366f1", amount: 3000 }
+        { id: "fix_phone", name: "スマホ・通信費", color: "#6366f1", amount: 3000, payment: "" }
       ]
     };
 
@@ -1295,7 +1386,11 @@
       try {
         const saved = JSON.parse(localStorage.getItem(META_KEY));
         if (saved && typeof saved === "object") {
-          return { ...DEFAULT_META, ...saved };
+          return {
+            ...DEFAULT_META,
+            ...saved,
+            creditCards: Array.isArray(saved.creditCards) ? saved.creditCards : []
+          };
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_META));
@@ -1308,6 +1403,26 @@
       }
     }
 
+    // 通常の決済方法 ＋ 設定で追加したクレジットカードを統合して返す
+    function getAllPaymentOptions() {
+      const cards = meta.creditCards || [];
+      const baseMethods = (meta.paymentMethods || []).filter(p => {
+        if (cards.length > 0 && p.name === "クレジットカード") return false;
+        return true;
+      });
+      const cardItems = cards.map(c => ({
+        id: c.id,
+        name: c.name,
+        color: c.color || "#3b82f6",
+        isCard: true,
+        cardRef: c
+      }));
+      if (cards.length === 0 && !baseMethods.some(p => p.name === "クレジットカード")) {
+        baseMethods.push({ id: "pay_card_fallback", name: "クレジットカード", color: "#3b82f6", isCard: true });
+      }
+      return [...baseMethods, ...cardItems];
+    }
+
     // 状態変数
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -1316,7 +1431,7 @@
     let selectedMonth = `${yyyy}-${mm}`;
     let inputType = "expense";
     let selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
-    let selectedPaymentName = meta.paymentMethods[0]?.name || "PayPay";
+    let selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
     let assetMode = "asset";
 
     // ユーティリティ
@@ -1351,15 +1466,18 @@
     }
 
     // タブ切り替え
-    document.querySelectorAll(".nav-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
-        document.getElementById(`view-${target}`).classList.add("active");
-        renderAll();
+    function switchTab(target) {
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === target);
       });
+      document.querySelectorAll(".tab-view").forEach(v => {
+        v.classList.toggle("active", v.id === `view-${target}`);
+      });
+      renderAll();
+    }
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     // 月同期
@@ -1605,7 +1723,7 @@
         .sort((a, b) => b.amount - a.amount);
 
       const total = items.reduce((s, i) => s + i.amount, 0);
-      return { items, total };
+      return { items, total, monthExpenseTxs: monthTxs };
     }
 
     // ホームの支出円グラフをタップしたときの拡大モーダル
@@ -1647,9 +1765,19 @@
       });
     });
 
+    // 収入ドロワー開閉
     document.getElementById("toggleIncomeDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("incomeDrawer");
       const tri = document.getElementById("incomeTriangle");
+      const open = drawer.style.display === "none";
+      drawer.style.display = open ? "block" : "none";
+      tri.classList.toggle("open", open);
+    });
+
+    // 支出（クレジットカード別内訳）ドロワー開閉
+    document.getElementById("toggleExpenseDrawer").addEventListener("click", () => {
+      const drawer = document.getElementById("expenseDrawer");
+      const tri = document.getElementById("expenseTriangle");
       const open = drawer.style.display === "none";
       drawer.style.display = open ? "block" : "none";
       tri.classList.toggle("open", open);
@@ -1739,8 +1867,65 @@
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
 
       // 支出内訳と合計
-      const { items: expenseItems, total: monthExpense } = getMonthlyExpenseBreakdown();
+      const { items: expenseItems, total: monthExpense, monthExpenseTxs } = getMonthlyExpenseBreakdown();
       renderDonutChart("homeExpenseDonut", expenseItems, "今月の支出", 176, 22);
+
+      // クレジットカード別支出集計
+      const registeredCards = meta.creditCards || [];
+      const registeredCardNames = new Set(registeredCards.map(c => c.name));
+      const cardSumMap = {};
+      let legacyGenericCardSum = 0;
+
+      monthExpenseTxs.forEach(t => {
+        if (registeredCardNames.has(t.payment)) {
+          cardSumMap[t.payment] = (cardSumMap[t.payment] || 0) + Number(t.amount);
+        } else if (t.payment === "クレジットカード") {
+          legacyGenericCardSum += Number(t.amount);
+        }
+      });
+
+      let totalCardExpense = legacyGenericCardSum;
+      registeredCards.forEach(c => {
+        totalCardExpense += (cardSumMap[c.name] || 0);
+      });
+
+      const nonCardExpense = monthExpense - totalCardExpense;
+
+      const cardBreakdownEl = document.getElementById("cardExpenseBreakdownList");
+      if (registeredCards.length === 0 && legacyGenericCardSum === 0) {
+        cardBreakdownEl.innerHTML = `
+          <div class="card-breakdown-row" id="goSettingsCardHint" style="cursor: pointer; color: var(--primary); justify-content: center; font-weight: 700;">
+            設定画面からクレジットカードを追加できます ▶
+          </div>
+        `;
+        document.getElementById("goSettingsCardHint").addEventListener("click", () => switchTab("settings"));
+      } else {
+        let rowsHtml = registeredCards.map(c => `
+          <div class="card-breakdown-row">
+            <div class="item-left">
+              <span class="color-dot" style="background: ${c.color || '#3b82f6'};"></span>
+              <span class="item-name">${escapeHtml(c.name)}</span>
+            </div>
+            <div class="item-right">${formatYen(cardSumMap[c.name] || 0)}</div>
+          </div>
+        `).join("");
+
+        if (legacyGenericCardSum > 0) {
+          rowsHtml += `
+            <div class="card-breakdown-row">
+              <div class="item-left">
+                <span class="color-dot" style="background: #3b82f6;"></span>
+                <span class="item-name">クレジットカード</span>
+              </div>
+              <div class="item-right">${formatYen(legacyGenericCardSum)}</div>
+            </div>
+          `;
+        }
+        cardBreakdownEl.innerHTML = rowsHtml;
+      }
+
+      document.getElementById("homeCardExpenseTotal").textContent = formatYen(totalCardExpense);
+      document.getElementById("homeNonCardExpenseTotal").textContent = formatYen(nonCardExpense);
 
       // 履歴上の収入（計算対象ON）＋収入内訳（銀行口座残高含む）
       const txIncome = monthTxs
@@ -1985,7 +2170,9 @@
     function openCategoryEditModal(catObj, isPayment = false) {
       const isNew = !catObj;
       const defColor = catObj?.color || "#3b82f6";
-      const titleLabel = isPayment ? "決済方法" : "カテゴリー";
+      const isCard = Boolean(catObj?.isCard);
+      const titleLabel = isCard ? "クレジットカード" : (isPayment ? "決済方法" : "カテゴリー");
+
       openModal(isNew ? `${titleLabel}を追加` : `${titleLabel}を編集`, `
         <div class="field-group">
           <label>表示名</label>
@@ -2005,29 +2192,40 @@
         document.getElementById("mSave").onclick = () => {
           const name = document.getElementById("mCatName").value.trim();
           if (!name) return alert("表示名を入力してください");
-          const list = isPayment
-            ? meta.paymentMethods
-            : (inputType === "expense" ? meta.expenseCategories : meta.incomeSources);
 
-          if (isNew) {
-            list.push({ id: (isPayment ? "pay_" : "cat_") + Date.now(), name, color: getColor(), amount: 0 });
-            if (isPayment) {
-              selectedPaymentName = name;
-              closePayDrawer();
-            } else {
-              selectedCategoryName = name;
-              closeCatDrawer();
-            }
+          if (isCard && catObj?.cardRef) {
+            const oldName = catObj.cardRef.name;
+            catObj.cardRef.name = name;
+            catObj.cardRef.color = getColor();
+            if (selectedPaymentName === oldName) selectedPaymentName = name;
+            meta.fixedCosts.forEach(fc => {
+              if (fc.payment === oldName) fc.payment = name;
+            });
           } else {
-            const oldName = catObj.name;
-            catObj.name = name;
-            catObj.color = getColor();
-            if (isPayment && selectedPaymentName === oldName) selectedPaymentName = name;
-            if (!isPayment && selectedCategoryName === oldName) selectedCategoryName = name;
+            const list = isPayment
+              ? meta.paymentMethods
+              : (inputType === "expense" ? meta.expenseCategories : meta.incomeSources);
+
+            if (isNew) {
+              list.push({ id: (isPayment ? "pay_" : "cat_") + Date.now(), name, color: getColor(), amount: 0 });
+              if (isPayment) {
+                selectedPaymentName = name;
+                closePayDrawer();
+              } else {
+                selectedCategoryName = name;
+                closeCatDrawer();
+              }
+            } else {
+              const oldName = catObj.name;
+              catObj.name = name;
+              catObj.color = getColor();
+              if (isPayment && selectedPaymentName === oldName) selectedPaymentName = name;
+              if (!isPayment && selectedCategoryName === oldName) selectedCategoryName = name;
+            }
           }
           saveMetaLocalAndCloud();
           closeModal();
-          renderInputSelectors();
+          renderAll();
         };
       });
     }
@@ -2082,7 +2280,8 @@
         catManageEl.appendChild(row);
       });
 
-      const activePay = meta.paymentMethods.find(p => p.name === selectedPaymentName) || meta.paymentMethods[0];
+      const allPayments = getAllPaymentOptions();
+      const activePay = allPayments.find(p => p.name === selectedPaymentName) || allPayments[0];
       if (activePay) {
         selectedPaymentName = activePay.name;
         document.getElementById("selectedPayDot").style.background = activePay.color;
@@ -2091,13 +2290,15 @@
 
       const payManageEl = document.getElementById("paymentManageList");
       payManageEl.innerHTML = "";
-      meta.paymentMethods.forEach(p => {
+      allPayments.forEach(p => {
         const isSelected = p.name === selectedPaymentName;
+        const cardBadge = p.isCard ? `<span class="badge-card">カード</span>` : "";
         const row = createSwipeItem({
           innerHtml: `
             <div class="item-left">
               <span class="color-dot" style="background: ${p.color};"></span>
               <span class="item-name">${escapeHtml(p.name)}</span>
+              ${cardBadge}
               ${isSelected ? '<span style="font-size:0.72rem; color:var(--primary); font-weight:700;">選択中</span>' : ''}
             </div>
             <div class="item-right">
@@ -2110,10 +2311,14 @@
             renderInputSelectors();
           },
           onDelete: () => {
-            if (meta.paymentMethods.length <= 1) return showToast("最低1つは残す必要があります");
-            meta.paymentMethods = meta.paymentMethods.filter(x => x.id !== p.id);
+            if (allPayments.length <= 1) return showToast("最低1つは残す必要があります");
+            if (p.isCard && p.cardRef) {
+              meta.creditCards = meta.creditCards.filter(x => x.id !== p.cardRef.id);
+            } else {
+              meta.paymentMethods = meta.paymentMethods.filter(x => x.id !== p.id);
+            }
             saveMetaLocalAndCloud();
-            renderInputSelectors();
+            renderAll();
           }
         });
         row.querySelector(".mini-edit-btn").addEventListener("click", e => {
@@ -2172,6 +2377,7 @@
 
     function openTxEditModal(tx) {
       const catList = tx.type === "income" ? meta.incomeSources : meta.expenseCategories;
+      const allPayments = getAllPaymentOptions();
       openModal("履歴を編集", `
         <div class="field-group">
           <label>金額（円）</label>
@@ -2191,7 +2397,7 @@
           <label>決済方法</label>
           <select id="mTxPay" class="std-input">
             <option value="">（なし）</option>
-            ${meta.paymentMethods.map(p => `<option value="${escapeHtml(p.name)}" ${p.name === tx.payment ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join("")}
+            ${allPayments.map(p => `<option value="${escapeHtml(p.name)}" ${p.name === tx.payment ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join("")}
           </select>
         </div>
         <div class="field-group" style="display:flex; justify-content:space-between; align-items:center;">
@@ -2474,7 +2680,7 @@
       }
     }
 
-    // ========== 5. 設定描画 ==========
+    // ========== 5. 設定描画（固定費・クレジットカード管理） ==========
     document.getElementById("addFixedCostBtn").addEventListener("click", () => {
       openFixedCostModal(null);
     });
@@ -2482,6 +2688,9 @@
     function openFixedCostModal(item) {
       const isNew = !item;
       const defColor = item?.color || "#6366f1";
+      const currentPay = item?.payment || "";
+      const allPayments = getAllPaymentOptions();
+
       openModal(isNew ? "固定費を追加" : "固定費を編集", `
         <div class="field-group">
           <label>項目名</label>
@@ -2490,6 +2699,17 @@
         <div class="field-group">
           <label>月額（円）</label>
           <input type="number" inputmode="numeric" id="mFixAmt" class="std-input" value="${item ? item.amount : ""}" placeholder="0" />
+        </div>
+        <div class="field-group">
+          <label>支払い方法（クレジットカード等）</label>
+          <select id="mFixPay" class="std-input">
+            <option value="">未指定</option>
+            ${allPayments.map(p => `
+              <option value="${escapeHtml(p.name)}" ${p.name === currentPay ? 'selected' : ''}>
+                ${escapeHtml(p.name)}${p.isCard ? '（カード）' : ''}
+              </option>
+            `).join("")}
+          </select>
         </div>
         <div class="field-group">
           <label>色</label>
@@ -2505,17 +2725,63 @@
         document.getElementById("mSave").onclick = () => {
           const name = document.getElementById("mFixName").value.trim();
           const amount = Number(document.getElementById("mFixAmt").value || 0);
+          const payment = document.getElementById("mFixPay").value;
           if (!name) return alert("項目名を入力してください");
           if (isNew) {
-            meta.fixedCosts.push({ id: "fix_" + Date.now(), name, color: getColor(), amount });
+            meta.fixedCosts.push({ id: "fix_" + Date.now(), name, color: getColor(), amount, payment });
           } else {
             item.name = name;
             item.amount = amount;
+            item.payment = payment;
             item.color = getColor();
           }
           saveMetaLocalAndCloud();
           closeModal();
           renderSettings();
+        };
+      });
+    }
+
+    document.getElementById("addCreditCardBtn").addEventListener("click", () => {
+      openCreditCardModal(null);
+    });
+
+    function openCreditCardModal(card) {
+      const isNew = !card;
+      const defColor = card?.color || "#3b82f6";
+      openModal(isNew ? "クレジットカードを追加" : "クレジットカードを編集", `
+        <div class="field-group">
+          <label>クレジットカード名</label>
+          <input type="text" id="mCardName" class="std-input" value="${escapeHtml(card?.name || "")}" placeholder="例: 楽天カード、三井住友カード" />
+        </div>
+        <div class="field-group">
+          <label>カードの色</label>
+          ${buildColorPickerHtml(defColor)}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        const getColor = bindColorPicker(defColor);
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          const name = document.getElementById("mCardName").value.trim();
+          if (!name) return alert("クレジットカード名を入力してください");
+          if (isNew) {
+            meta.creditCards.push({ id: "card_" + Date.now(), name, color: getColor() });
+          } else {
+            const oldName = card.name;
+            card.name = name;
+            card.color = getColor();
+            if (selectedPaymentName === oldName) selectedPaymentName = name;
+            meta.fixedCosts.forEach(fc => {
+              if (fc.payment === oldName) fc.payment = name;
+            });
+          }
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderAll();
         };
       });
     }
@@ -2529,7 +2795,10 @@
           innerHtml: `
             <div class="item-left">
               <span class="color-dot" style="background: ${item.color};"></span>
-              <span class="item-name">${escapeHtml(item.name)}</span>
+              <div style="min-width:0;">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                ${item.payment ? `<div class="item-sub">${escapeHtml(item.payment)}</div>` : ""}
+              </div>
             </div>
             <div class="item-right">${formatYen(item.amount)}</div>
           `,
@@ -2541,6 +2810,30 @@
           }
         });
         listEl.appendChild(row);
+      });
+
+      // クレジットカード一覧
+      const cards = meta.creditCards || [];
+      document.getElementById("creditCardCountText").textContent = `${cards.length}枚`;
+      const cardListEl = document.getElementById("creditCardList");
+      cardListEl.innerHTML = "";
+      cards.forEach(card => {
+        const row = createSwipeItem({
+          innerHtml: `
+            <div class="item-left">
+              <span class="color-dot" style="background: ${card.color || '#3b82f6'};"></span>
+              <span class="item-name">${escapeHtml(card.name)}</span>
+            </div>
+            <div class="item-right" style="color: var(--muted); font-size: 0.78rem;">編集</div>
+          `,
+          onTap: () => openCreditCardModal(card),
+          onDelete: () => {
+            meta.creditCards = meta.creditCards.filter(x => x.id !== card.id);
+            saveMetaLocalAndCloud();
+            renderAll();
+          }
+        });
+        cardListEl.appendChild(row);
       });
     }
 
@@ -2569,7 +2862,11 @@
         transactions = json.data || [];
         localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
         if (json.meta && typeof json.meta === "object") {
-          meta = { ...DEFAULT_META, ...json.meta };
+          meta = {
+            ...DEFAULT_META,
+            ...json.meta,
+            creditCards: Array.isArray(json.meta.creditCards) ? json.meta.creditCards : []
+          };
           localStorage.setItem(META_KEY, JSON.stringify(meta));
         }
         setSyncState("");
