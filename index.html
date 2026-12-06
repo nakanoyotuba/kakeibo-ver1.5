@@ -36,7 +36,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 24px);
+      padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 88px);
       overflow-x: hidden;
     }
 
@@ -787,7 +787,44 @@
       color: var(--muted);
     }
 
-    /* ボトムナビゲーション（5タブ） */
+    /* 右下フローティング「入力」ボタン（FAB） */
+    .fab-input-btn {
+      position: fixed;
+      right: max(18px, calc(50vw - 282px));
+      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 16px);
+      z-index: 35;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fab-input-btn:active {
+      transform: scale(0.92);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .fab-input-btn svg {
+      width: 28px;
+      height: 28px;
+      stroke-width: 2.2;
+    }
+
+    .fab-input-btn.hidden {
+      display: none;
+    }
+
+    /* ボトムナビゲーション（ホーム・履歴・Gemini・資産・設定） */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -831,6 +868,10 @@
 
     .nav-item.active {
       color: var(--primary);
+    }
+
+    .nav-item.gemini-item svg {
+      color: #6366f1;
     }
 
     /* ボトムシートモーダル */
@@ -1029,7 +1070,7 @@
         </div>
 
         <div class="kakeibo-rows">
-          <!-- 収入（三角矢印タップで内訳＋銀行口座残高を展開） -->
+          <!-- 収入・銀行口座残高（三角矢印タップで口座残高のみを追加・編集） -->
           <div class="summary-box">
             <div class="summary-row clickable" id="toggleIncomeDrawer" style="border: none; padding: 0; background: transparent;">
               <div class="summary-row-left">
@@ -1040,8 +1081,9 @@
             </div>
 
             <div class="income-drawer" id="incomeDrawer" style="display: none;">
-              <div class="swipe-list" id="incomeSourceList"></div>
-              <button type="button" class="add-row-btn" id="addIncomeSourceBtn">＋ 収入・銀行口座残高を追加</button>
+              <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 8px;">登録済みの銀行口座残高</div>
+              <div class="swipe-list" id="bankBalanceList"></div>
+              <button type="button" class="add-row-btn" id="addBankBalanceBtn">＋ 口座残高を追加</button>
             </div>
           </div>
 
@@ -1093,11 +1135,11 @@
     </div>
   </section>
 
-  <!-- ========== 2. 入力 ========== -->
+  <!-- ========== 2. 入力（右下FABから表示） ========== -->
   <section class="tab-view" id="view-input">
     <header class="top-bar">
       <div class="top-bar-inner">
-        <div style="width: 36px;"></div>
+        <button type="button" class="icon-btn" id="closeInputBtn" title="戻る">✕</button>
         <div class="segment-control" style="width: 180px;">
           <button type="button" class="segment-btn active" id="segExpense">支出</button>
           <button type="button" class="segment-btn" id="segIncome">収入</button>
@@ -1294,20 +1336,30 @@
     </div>
   </section>
 
-  <!-- ========== ボトムナビゲーション ========== -->
+  <!-- ========== 右下フローティング「入力」ボタン ========== -->
+  <button type="button" class="fab-input-btn" id="fabInputBtn" title="入力" aria-label="入力">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 8v8M8 12h8"/>
+    </svg>
+  </button>
+
+  <!-- ========== ボトムナビゲーション（ホーム・履歴・Gemini・資産・設定） ========== -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-item active" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
         <span>ホーム</span>
       </button>
-      <button type="button" class="nav-item" data-tab="input">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-        <span>入力</span>
-      </button>
       <button type="button" class="nav-item" data-tab="history">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
         <span>履歴</span>
+      </button>
+      <button type="button" class="nav-item gemini-item" id="geminiNavBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 3c.6 4.6 4.4 8.4 9 9-4.6.6-8.4 4.4-9 9-.6-4.6-4.4-8.4-9-9 4.6-.6 8.4-4.4 9-9z"/>
+        </svg>
+        <span>Gemini</span>
       </button>
       <button type="button" class="nav-item" data-tab="assets">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
@@ -1354,16 +1406,21 @@
         { id: "cat_book", name: "書籍・学び", color: "#f59e0b" },
         { id: "cat_other", name: "その他支出", color: "#64748b" }
       ],
+      incomeCategories: [
+        { id: "icat_salary", name: "給与・バイト代", color: "#10b981" },
+        { id: "icat_bonus", name: "臨時収入", color: "#3b82f6" },
+        { id: "icat_allowance", name: "お小遣い・仕送り", color: "#f59e0b" },
+        { id: "icat_other", name: "その他収入", color: "#64748b" }
+      ],
+      bankBalances: [
+        { id: "bank_main", name: "メイン銀行口座", color: "#3b82f6", amount: 0 }
+      ],
       paymentMethods: [
         { id: "pay_paypay", name: "PayPay", color: "#ef4444" },
         { id: "pay_cash", name: "現金", color: "#10b981" },
         { id: "pay_bank", name: "銀行口座・その他", color: "#6366f1" }
       ],
       creditCards: [],
-      incomeSources: [
-        { id: "inc_bank", name: "銀行口座残高", color: "#3b82f6", amount: 0 },
-        { id: "inc_salary", name: "給与・バイト代", color: "#10b981", amount: 0 }
-      ],
       budgets: [
         { id: "b_food", categoryName: "食費", amount: 30000 }
       ],
@@ -1380,20 +1437,37 @@
 
     let config = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{"url":"","token":""}');
     let transactions = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
-    let meta = loadMeta();
+    let meta = normalizeMeta(JSON.parse(localStorage.getItem(META_KEY) || "null"));
 
-    function loadMeta() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(META_KEY));
-        if (saved && typeof saved === "object") {
-          return {
-            ...DEFAULT_META,
-            ...saved,
-            creditCards: Array.isArray(saved.creditCards) ? saved.creditCards : []
-          };
+    function normalizeMeta(saved) {
+      if (!saved || typeof saved !== "object") {
+        return JSON.parse(JSON.stringify(DEFAULT_META));
+      }
+      // 旧データの incomeSources がある場合は口座残高へ移行
+      let bankBalances = Array.isArray(saved.bankBalances) ? saved.bankBalances : null;
+      if (!bankBalances) {
+        if (Array.isArray(saved.incomeSources) && saved.incomeSources.length > 0) {
+          bankBalances = saved.incomeSources.map(s => ({
+            id: s.id || ("bank_" + Date.now()),
+            name: s.name || "銀行口座残高",
+            color: s.color || "#3b82f6",
+            amount: Number(s.amount || 0)
+          }));
+        } else {
+          bankBalances = JSON.parse(JSON.stringify(DEFAULT_META.bankBalances));
         }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_META));
+      }
+      const incomeCategories = Array.isArray(saved.incomeCategories) && saved.incomeCategories.length > 0
+        ? saved.incomeCategories
+        : JSON.parse(JSON.stringify(DEFAULT_META.incomeCategories));
+
+      return {
+        ...DEFAULT_META,
+        ...saved,
+        bankBalances,
+        incomeCategories,
+        creditCards: Array.isArray(saved.creditCards) ? saved.creditCards : []
+      };
     }
 
     function saveMetaLocalAndCloud() {
@@ -1429,6 +1503,7 @@
     const mm = String(today.getMonth() + 1).padStart(2, "0");
     const dd = String(today.getDate()).padStart(2, "0");
     let selectedMonth = `${yyyy}-${mm}`;
+    let activeMainTab = "home";
     let inputType = "expense";
     let selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
     let selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
@@ -1465,19 +1540,42 @@
       dot.className = "sync-dot " + (state || "");
     }
 
-    // タブ切り替え
+    // タブ切り替え & 右下FAB表示制御
+    const fabInputBtn = document.getElementById("fabInputBtn");
+
     function switchTab(target) {
-      document.querySelectorAll(".nav-item").forEach(b => {
+      if (target !== "input") {
+        activeMainTab = target;
+      }
+      document.querySelectorAll(".nav-item[data-tab]").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === target);
       });
       document.querySelectorAll(".tab-view").forEach(v => {
         v.classList.toggle("active", v.id === `view-${target}`);
       });
+
+      // 入力画面のときはFABを隠し、それ以外の画面では表示
+      fabInputBtn.classList.toggle("hidden", target === "input");
       renderAll();
     }
 
-    document.querySelectorAll(".nav-item").forEach(btn => {
+    document.querySelectorAll(".nav-item[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // 右下「入力」ボタンタップで入力画面を開く
+    fabInputBtn.addEventListener("click", () => {
+      switchTab("input");
+    });
+
+    // 入力画面左上の「✕」ボタンで直前のタブに戻る
+    document.getElementById("closeInputBtn").addEventListener("click", () => {
+      switchTab(activeMainTab || "home");
+    });
+
+    // 下バー「Gemini」ボタン（今回はボタンのみ実装）
+    document.getElementById("geminiNavBtn").addEventListener("click", () => {
+      showToast("Gemini機能は準備中です");
     });
 
     // 月同期
@@ -1608,7 +1706,7 @@
       return wrapper;
     }
 
-    // ドーナツSVG生成（サイズ可変対応）
+    // ドーナツSVG生成
     function renderDonutChart(containerId, items, centerLabel, size = 220, strokeWidth = 26) {
       const container = document.getElementById(containerId);
       const validItems = items.filter(i => Number(i.amount) > 0);
@@ -1765,7 +1863,7 @@
       });
     });
 
-    // 収入ドロワー開閉
+    // 収入・銀行口座残高ドロワー開閉
     document.getElementById("toggleIncomeDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("incomeDrawer");
       const tri = document.getElementById("incomeTriangle");
@@ -1783,21 +1881,22 @@
       tri.classList.toggle("open", open);
     });
 
-    document.getElementById("addIncomeSourceBtn").addEventListener("click", () => {
-      openIncomeSourceModal(null);
+    // 口座残高追加ボタン（ここからは口座残高のみを追加・編集）
+    document.getElementById("addBankBalanceBtn").addEventListener("click", () => {
+      openBankBalanceModal(null);
     });
 
-    function openIncomeSourceModal(item) {
+    function openBankBalanceModal(item) {
       const isNew = !item;
-      const defColor = item?.color || "#10b981";
-      openModal(isNew ? "収入・銀行口座残高を追加" : "収入・銀行口座残高を編集", `
+      const defColor = item?.color || "#3b82f6";
+      openModal(isNew ? "口座残高を追加" : "口座残高を編集", `
         <div class="field-group">
-          <label>項目名（例：銀行口座残高、給与）</label>
-          <input type="text" id="mIncName" class="std-input" value="${escapeHtml(item?.name || "")}" placeholder="例: 三井住友銀行 残高" />
+          <label>口座名</label>
+          <input type="text" id="mBankName" class="std-input" value="${escapeHtml(item?.name || "")}" placeholder="例: 三井住友銀行、ゆうちょ銀行" />
         </div>
         <div class="field-group">
-          <label>金額（円）</label>
-          <input type="number" inputmode="numeric" id="mIncAmount" class="std-input" value="${item ? item.amount : ""}" placeholder="0" />
+          <label>口座残高（円）</label>
+          <input type="number" inputmode="numeric" id="mBankAmount" class="std-input" value="${item ? item.amount : ""}" placeholder="0" />
         </div>
         <div class="field-group">
           <label>色</label>
@@ -1811,11 +1910,11 @@
         const getColor = bindColorPicker(defColor);
         document.getElementById("mCancel").onclick = closeModal;
         document.getElementById("mSave").onclick = () => {
-          const name = document.getElementById("mIncName").value.trim();
-          const amount = Number(document.getElementById("mIncAmount").value || 0);
-          if (!name) return alert("項目名を入力してください");
+          const name = document.getElementById("mBankName").value.trim();
+          const amount = Number(document.getElementById("mBankAmount").value || 0);
+          if (!name) return alert("口座名を入力してください");
           if (isNew) {
-            meta.incomeSources.push({ id: "inc_" + Date.now(), name, color: getColor(), amount });
+            meta.bankBalances.push({ id: "bank_" + Date.now(), name, color: getColor(), amount });
           } else {
             item.name = name;
             item.amount = amount;
@@ -1927,13 +2026,13 @@
       document.getElementById("homeCardExpenseTotal").textContent = formatYen(totalCardExpense);
       document.getElementById("homeNonCardExpenseTotal").textContent = formatYen(nonCardExpense);
 
-      // 履歴上の収入（計算対象ON）＋収入内訳（銀行口座残高含む）
+      // 履歴上の収入（入力画面で記録された収入）＋ 登録済みの銀行口座残高
       const txIncome = monthTxs
         .filter(t => t.type === "income" && t.includeInCalc !== false)
         .reduce((s, t) => s + Number(t.amount), 0);
 
-      const sourceIncome = meta.incomeSources.reduce((s, i) => s + Number(i.amount || 0), 0);
-      const totalIncomeAndBank = txIncome + sourceIncome;
+      const bankTotal = (meta.bankBalances || []).reduce((s, b) => s + Number(b.amount || 0), 0);
+      const totalIncomeAndBank = txIncome + bankTotal;
 
       // 資産総額 ＝ 収入 ＋ 銀行口座残高 − 支出
       const totalAssets = totalIncomeAndBank - monthExpense;
@@ -1950,26 +2049,26 @@
       balEl.textContent = (monthBalance > 0 ? "+" : "") + formatYen(monthBalance);
       balEl.style.color = monthBalance < 0 ? "var(--expense)" : (monthBalance > 0 ? "var(--income)" : "var(--text)");
 
-      // 収入・銀行口座残高内訳リスト
-      const incListEl = document.getElementById("incomeSourceList");
-      incListEl.innerHTML = "";
-      meta.incomeSources.forEach(item => {
+      // 銀行口座残高リスト（ドロワー内は口座残高のみ）
+      const bankListEl = document.getElementById("bankBalanceList");
+      bankListEl.innerHTML = "";
+      (meta.bankBalances || []).forEach(item => {
         const row = createSwipeItem({
           innerHtml: `
             <div class="item-left">
-              <span class="color-dot" style="background: ${item.color};"></span>
+              <span class="color-dot" style="background: ${item.color || '#3b82f6'};"></span>
               <span class="item-name">${escapeHtml(item.name)}</span>
             </div>
             <div class="item-right">${formatYen(item.amount)}</div>
           `,
-          onTap: () => openIncomeSourceModal(item),
+          onTap: () => openBankBalanceModal(item),
           onDelete: () => {
-            meta.incomeSources = meta.incomeSources.filter(x => x.id !== item.id);
+            meta.bankBalances = meta.bankBalances.filter(x => x.id !== item.id);
             saveMetaLocalAndCloud();
             renderHome();
           }
         });
-        incListEl.appendChild(row);
+        bankListEl.appendChild(row);
       });
 
       // 予算設定リスト
@@ -2136,7 +2235,7 @@
 
     document.getElementById("segIncome").addEventListener("click", () => {
       inputType = "income";
-      selectedCategoryName = meta.incomeSources[0]?.name || "給与・バイト代";
+      selectedCategoryName = meta.incomeCategories[0]?.name || "給与・バイト代";
       syncInputModeUI();
       renderInputSelectors();
     });
@@ -2204,10 +2303,10 @@
           } else {
             const list = isPayment
               ? meta.paymentMethods
-              : (inputType === "expense" ? meta.expenseCategories : meta.incomeSources);
+              : (inputType === "expense" ? meta.expenseCategories : meta.incomeCategories);
 
             if (isNew) {
-              list.push({ id: (isPayment ? "pay_" : "cat_") + Date.now(), name, color: getColor(), amount: 0 });
+              list.push({ id: (isPayment ? "pay_" : "cat_") + Date.now(), name, color: getColor() });
               if (isPayment) {
                 selectedPaymentName = name;
                 closePayDrawer();
@@ -2234,7 +2333,7 @@
     document.getElementById("addPaymentBtn").addEventListener("click", () => openCategoryEditModal(null, true));
 
     function renderInputSelectors() {
-      const catList = inputType === "expense" ? meta.expenseCategories : meta.incomeSources;
+      const catList = inputType === "expense" ? meta.expenseCategories : meta.incomeCategories;
       const activeCat = catList.find(c => c.name === selectedCategoryName) || catList[0];
       if (activeCat) {
         selectedCategoryName = activeCat.name;
@@ -2267,7 +2366,7 @@
             if (inputType === "expense") {
               meta.expenseCategories = meta.expenseCategories.filter(x => x.id !== c.id);
             } else {
-              meta.incomeSources = meta.incomeSources.filter(x => x.id !== c.id);
+              meta.incomeCategories = meta.incomeCategories.filter(x => x.id !== c.id);
             }
             saveMetaLocalAndCloud();
             renderInputSelectors();
@@ -2370,13 +2469,13 @@
 
     // ========== 3. 履歴描画 ==========
     function getCategoryColor(catName, type) {
-      const list = type === "income" ? meta.incomeSources : meta.expenseCategories;
+      const list = type === "income" ? meta.incomeCategories : meta.expenseCategories;
       const found = list.find(c => c.name === catName);
       return found ? found.color : (type === "income" ? "#10b981" : "#64748b");
     }
 
     function openTxEditModal(tx) {
-      const catList = tx.type === "income" ? meta.incomeSources : meta.expenseCategories;
+      const catList = tx.type === "income" ? meta.incomeCategories : meta.expenseCategories;
       const allPayments = getAllPaymentOptions();
       openModal("履歴を編集", `
         <div class="field-group">
@@ -2862,11 +2961,7 @@
         transactions = json.data || [];
         localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
         if (json.meta && typeof json.meta === "object") {
-          meta = {
-            ...DEFAULT_META,
-            ...json.meta,
-            creditCards: Array.isArray(json.meta.creditCards) ? json.meta.creditCards : []
-          };
+          meta = normalizeMeta(json.meta);
           localStorage.setItem(META_KEY, JSON.stringify(meta));
         }
         setSyncState("");
