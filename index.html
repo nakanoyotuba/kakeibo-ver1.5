@@ -158,12 +158,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .hero-formula {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
     /* 月選択ピル */
     .month-trigger {
       display: inline-flex;
@@ -189,6 +183,30 @@
       cursor: pointer;
     }
 
+    /* 今月の家計簿 円グラフエリア */
+    .home-chart-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      border-radius: 12px;
+      transition: background 0.15s;
+    }
+
+    .home-chart-box:active {
+      background: #f9fafb;
+    }
+
+    .chart-tap-hint {
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
     /* 今月の家計簿サマリー行 */
     .kakeibo-rows {
       display: grid;
@@ -199,7 +217,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: 11px 13px;
       background: #f9fafb;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -318,6 +336,20 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .mini-edit-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-edit-btn:active {
+      background: #e5e7eb;
+    }
+
     /* プラス追加ボタン */
     .add-row-btn {
       width: 100%;
@@ -361,7 +393,7 @@
       transition: width 0.3s ease;
     }
 
-    /* 入力画面（2枚目スケッチ準拠） */
+    /* 入力画面 */
     .segment-control {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -439,6 +471,7 @@
       gap: 12px;
     }
 
+    .form-row.no-bottom-border { border-bottom: none; }
     .form-row:last-child { border-bottom: none; }
 
     .form-row-label {
@@ -466,6 +499,7 @@
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
     }
+    .inline-drawer.no-bottom-border { border-bottom: none; }
 
     /* 日付コントロール（左端にカレンダー配置） */
     .date-control-wrap {
@@ -579,7 +613,7 @@
     }
     .primary-submit-btn:disabled { opacity: 0.55; }
 
-    /* 履歴画面（3枚目スケッチ準拠：日付帯は少しグレー） */
+    /* 履歴画面 */
     .history-group {
       background: #fff;
       border-radius: var(--radius);
@@ -614,7 +648,7 @@
       border-bottom: none;
     }
 
-    /* ドーナツ円グラフ（資産・負債・設定画面） */
+    /* ドーナツ円グラフ */
     .donut-wrap {
       position: relative;
       width: 220px;
@@ -625,6 +659,18 @@
       justify-content: center;
     }
 
+    .donut-wrap.compact {
+      width: 176px;
+      height: 176px;
+      margin: 2px auto 4px;
+    }
+
+    .donut-wrap.large {
+      width: 256px;
+      height: 256px;
+      margin: 4px auto 16px;
+    }
+
     .donut-center {
       position: absolute;
       inset: 0;
@@ -633,23 +679,58 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      padding: 0 28px;
+      padding: 0 24px;
       text-align: center;
     }
 
     .donut-center-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
     }
 
     .donut-center-value {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--text);
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
       word-break: break-all;
+    }
+
+    .donut-wrap.large .donut-center-value {
+      font-size: 1.35rem;
+    }
+
+    /* 拡大円グラフモーダル内リスト */
+    .breakdown-modal-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .breakdown-modal-row {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+
+    .breakdown-modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pct-pill {
+      display: inline-block;
+      min-width: 48px;
+      text-align: right;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--muted);
     }
 
     /* ボトムナビゲーション（5タブ） */
@@ -865,7 +946,6 @@
       <div class="card hero-card">
         <div class="hero-label">資産総額</div>
         <div class="hero-amount" id="homeTotalAssets">¥0</div>
-        <div class="hero-formula" id="homeFormulaText">収入 + 銀行口座残高 − 支出</div>
       </div>
 
       <!-- 今月の家計簿 -->
@@ -879,9 +959,15 @@
           <span style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">今月の家計簿</span>
         </div>
 
+        <!-- タップで拡大する支出円グラフ -->
+        <div class="home-chart-box" id="homeExpenseChartBox">
+          <div class="donut-wrap compact" id="homeExpenseDonut"></div>
+          <div class="chart-tap-hint">タップでカテゴリー内訳を拡大表示 ▶</div>
+        </div>
+
         <div class="kakeibo-rows">
           <!-- 収入（三角矢印タップで内訳＋銀行口座残高を展開） -->
-          <div style="background: #f9fafb; border-radius: 12px; border: 1px solid var(--border); padding: 10px 12px;">
+          <div style="background: #f9fafb; border-radius: 12px; border: 1px solid var(--border); padding: 11px 13px;">
             <div class="summary-row clickable" id="toggleIncomeDrawer" style="border: none; padding: 0; background: transparent;">
               <div class="summary-row-left">
                 <span>収入・銀行口座残高</span>
@@ -902,6 +988,14 @@
               <span>支出</span>
             </div>
             <div style="font-weight: 800; color: var(--expense); font-variant-numeric: tabular-nums;" id="homeExpenseTotal">¥0</div>
+          </div>
+
+          <!-- 収支 -->
+          <div class="summary-row">
+            <div class="summary-row-left">
+              <span>収支</span>
+            </div>
+            <div style="font-weight: 800; font-variant-numeric: tabular-nums;" id="homeBalanceTotal">¥0</div>
           </div>
         </div>
       </div>
@@ -953,48 +1047,51 @@
           <button type="button" class="add-row-btn" id="addCategoryBtn">＋ カテゴリーを追加</button>
         </div>
 
-        <!-- 3段目：日付（左端にカレンダーアイコン） -->
-        <div class="form-row">
-          <div class="date-control-wrap">
-            <label class="calendar-icon-btn" title="カレンダーから選択">
-              📅
-              <input type="date" id="dateInput" required />
-            </label>
-            <div class="date-display-text" id="dateDisplayText">2026年12月7日 (月)</div>
-            <div class="date-step-btns">
-              <button type="button" class="icon-btn" id="prevDayBtn" style="width: 32px; height: 32px;">◀</button>
-              <button type="button" class="icon-btn" id="nextDayBtn" style="width: 32px; height: 32px;">▶</button>
+        <!-- 支出時のみ表示する下部の欄 -->
+        <div id="expenseExtraFields">
+          <!-- 3段目：日付（左端にカレンダーアイコン） -->
+          <div class="form-row">
+            <div class="date-control-wrap">
+              <label class="calendar-icon-btn" title="カレンダーから選択">
+                📅
+                <input type="date" id="dateInput" />
+              </label>
+              <div class="date-display-text" id="dateDisplayText">2026年12月7日 (月)</div>
+              <div class="date-step-btns">
+                <button type="button" class="icon-btn" id="prevDayBtn" style="width: 32px; height: 32px;">◀</button>
+                <button type="button" class="icon-btn" id="nextDayBtn" style="width: 32px; height: 32px;">▶</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- 4段目：決済方法（カテゴリーと同じUI） -->
-        <div class="form-row" id="togglePayDrawer" style="cursor: pointer;">
-          <span class="form-row-label">決済方法</span>
-          <div class="selector-pill">
-            <span class="color-dot" id="selectedPayDot"></span>
-            <span id="selectedPayName">PayPay</span>
-            <span class="triangle-icon" id="payTriangle">▶</span>
+          <!-- 4段目：決済方法（カテゴリーと同じUI） -->
+          <div class="form-row" id="togglePayDrawer" style="cursor: pointer;">
+            <span class="form-row-label">決済方法</span>
+            <div class="selector-pill">
+              <span class="color-dot" id="selectedPayDot"></span>
+              <span id="selectedPayName">PayPay</span>
+              <span class="triangle-icon" id="payTriangle">▶</span>
+            </div>
           </div>
-        </div>
-        <div class="inline-drawer" id="payDrawer" style="display: none;">
-          <div class="swipe-list" id="paymentManageList"></div>
-          <button type="button" class="add-row-btn" id="addPaymentBtn">＋ 決済方法を追加</button>
-        </div>
+          <div class="inline-drawer" id="payDrawer" style="display: none;">
+            <div class="swipe-list" id="paymentManageList"></div>
+            <button type="button" class="add-row-btn" id="addPaymentBtn">＋ 決済方法を追加</button>
+          </div>
 
-        <!-- 5段目：計算対象（iPhone風トグル・デフォルトON） -->
-        <div class="form-row">
-          <span class="form-row-label">計算対象</span>
-          <label class="ios-switch">
-            <input type="checkbox" id="includeCalcInput" checked />
-            <span class="ios-slider"></span>
-          </label>
-        </div>
+          <!-- 5段目：計算対象（iPhone風トグル・デフォルトON） -->
+          <div class="form-row">
+            <span class="form-row-label">計算対象</span>
+            <label class="ios-switch">
+              <input type="checkbox" id="includeCalcInput" checked />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
 
-        <!-- 6段目：メモ -->
-        <div class="form-row">
-          <span class="form-row-label">メモ</span>
-          <input type="text" id="memoInput" class="memo-input-field" placeholder="店名や内容を入力（任意）" />
+          <!-- 6段目：メモ -->
+          <div class="form-row no-bottom-border">
+            <span class="form-row-label">メモ</span>
+            <input type="text" id="memoInput" class="memo-input-field" placeholder="店名や内容を入力（任意）" />
+          </div>
         </div>
       </div>
 
@@ -1067,7 +1164,7 @@
 
       <!-- アカウントボタン（ボタンのみ実装） -->
       <div class="card" style="padding: 6px 16px;">
-        <div class="form-row" id="accountBtn" style="cursor: pointer; padding: 12px 0;">
+        <div class="form-row no-bottom-border" id="accountBtn" style="cursor: pointer; padding: 12px 0;">
           <span class="form-row-label">👤 アカウント</span>
           <span style="color: var(--muted); font-weight: 700;">▶</span>
         </div>
@@ -1132,7 +1229,7 @@
     </div>
   </nav>
 
-  <!-- ========== 汎用編集モーダル ========== -->
+  <!-- ========== 汎用編集・詳細モーダル ========== -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1220,7 +1317,7 @@
     let inputType = "expense";
     let selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
     let selectedPaymentName = meta.paymentMethods[0]?.name || "PayPay";
-    let assetMode = "asset"; // "asset" | "debt"
+    let assetMode = "asset";
 
     // ユーティリティ
     function showToast(msg) {
@@ -1265,7 +1362,7 @@
       });
     });
 
-    // 月同期（ホームと履歴の月選択を連動）
+    // 月同期
     function setMonth(newMonth) {
       if (!newMonth) return;
       selectedMonth = newMonth;
@@ -1341,7 +1438,6 @@
         }
       });
 
-      // PCマウスでの左ドラッグスワイプもサポート
       let mouseDown = false;
       content.addEventListener("mousedown", e => {
         closeOthers();
@@ -1394,31 +1490,31 @@
       return wrapper;
     }
 
-    // ドーナツSVG生成（中央にラベル＋合計金額を表示）
-    function renderDonutChart(containerId, items, centerLabel) {
+    // ドーナツSVG生成（サイズ可変対応）
+    function renderDonutChart(containerId, items, centerLabel, size = 220, strokeWidth = 26) {
       const container = document.getElementById(containerId);
       const validItems = items.filter(i => Number(i.amount) > 0);
       const total = validItems.reduce((sum, i) => sum + Number(i.amount), 0);
 
-      const radius = 84;
-      const strokeWidth = 26;
+      const half = size / 2;
+      const radius = half - strokeWidth / 2 - 4;
       const circumference = 2 * Math.PI * radius;
       let offset = 0;
 
       let circlesHtml = "";
       if (total === 0) {
-        circlesHtml = `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="#e5e7eb" stroke-width="${strokeWidth}" />`;
+        circlesHtml = `<circle cx="${half}" cy="${half}" r="${radius}" fill="none" stroke="#e5e7eb" stroke-width="${strokeWidth}" />`;
       } else {
         circlesHtml = validItems.map(item => {
           const val = Number(item.amount);
           const dash = (val / total) * circumference;
           const circle = `
-            <circle cx="110" cy="110" r="${radius}" fill="none"
+            <circle cx="${half}" cy="${half}" r="${radius}" fill="none"
               stroke="${item.color || '#3b82f6'}"
               stroke-width="${strokeWidth}"
               stroke-dasharray="${dash} ${circumference - dash}"
               stroke-dashoffset="${-offset}"
-              transform="rotate(-90 110 110)" />
+              transform="rotate(-90 ${half} ${half})" />
           `;
           offset += dash;
           return circle;
@@ -1426,7 +1522,7 @@
       }
 
       container.innerHTML = `
-        <svg width="220" height="220" viewBox="0 0 220 220">
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
           ${circlesHtml}
         </svg>
         <div class="donut-center">
@@ -1488,6 +1584,69 @@
     }
 
     // ========== 1. ホーム描画 ==========
+    function getMonthlyExpenseBreakdown() {
+      const monthTxs = transactions.filter(
+        t => t.date.startsWith(selectedMonth) && t.type === "expense" && t.includeInCalc !== false
+      );
+      const map = {};
+      monthTxs.forEach(t => {
+        map[t.category] = (map[t.category] || 0) + Number(t.amount);
+      });
+
+      const items = Object.entries(map)
+        .map(([name, amount]) => {
+          const catObj = meta.expenseCategories.find(c => c.name === name);
+          return {
+            name,
+            amount,
+            color: catObj ? catObj.color : "#64748b"
+          };
+        })
+        .sort((a, b) => b.amount - a.amount);
+
+      const total = items.reduce((s, i) => s + i.amount, 0);
+      return { items, total };
+    }
+
+    // ホームの支出円グラフをタップしたときの拡大モーダル
+    document.getElementById("homeExpenseChartBox").addEventListener("click", () => {
+      const { items, total } = getMonthlyExpenseBreakdown();
+      const [y, m] = selectedMonth.split("-").map(Number);
+
+      let listHtml = "";
+      if (items.length === 0 || total === 0) {
+        listHtml = `<div class="empty-box">この月の支出データはまだありません</div>`;
+      } else {
+        listHtml = `<div class="breakdown-modal-list">` + items.map(item => {
+          const pct = Math.round((item.amount / total) * 1000) / 10;
+          return `
+            <div class="breakdown-modal-row">
+              <div class="breakdown-modal-top">
+                <div class="item-left">
+                  <span class="color-dot" style="background: ${item.color};"></span>
+                  <span class="item-name">${escapeHtml(item.name)}</span>
+                </div>
+                <div class="item-right">
+                  <span>${formatYen(item.amount)}</span>
+                  <span class="pct-pill">${pct}%</span>
+                </div>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${Math.min(100, pct)}%; background: ${item.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      openModal(`${y}年${m}月の支出内訳`, `
+        <div class="donut-wrap large" id="modalExpandedExpenseDonut"></div>
+        ${listHtml}
+      `, () => {
+        renderDonutChart("modalExpandedExpenseDonut", items, "支出合計", 256, 30);
+      });
+    });
+
     document.getElementById("toggleIncomeDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("incomeDrawer");
       const tri = document.getElementById("incomeTriangle");
@@ -1579,10 +1738,9 @@
     function renderHome() {
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
 
-      // 計算対象ONの支出合計
-      const monthExpense = monthTxs
-        .filter(t => t.type === "expense" && t.includeInCalc !== false)
-        .reduce((s, t) => s + Number(t.amount), 0);
+      // 支出内訳と合計
+      const { items: expenseItems, total: monthExpense } = getMonthlyExpenseBreakdown();
+      renderDonutChart("homeExpenseDonut", expenseItems, "今月の支出", 176, 22);
 
       // 履歴上の収入（計算対象ON）＋収入内訳（銀行口座残高含む）
       const txIncome = monthTxs
@@ -1594,6 +1752,7 @@
 
       // 資産総額 ＝ 収入 ＋ 銀行口座残高 − 支出
       const totalAssets = totalIncomeAndBank - monthExpense;
+      const monthBalance = totalIncomeAndBank - monthExpense;
 
       const heroEl = document.getElementById("homeTotalAssets");
       heroEl.textContent = formatYen(totalAssets);
@@ -1601,6 +1760,10 @@
 
       document.getElementById("homeIncomeTotal").textContent = formatYen(totalIncomeAndBank);
       document.getElementById("homeExpenseTotal").textContent = formatYen(monthExpense);
+
+      const balEl = document.getElementById("homeBalanceTotal");
+      balEl.textContent = (monthBalance > 0 ? "+" : "") + formatYen(monthBalance);
+      balEl.style.color = monthBalance < 0 ? "var(--expense)" : (monthBalance > 0 ? "var(--income)" : "var(--text)");
 
       // 収入・銀行口座残高内訳リスト
       const incListEl = document.getElementById("incomeSourceList");
@@ -1624,13 +1787,11 @@
         incListEl.appendChild(row);
       });
 
-      // 予算設定リスト（個別設定カテゴリー ＋ 未設定カテゴリーをまとめた「その他」）
+      // 予算設定リスト
       const catSpentMap = {};
-      monthTxs
-        .filter(t => t.type === "expense" && t.includeInCalc !== false)
-        .forEach(t => {
-          catSpentMap[t.category] = (catSpentMap[t.category] || 0) + Number(t.amount);
-        });
+      expenseItems.forEach(item => {
+        catSpentMap[item.name] = item.amount;
+      });
 
       const budgetListEl = document.getElementById("budgetList");
       budgetListEl.innerHTML = "";
@@ -1697,7 +1858,7 @@
         budgetListEl.appendChild(row);
       });
 
-      // 個別設定されていないカテゴリーの合計を「その他」として表示
+      // 未設定カテゴリーをまとめた「その他」
       let otherSpent = 0;
       Object.entries(catSpentMap).forEach(([catName, val]) => {
         if (!budgetedSet.has(catName)) otherSpent += val;
@@ -1770,21 +1931,40 @@
     document.getElementById("prevDayBtn").addEventListener("click", () => stepInputDate(-1));
     document.getElementById("nextDayBtn").addEventListener("click", () => stepInputDate(1));
 
+    function syncInputModeUI() {
+      const isExpense = inputType === "expense";
+      document.getElementById("segExpense").classList.toggle("active", isExpense);
+      document.getElementById("segIncome").classList.toggle("active", !isExpense);
+
+      // 収入時はカテゴリーより下の欄を非表示
+      document.getElementById("expenseExtraFields").style.display = isExpense ? "block" : "none";
+      document.getElementById("toggleCatDrawer").classList.toggle("no-bottom-border", !isExpense);
+      document.getElementById("catDrawer").classList.toggle("no-bottom-border", !isExpense);
+    }
+
     document.getElementById("segExpense").addEventListener("click", () => {
       inputType = "expense";
-      document.getElementById("segExpense").classList.add("active");
-      document.getElementById("segIncome").classList.remove("active");
       selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
+      syncInputModeUI();
       renderInputSelectors();
     });
 
     document.getElementById("segIncome").addEventListener("click", () => {
       inputType = "income";
-      document.getElementById("segIncome").classList.add("active");
-      document.getElementById("segExpense").classList.remove("active");
       selectedCategoryName = meta.incomeSources[0]?.name || "給与・バイト代";
+      syncInputModeUI();
       renderInputSelectors();
     });
+
+    function closeCatDrawer() {
+      document.getElementById("catDrawer").style.display = "none";
+      document.getElementById("catTriangle").classList.remove("open");
+    }
+
+    function closePayDrawer() {
+      document.getElementById("payDrawer").style.display = "none";
+      document.getElementById("payTriangle").classList.remove("open");
+    }
 
     document.getElementById("toggleCatDrawer").addEventListener("click", () => {
       const d = document.getElementById("catDrawer");
@@ -1831,8 +2011,13 @@
 
           if (isNew) {
             list.push({ id: (isPayment ? "pay_" : "cat_") + Date.now(), name, color: getColor(), amount: 0 });
-            if (isPayment) selectedPaymentName = name;
-            else selectedCategoryName = name;
+            if (isPayment) {
+              selectedPaymentName = name;
+              closePayDrawer();
+            } else {
+              selectedCategoryName = name;
+              closeCatDrawer();
+            }
           } else {
             const oldName = catObj.name;
             catObj.name = name;
@@ -1870,15 +2055,14 @@
               <span class="item-name">${escapeHtml(c.name)}</span>
               ${isSelected ? '<span style="font-size:0.72rem; color:var(--primary); font-weight:700;">選択中</span>' : ''}
             </div>
-            <div class="item-right" style="color: var(--muted); font-size: 0.78rem;">編集</div>
+            <div class="item-right">
+              <button type="button" class="mini-edit-btn">編集</button>
+            </div>
           `,
           onTap: () => {
-            if (selectedCategoryName !== c.name) {
-              selectedCategoryName = c.name;
-              renderInputSelectors();
-            } else {
-              openCategoryEditModal(c, false);
-            }
+            selectedCategoryName = c.name;
+            closeCatDrawer();
+            renderInputSelectors();
           },
           onDelete: () => {
             if (catList.length <= 1) return showToast("最低1つは残す必要があります");
@@ -1890,6 +2074,10 @@
             saveMetaLocalAndCloud();
             renderInputSelectors();
           }
+        });
+        row.querySelector(".mini-edit-btn").addEventListener("click", e => {
+          e.stopPropagation();
+          openCategoryEditModal(c, false);
         });
         catManageEl.appendChild(row);
       });
@@ -1912,15 +2100,14 @@
               <span class="item-name">${escapeHtml(p.name)}</span>
               ${isSelected ? '<span style="font-size:0.72rem; color:var(--primary); font-weight:700;">選択中</span>' : ''}
             </div>
-            <div class="item-right" style="color: var(--muted); font-size: 0.78rem;">編集</div>
+            <div class="item-right">
+              <button type="button" class="mini-edit-btn">編集</button>
+            </div>
           `,
           onTap: () => {
-            if (selectedPaymentName !== p.name) {
-              selectedPaymentName = p.name;
-              renderInputSelectors();
-            } else {
-              openCategoryEditModal(p, true);
-            }
+            selectedPaymentName = p.name;
+            closePayDrawer();
+            renderInputSelectors();
           },
           onDelete: () => {
             if (meta.paymentMethods.length <= 1) return showToast("最低1つは残す必要があります");
@@ -1928,6 +2115,10 @@
             saveMetaLocalAndCloud();
             renderInputSelectors();
           }
+        });
+        row.querySelector(".mini-edit-btn").addEventListener("click", e => {
+          e.stopPropagation();
+          openCategoryEditModal(p, true);
         });
         payManageEl.appendChild(row);
       });
@@ -1938,15 +2129,18 @@
       const amount = Number(document.getElementById("amountInput").value);
       if (!amount || amount <= 0) return showToast("金額を入力してください");
 
+      const isExpense = inputType === "expense";
+      const txDate = isExpense ? dateInput.value : `${yyyy}-${mm}-${dd}`;
+
       const newTx = {
         id: Date.now().toString(),
         type: inputType,
-        date: dateInput.value,
+        date: txDate,
         category: selectedCategoryName,
-        payment: selectedPaymentName,
+        payment: isExpense ? selectedPaymentName : "",
         amount: amount,
-        memo: document.getElementById("memoInput").value.trim(),
-        includeInCalc: document.getElementById("includeCalcInput").checked
+        memo: isExpense ? document.getElementById("memoInput").value.trim() : "",
+        includeInCalc: isExpense ? document.getElementById("includeCalcInput").checked : true
       };
 
       const btn = document.getElementById("submitTxBtn");
@@ -1969,7 +2163,7 @@
       }
     });
 
-    // ========== 3. 履歴描画（日付帯グレー・カテゴリー色対応） ==========
+    // ========== 3. 履歴描画 ==========
     function getCategoryColor(catName, type) {
       const list = type === "income" ? meta.incomeSources : meta.expenseCategories;
       const found = list.find(c => c.name === catName);
@@ -1996,6 +2190,7 @@
         <div class="field-group">
           <label>決済方法</label>
           <select id="mTxPay" class="std-input">
+            <option value="">（なし）</option>
             ${meta.paymentMethods.map(p => `<option value="${escapeHtml(p.name)}" ${p.name === tx.payment ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join("")}
           </select>
         </div>
@@ -2049,7 +2244,6 @@
         return;
       }
 
-      // 日付ごとにグループ化
       const groups = {};
       monthTxs.forEach(tx => {
         if (!groups[tx.date]) groups[tx.date] = [];
@@ -2280,7 +2474,7 @@
       }
     }
 
-    // ========== 5. 設定描画（固定費円グラフ＋アカウントボタン） ==========
+    // ========== 5. 設定描画 ==========
     document.getElementById("addFixedCostBtn").addEventListener("click", () => {
       openFixedCostModal(null);
     });
@@ -2481,6 +2675,7 @@
     document.getElementById("gasUrlInput").value = config.url;
     document.getElementById("gasTokenInput").value = config.token;
     updateDateDisplay();
+    syncInputModeUI();
     setMonth(selectedMonth);
     fetchFromGas(true);
   </script>
