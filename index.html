@@ -8,7 +8,7 @@
   <title>マイ家計簿</title>
   <style>
     :root {
-      --bg: #f2f4f7;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #111827;
       --muted: #6b7280;
@@ -36,7 +36,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 88px);
+      padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 96px);
       overflow-x: hidden;
     }
 
@@ -45,10 +45,10 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(229, 231, 235, 0.8);
       padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
     }
 
@@ -59,6 +59,7 @@
       align-items: center;
       justify-content: space-between;
       min-height: 36px;
+      gap: 8px;
     }
 
     .top-title {
@@ -67,6 +68,39 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .header-right-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .account-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 116px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .account-chip-btn:active {
+      background: #f3f4f6;
+      transform: scale(0.96);
+    }
+
+    .account-chip-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .icon-btn {
@@ -83,6 +117,7 @@
       font-size: 1rem;
       transition: transform 0.12s, background 0.15s;
       position: relative;
+      flex-shrink: 0;
     }
 
     .icon-btn:active {
@@ -107,7 +142,7 @@
     .page-container {
       max-width: 600px;
       margin: 0 auto;
-      padding: 14px 14px 24px;
+      padding: 14px 14px 28px;
       display: grid;
       gap: 14px;
     }
@@ -348,6 +383,11 @@
       user-select: none;
     }
 
+    .swipe-content.active-account-card {
+      border: 1.8px solid var(--primary);
+      background: #f8fbff;
+    }
+
     .swipe-content.dragging {
       transition: none;
     }
@@ -378,12 +418,16 @@
       font-size: 0.75rem;
       color: var(--muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
     }
 
     .item-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       font-weight: 700;
       font-size: 0.94rem;
@@ -402,6 +446,16 @@
     }
     .mini-edit-btn:active {
       background: #e5e7eb;
+    }
+
+    .active-badge {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     /* プラス追加ボタン */
@@ -787,63 +841,315 @@
       color: var(--muted);
     }
 
-    /* 右下フローティング「入力」ボタン（FAB） */
+    /* ========== Gemini チャット画面 ========== */
+    .chat-messages-area {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 14px 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-welcome-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .chat-prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chat-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid #dbeafe;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-chip:active {
+      background: #dbeafe;
+    }
+
+    .chat-bubble-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+    }
+
+    .chat-bubble-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .chat-bubble-row.ai {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .chat-bubble {
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-bubble.user {
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+    }
+
+    .chat-bubble.ai {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+      box-shadow: var(--shadow);
+    }
+
+    /* チャット内の家計簿・予算反映確認カード */
+    .chat-action-card {
+      margin-top: 8px;
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .chat-action-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .chat-action-list {
+      display: grid;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chat-action-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .chat-confirm-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-confirm-btn:disabled {
+      background: #10b981;
+      opacity: 1;
+      cursor: default;
+    }
+
+    /* Gemini画面下部のメッセージ入力バー */
+    .chat-input-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 20px);
+      z-index: 28;
+      max-width: 576px;
+      margin: 0 auto;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .chat-input-bar.visible {
+      display: flex;
+    }
+
+    .chat-text-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .chat-send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-send-btn:disabled {
+      opacity: 0.5;
+    }
+
+    /* ========== 右下フローティング「＋」ボタン＆長押しメニュー ========== */
     .fab-input-btn {
       position: fixed;
       right: max(18px, calc(50vw - 282px));
-      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 16px);
+      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 22px);
       z-index: 35;
       width: 60px;
       height: 60px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.45);
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: #ffffff;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.38);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1px;
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     .fab-input-btn:active {
       transform: scale(0.92);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
 
     .fab-input-btn svg {
       width: 28px;
       height: 28px;
-      stroke-width: 2.2;
+      stroke-width: 2.3;
+      pointer-events: none;
     }
 
     .fab-input-btn.hidden {
       display: none;
     }
 
-    /* ボトムナビゲーション（ホーム・履歴・Gemini・資産・設定） */
+    /* 長押しポップアップメニュー（iOS Safari対応） */
+    .fab-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      background: rgba(15, 23, 42, 0.18);
+      display: none;
+    }
+
+    .fab-menu-backdrop.open {
+      display: block;
+    }
+
+    .fab-longpress-menu {
+      position: fixed;
+      right: max(18px, calc(50vw - 282px));
+      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 92px);
+      z-index: 45;
+      min-width: 196px;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      animation: popScale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+      transform-origin: bottom right;
+    }
+
+    .fab-longpress-menu.open {
+      display: flex;
+    }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.85) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .fab-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .fab-menu-item:active {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+    }
+
+    /* ========== iOS風グラスモーフィズム ボトムナビゲーション ========== */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      max-width: 576px;
+      margin: 0 auto;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding-bottom: env(safe-area-inset-bottom);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .bottom-nav-inner {
-      max-width: 600px;
-      margin: 0 auto;
       height: var(--tab-height);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
+      padding: 0 6px;
     }
 
     .nav-item {
@@ -854,10 +1160,12 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      color: var(--muted);
+      color: #4b5563;
       font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
+      border-radius: 20px;
+      transition: color 0.15s, background 0.15s;
     }
 
     .nav-item svg {
@@ -868,10 +1176,53 @@
 
     .nav-item.active {
       color: var(--primary);
+      background: rgba(37, 99, 235, 0.09);
     }
 
     .nav-item.gemini-item svg {
       color: #6366f1;
+    }
+
+    /* ローディングオーバーレイ（レシート読み取り中） */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .loading-overlay.open {
+      display: flex;
+    }
+
+    .loading-box {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 24px 28px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      max-width: 280px;
+      width: 100%;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3.5px solid #dbeafe;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* ボトムシートモーダル */
@@ -891,8 +1242,8 @@
       width: 100%;
       max-width: 600px;
       background: #fff;
-      border-radius: 20px 20px 0 0;
-      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
       max-height: 88vh;
       overflow-y: auto;
       animation: slideUp 0.2s ease-out;
@@ -1032,6 +1383,18 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- レシート解析ローディングオーバーレイ -->
+  <div class="loading-overlay" id="receiptLoadingOverlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div style="font-weight: 800; font-size: 0.98rem; margin-bottom: 4px;">レシートを読み取り中...</div>
+      <div style="font-size: 0.78rem; color: var(--muted);">Geminiが日付・金額・カテゴリを自動解析しています</div>
+    </div>
+  </div>
+
+  <!-- カメラ起動用ファイル入力（iOS Safari対応） -->
+  <input type="file" id="receiptFileInput" accept="image/*" capture="environment" style="display: none;" />
+
   <!-- ========== 1. ホーム ========== -->
   <section class="tab-view active" id="view-home">
     <header class="top-bar">
@@ -1041,7 +1404,13 @@
           <span class="sync-dot" id="syncDot"></span>
         </button>
         <div class="top-title">ホーム</div>
-        <button class="icon-btn" id="notifyBtn" title="通知">🔔</button>
+        <div class="header-right-group">
+          <button class="icon-btn" id="notifyBtn" title="通知">🔔</button>
+          <button class="account-chip-btn" id="headerAccountSwitchBtn" title="アカウント切り替え">
+            <span class="account-chip-name" id="headerAccountName">個人用</span>
+            <span style="font-size: 0.65rem; color: var(--muted);">▾</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1241,7 +1610,20 @@
     </div>
   </section>
 
-  <!-- ========== 4. 資産 ========== -->
+  <!-- ========== 4. Gemini チャット画面 ========== -->
+  <section class="tab-view" id="view-gemini">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <button type="button" class="icon-btn" id="chatHistoryMenuBtn" title="相談履歴">☰</button>
+        <div class="top-title">✨ Gemini</div>
+        <button type="button" class="icon-btn" id="newChatBtn" title="新しい相談">＋</button>
+      </div>
+    </header>
+
+    <div class="chat-messages-area" id="chatMessagesArea"></div>
+  </section>
+
+  <!-- ========== 5. 資産 ========== -->
   <section class="tab-view" id="view-assets">
     <header class="top-bar">
       <div class="top-bar-inner">
@@ -1263,7 +1645,7 @@
     </div>
   </section>
 
-  <!-- ========== 5. 設定 ========== -->
+  <!-- ========== 6. 設定 ========== -->
   <section class="tab-view" id="view-settings">
     <header class="top-bar">
       <div class="top-bar-inner">
@@ -1274,7 +1656,7 @@
     </header>
 
     <div class="page-container">
-      <!-- 固定費カード（一番上に円グラフ＆合計・カード選択対応） -->
+      <!-- 固定費カード -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">固定費</div>
@@ -1295,28 +1677,16 @@
         <button type="button" class="add-row-btn" id="addCreditCardBtn">＋ クレジットカードを追加</button>
       </div>
 
-      <!-- アカウントボタン（ボタンのみ実装） -->
-      <div class="card" style="padding: 6px 16px;">
-        <div class="form-row no-bottom-border" id="accountBtn" style="cursor: pointer; padding: 12px 0;">
-          <span class="form-row-label">👤 アカウント</span>
-          <span style="color: var(--muted); font-weight: 700;">▶</span>
-        </div>
-      </div>
-
-      <!-- GASクラウド連携設定 -->
+      <!-- アカウント管理（最大3件・登録＆切り替え） -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">クラウド同期（GAS連携）</div>
+          <div class="card-title">👤 アカウント管理（最大3件）</div>
+          <span style="font-size: 0.78rem; color: var(--muted);" id="accountCountText">1 / 3</span>
         </div>
-        <div class="field-group">
-          <label for="gasUrlInput">GAS ウェブアプリ URL</label>
-          <input type="url" id="gasUrlInput" class="std-input" placeholder="https://script.google.com/macros/s/..." />
+        <div class="swipe-list" id="accountManageList"></div>
+        <div id="accountAddArea">
+          <button type="button" class="add-row-btn" id="addAccountBtn">＋ アカウントを追加</button>
         </div>
-        <div class="field-group">
-          <label for="gasTokenInput">合言葉（SECRET_TOKEN）</label>
-          <input type="password" id="gasTokenInput" class="std-input" placeholder="例: bocchi-kakeibo-made it" />
-        </div>
-        <button type="button" class="primary-submit-btn" id="saveGasConfigBtn" style="padding: 11px; font-size: 0.92rem;">設定を保存して同期</button>
       </div>
 
       <!-- バックアップ・書き出し -->
@@ -1336,15 +1706,32 @@
     </div>
   </section>
 
-  <!-- ========== 右下フローティング「入力」ボタン ========== -->
-  <button type="button" class="fab-input-btn" id="fabInputBtn" title="入力" aria-label="入力">
+  <!-- ========== Gemini チャット入力バー ========== -->
+  <div class="chat-input-bar" id="chatInputBar">
+    <input type="text" id="chatInputField" class="chat-text-input" placeholder="予算や支出について相談する..." />
+    <button type="button" id="chatSendBtn" class="chat-send-btn" title="送信">↑</button>
+  </div>
+
+  <!-- ========== 右下フローティング「＋」ボタン＆長押しメニュー ========== -->
+  <div class="fab-menu-backdrop" id="fabMenuBackdrop"></div>
+  <div class="fab-longpress-menu" id="fabLongpressMenu">
+    <label for="receiptFileInput" class="fab-menu-item" id="menuScanReceiptBtn">
+      <span>📷</span>
+      <span>レシートを撮影</span>
+    </label>
+    <button type="button" class="fab-menu-item" id="menuManualInputBtn">
+      <span>✏️</span>
+      <span>手動で入力</span>
+    </button>
+  </div>
+
+  <button type="button" class="fab-input-btn" id="fabInputBtn" title="入力（長押しでレシート撮影）" aria-label="入力">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="M12 8v8M8 12h8"/>
+      <path d="M12 5v14M5 12h14"/>
     </svg>
   </button>
 
-  <!-- ========== ボトムナビゲーション（ホーム・履歴・Gemini・資産・設定） ========== -->
+  <!-- ========== iOS風グラスモーフィズム ボトムナビゲーション ========== -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-item active" data-tab="home">
@@ -1355,7 +1742,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
         <span>履歴</span>
       </button>
-      <button type="button" class="nav-item gemini-item" id="geminiNavBtn">
+      <button type="button" class="nav-item gemini-item" data-tab="gemini">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M12 3c.6 4.6 4.4 8.4 9 9-4.6.6-8.4 4.4-9 9-.6-4.6-4.4-8.4-9-9 4.6-.6 8.4-4.4 9-9z"/>
         </svg>
@@ -1384,9 +1771,13 @@
   </div>
 
   <script>
-    const CONFIG_KEY = "kakeibo_gas_config_v1";
-    const CACHE_KEY = "kakeibo_gas_cache_v1";
-    const META_KEY = "kakeibo_app_meta_v2";
+    // ストレージキー（複数アカウント管理）
+    const LEGACY_CONFIG_KEY = "kakeibo_gas_config_v1";
+    const LEGACY_CACHE_KEY = "kakeibo_gas_cache_v1";
+    const LEGACY_META_KEY = "kakeibo_app_meta_v2";
+
+    const ACCOUNTS_KEY = "kakeibo_accounts_v1";
+    const ACTIVE_ACCOUNT_ID_KEY = "kakeibo_active_account_id_v1";
 
     const PALETTE = [
       "#ef4444", "#f97316", "#f59e0b", "#10b981", "#06b6d4", "#3b82f6",
@@ -1435,15 +1826,63 @@
       ]
     };
 
-    let config = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{"url":"","token":""}');
-    let transactions = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
-    let meta = normalizeMeta(JSON.parse(localStorage.getItem(META_KEY) || "null"));
+    // 複数アカウント初期化＆旧データマイグレーション
+    function initAccountsState() {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+      } catch (e) { list = []; }
+
+      if (!Array.isArray(list) || list.length === 0) {
+        let legacyCfg = { url: "", token: "" };
+        try {
+          legacyCfg = JSON.parse(localStorage.getItem(LEGACY_CONFIG_KEY) || '{"url":"","token":""}');
+        } catch (e) {}
+
+        const defaultAcc = {
+          id: "acc_" + Date.now(),
+          name: "個人用",
+          url: legacyCfg.url || "",
+          token: legacyCfg.token || ""
+        };
+        list = [defaultAcc];
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+        localStorage.setItem(ACTIVE_ACCOUNT_ID_KEY, defaultAcc.id);
+
+        const legacyTx = localStorage.getItem(LEGACY_CACHE_KEY);
+        if (legacyTx) localStorage.setItem(getCacheKey(defaultAcc.id), legacyTx);
+        const legacyMeta = localStorage.getItem(LEGACY_META_KEY);
+        if (legacyMeta) localStorage.setItem(getMetaKey(defaultAcc.id), legacyMeta);
+      }
+
+      let activeId = localStorage.getItem(ACTIVE_ACCOUNT_ID_KEY);
+      if (!activeId || !list.some(a => a.id === activeId)) {
+        activeId = list[0].id;
+        localStorage.setItem(ACTIVE_ACCOUNT_ID_KEY, activeId);
+      }
+
+      return { accounts: list, activeAccountId: activeId };
+    }
+
+    function getCacheKey(accId) { return `kakeibo_cache_${accId}`; }
+    function getMetaKey(accId) { return `kakeibo_meta_${accId}`; }
+    function getChatKey(accId) { return `kakeibo_gemini_chats_${accId}`; }
+
+    let { accounts, activeAccountId } = initAccountsState();
+
+    function getActiveAccount() {
+      return accounts.find(a => a.id === activeAccountId) || accounts[0];
+    }
+
+    function saveAccountsStorage() {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      localStorage.setItem(ACTIVE_ACCOUNT_ID_KEY, activeAccountId);
+    }
 
     function normalizeMeta(saved) {
       if (!saved || typeof saved !== "object") {
         return JSON.parse(JSON.stringify(DEFAULT_META));
       }
-      // 旧データの incomeSources がある場合は口座残高へ移行
       let bankBalances = Array.isArray(saved.bankBalances) ? saved.bankBalances : null;
       if (!bankBalances) {
         if (Array.isArray(saved.incomeSources) && saved.incomeSources.length > 0) {
@@ -1470,11 +1909,54 @@
       };
     }
 
+    let transactions = JSON.parse(localStorage.getItem(getCacheKey(activeAccountId)) || "[]");
+    let meta = normalizeMeta(JSON.parse(localStorage.getItem(getMetaKey(activeAccountId)) || "null"));
+    let chatSessions = JSON.parse(localStorage.getItem(getChatKey(activeAccountId)) || "[]");
+    let currentChatSessionId = chatSessions[0]?.id || null;
+
+    function saveTransactionsLocal() {
+      localStorage.setItem(getCacheKey(activeAccountId), JSON.stringify(transactions));
+    }
+
     function saveMetaLocalAndCloud() {
-      localStorage.setItem(META_KEY, JSON.stringify(meta));
-      if (config.url && config.token) {
+      localStorage.setItem(getMetaKey(activeAccountId), JSON.stringify(meta));
+      const acc = getActiveAccount();
+      if (acc && acc.url && acc.token) {
         postToGas({ action: "save_meta", meta }).catch(() => {});
       }
+    }
+
+    function saveChatsLocal() {
+      localStorage.setItem(getChatKey(activeAccountId), JSON.stringify(chatSessions));
+    }
+
+    // アカウント切り替え処理（前のキャッシュをクリアして新アカウントを即座に同期）
+    async function switchAccount(newAccountId) {
+      if (!newAccountId || newAccountId === activeAccountId) return;
+      const target = accounts.find(a => a.id === newAccountId);
+      if (!target) return;
+
+      // 前のアカウントのメモリ上の状態を即時クリア
+      transactions = [];
+      meta = JSON.parse(JSON.stringify(DEFAULT_META));
+      chatSessions = [];
+      currentChatSessionId = null;
+
+      activeAccountId = newAccountId;
+      saveAccountsStorage();
+
+      // 新アカウントのローカルキャッシュをロード（なければ空のまま）
+      transactions = JSON.parse(localStorage.getItem(getCacheKey(activeAccountId)) || "[]");
+      meta = normalizeMeta(JSON.parse(localStorage.getItem(getMetaKey(activeAccountId)) || "null"));
+      chatSessions = JSON.parse(localStorage.getItem(getChatKey(activeAccountId)) || "[]");
+      currentChatSessionId = chatSessions[0]?.id || null;
+
+      selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
+      selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
+
+      renderAll();
+      showToast(`「${target.name}」に切り替えました`);
+      await fetchFromGas(true);
     }
 
     // 通常の決済方法 ＋ 設定で追加したクレジットカードを統合して返す
@@ -1514,7 +1996,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
+      setTimeout(() => el.classList.remove("show"), 2300);
     }
 
     function formatYen(num) {
@@ -1540,8 +2022,9 @@
       dot.className = "sync-dot " + (state || "");
     }
 
-    // タブ切り替え & 右下FAB表示制御
+    // タブ切り替え & FAB・チャット入力バー表示制御
     const fabInputBtn = document.getElementById("fabInputBtn");
+    const chatInputBar = document.getElementById("chatInputBar");
 
     function switchTab(target) {
       if (target !== "input") {
@@ -1554,28 +2037,197 @@
         v.classList.toggle("active", v.id === `view-${target}`);
       });
 
-      // 入力画面のときはFABを隠し、それ以外の画面では表示
-      fabInputBtn.classList.toggle("hidden", target === "input");
+      // 入力画面・Geminiチャット画面ではFABを隠す
+      fabInputBtn.classList.toggle("hidden", target === "input" || target === "gemini");
+      chatInputBar.classList.toggle("visible", target === "gemini");
+
       renderAll();
+      if (target === "gemini") {
+        scrollChatToBottom();
+      }
     }
 
     document.querySelectorAll(".nav-item[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    // 右下「入力」ボタンタップで入力画面を開く
-    fabInputBtn.addEventListener("click", () => {
-      switchTab("input");
-    });
-
-    // 入力画面左上の「✕」ボタンで直前のタブに戻る
     document.getElementById("closeInputBtn").addEventListener("click", () => {
       switchTab(activeMainTab || "home");
     });
 
-    // 下バー「Gemini」ボタン（今回はボタンのみ実装）
-    document.getElementById("geminiNavBtn").addEventListener("click", () => {
-      showToast("Gemini機能は準備中です");
+    // ========== 右下「＋」ボタン：通常タップ＆長押し（0.5秒）メニュー ==========
+    const fabMenuBackdrop = document.getElementById("fabMenuBackdrop");
+    const fabLongpressMenu = document.getElementById("fabLongpressMenu");
+    let pressTimer = null;
+    let isLongPressTriggered = false;
+
+    function openFabMenu() {
+      isLongPressTriggered = true;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(15); } catch (e) {}
+      }
+      fabMenuBackdrop.classList.add("open");
+      fabLongpressMenu.classList.add("open");
+    }
+
+    function closeFabMenu() {
+      fabMenuBackdrop.classList.remove("open");
+      fabLongpressMenu.classList.remove("open");
+    }
+
+    fabMenuBackdrop.addEventListener("click", closeFabMenu);
+
+    fabInputBtn.addEventListener("touchstart", () => {
+      isLongPressTriggered = false;
+      pressTimer = setTimeout(openFabMenu, 480);
+    }, { passive: true });
+
+    fabInputBtn.addEventListener("touchend", e => {
+      clearTimeout(pressTimer);
+      if (!isLongPressTriggered) {
+        e.preventDefault();
+        closeFabMenu();
+        switchTab("input");
+      }
+    });
+
+    fabInputBtn.addEventListener("touchmove", () => {
+      clearTimeout(pressTimer);
+    }, { passive: true });
+
+    // PCブラウザでの長押し・クリックにも対応
+    fabInputBtn.addEventListener("mousedown", e => {
+      if (e.button !== 0) return;
+      isLongPressTriggered = false;
+      pressTimer = setTimeout(openFabMenu, 480);
+    });
+
+    fabInputBtn.addEventListener("mouseup", () => {
+      clearTimeout(pressTimer);
+      if (!isLongPressTriggered) {
+        closeFabMenu();
+        switchTab("input");
+      }
+    });
+
+    fabInputBtn.addEventListener("mouseleave", () => {
+      clearTimeout(pressTimer);
+    });
+
+    fabInputBtn.addEventListener("contextmenu", e => e.preventDefault());
+
+    document.getElementById("menuManualInputBtn").addEventListener("click", () => {
+      closeFabMenu();
+      switchTab("input");
+    });
+
+    document.getElementById("menuScanReceiptBtn").addEventListener("click", () => {
+      // label経由でファイル入力（カメラ）が開くため、メニューだけ閉じる
+      setTimeout(closeFabMenu, 50);
+    });
+
+    // ========== レシート画像圧縮＆Gemini解析 ==========
+    function compressImageToBase64(file, maxSide = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error("画像の読み込みに失敗しました"));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("ファイルの読み込みに失敗しました"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("receiptFileInput").addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+
+      const acc = getActiveAccount();
+      if (!acc || !acc.url || !acc.token) {
+        showToast("先に設定タブからGAS連携を設定してください");
+        return;
+      }
+
+      const overlay = document.getElementById("receiptLoadingOverlay");
+      overlay.classList.add("open");
+
+      try {
+        const compressedBase64 = await compressImageToBase64(file, 1024, 0.78);
+        const categoryNames = meta.expenseCategories.map(c => c.name);
+        const paymentNames = getAllPaymentOptions().map(p => p.name);
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+
+        const res = await fetch(acc.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "scan_receipt",
+            token: acc.token,
+            imageBase64: compressedBase64,
+            categories: categoryNames,
+            paymentMethods: paymentNames,
+            todayStr: todayStr
+          })
+        });
+
+        const json = await res.json();
+        if (json.status !== "ok" || !json.receipt) {
+          throw new Error(json.message || "レシート解析に失敗しました");
+        }
+
+        const r = json.receipt;
+
+        // 入力フォーム（支出モード）へ自動反映
+        inputType = "expense";
+        syncInputModeUI();
+        switchTab("input");
+
+        if (r.amount && Number(r.amount) > 0) {
+          document.getElementById("amountInput").value = Math.round(Number(r.amount));
+        }
+        if (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+          dateInput.value = r.date;
+          updateDateDisplay();
+        }
+        if (r.category && categoryNames.includes(r.category)) {
+          selectedCategoryName = r.category;
+        }
+        if (r.payment && paymentNames.includes(r.payment)) {
+          selectedPaymentName = r.payment;
+        }
+        document.getElementById("memoInput").value = r.memo || "";
+        document.getElementById("includeCalcInput").checked = true;
+
+        renderInputSelectors();
+        showToast("レシートを読み取りました。内容を確認して記録してください");
+      } catch (err) {
+        showToast("解析エラー: " + err.message);
+      } finally {
+        overlay.classList.remove("open");
+      }
     });
 
     // 月同期
@@ -1595,7 +2247,7 @@
     document.getElementById("historyMonthPicker").addEventListener("change", e => setMonth(e.target.value));
 
     // スワイプ削除コンポーネント生成
-    function createSwipeItem({ innerHtml, onTap, onDelete }) {
+    function createSwipeItem({ innerHtml, onTap, onDelete, extraClass = "" }) {
       const wrapper = document.createElement("div");
       wrapper.className = "swipe-wrapper";
 
@@ -1605,7 +2257,7 @@
       delBtn.textContent = "削除";
 
       const content = document.createElement("div");
-      content.className = "swipe-content";
+      content.className = "swipe-content " + extraClass;
       content.innerHTML = innerHtml;
 
       let startX = 0;
@@ -1799,6 +2451,44 @@
       return () => current;
     }
 
+    // ========== ホーム右上ヘッダー：アカウント切り替えポップアップ ==========
+    document.getElementById("headerAccountSwitchBtn").addEventListener("click", () => {
+      const listHtml = accounts.map(acc => {
+        const isCurrent = acc.id === activeAccountId;
+        return `
+          <div class="swipe-content ${isCurrent ? 'active-account-card' : ''}" data-acc-id="${acc.id}" style="margin-bottom: 8px;">
+            <div class="item-left">
+              <span class="color-dot" style="background: ${isCurrent ? 'var(--primary)' : '#9ca3af'};"></span>
+              <div>
+                <div class="item-name">${escapeHtml(acc.name)}</div>
+                <div class="item-sub">${acc.url ? 'GAS連携済み' : 'GAS未設定'}</div>
+              </div>
+            </div>
+            <div class="item-right">
+              ${isCurrent ? '<span class="active-badge">使用中</span>' : '<span style="font-size:0.78rem; color:var(--primary);">切替 ▶</span>'}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      openModal("アカウント切り替え", `
+        <div>${listHtml}</div>
+        <button type="button" class="add-row-btn" id="goSettingsAccountsBtn">⚙️ 設定画面でアカウントを追加・編集</button>
+      `, () => {
+        document.querySelectorAll("#modalBody .swipe-content[data-acc-id]").forEach(el => {
+          el.addEventListener("click", () => {
+            const targetId = el.dataset.accId;
+            closeModal();
+            switchAccount(targetId);
+          });
+        });
+        document.getElementById("goSettingsAccountsBtn").addEventListener("click", () => {
+          closeModal();
+          switchTab("settings");
+        });
+      });
+    });
+
     // ========== 1. ホーム描画 ==========
     function getMonthlyExpenseBreakdown() {
       const monthTxs = transactions.filter(
@@ -1824,7 +2514,6 @@
       return { items, total, monthExpenseTxs: monthTxs };
     }
 
-    // ホームの支出円グラフをタップしたときの拡大モーダル
     document.getElementById("homeExpenseChartBox").addEventListener("click", () => {
       const { items, total } = getMonthlyExpenseBreakdown();
       const [y, m] = selectedMonth.split("-").map(Number);
@@ -1863,7 +2552,6 @@
       });
     });
 
-    // 収入・銀行口座残高ドロワー開閉
     document.getElementById("toggleIncomeDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("incomeDrawer");
       const tri = document.getElementById("incomeTriangle");
@@ -1872,7 +2560,6 @@
       tri.classList.toggle("open", open);
     });
 
-    // 支出（クレジットカード別内訳）ドロワー開閉
     document.getElementById("toggleExpenseDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("expenseDrawer");
       const tri = document.getElementById("expenseTriangle");
@@ -1881,7 +2568,6 @@
       tri.classList.toggle("open", open);
     });
 
-    // 口座残高追加ボタン（ここからは口座残高のみを追加・編集）
     document.getElementById("addBankBalanceBtn").addEventListener("click", () => {
       openBankBalanceModal(null);
     });
@@ -1963,13 +2649,14 @@
     });
 
     function renderHome() {
+      const currentAcc = getActiveAccount();
+      document.getElementById("headerAccountName").textContent = currentAcc ? currentAcc.name : "個人用";
+
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
 
-      // 支出内訳と合計
       const { items: expenseItems, total: monthExpense, monthExpenseTxs } = getMonthlyExpenseBreakdown();
       renderDonutChart("homeExpenseDonut", expenseItems, "今月の支出", 176, 22);
 
-      // クレジットカード別支出集計
       const registeredCards = meta.creditCards || [];
       const registeredCardNames = new Set(registeredCards.map(c => c.name));
       const cardSumMap = {};
@@ -2026,7 +2713,6 @@
       document.getElementById("homeCardExpenseTotal").textContent = formatYen(totalCardExpense);
       document.getElementById("homeNonCardExpenseTotal").textContent = formatYen(nonCardExpense);
 
-      // 履歴上の収入（入力画面で記録された収入）＋ 登録済みの銀行口座残高
       const txIncome = monthTxs
         .filter(t => t.type === "income" && t.includeInCalc !== false)
         .reduce((s, t) => s + Number(t.amount), 0);
@@ -2034,7 +2720,6 @@
       const bankTotal = (meta.bankBalances || []).reduce((s, b) => s + Number(b.amount || 0), 0);
       const totalIncomeAndBank = txIncome + bankTotal;
 
-      // 資産総額 ＝ 収入 ＋ 銀行口座残高 − 支出
       const totalAssets = totalIncomeAndBank - monthExpense;
       const monthBalance = totalIncomeAndBank - monthExpense;
 
@@ -2049,7 +2734,6 @@
       balEl.textContent = (monthBalance > 0 ? "+" : "") + formatYen(monthBalance);
       balEl.style.color = monthBalance < 0 ? "var(--expense)" : (monthBalance > 0 ? "var(--income)" : "var(--text)");
 
-      // 銀行口座残高リスト（ドロワー内は口座残高のみ）
       const bankListEl = document.getElementById("bankBalanceList");
       bankListEl.innerHTML = "";
       (meta.bankBalances || []).forEach(item => {
@@ -2071,7 +2755,6 @@
         bankListEl.appendChild(row);
       });
 
-      // 予算設定リスト
       const catSpentMap = {};
       expenseItems.forEach(item => {
         catSpentMap[item.name] = item.amount;
@@ -2142,7 +2825,6 @@
         budgetListEl.appendChild(row);
       });
 
-      // 未設定カテゴリーをまとめた「その他」
       let otherSpent = 0;
       Object.entries(catSpentMap).forEach(([catName, val]) => {
         if (!budgetedSet.has(catName)) otherSpent += val;
@@ -2220,7 +2902,6 @@
       document.getElementById("segExpense").classList.toggle("active", isExpense);
       document.getElementById("segIncome").classList.toggle("active", !isExpense);
 
-      // 収入時はカテゴリーより下の欄を非表示
       document.getElementById("expenseExtraFields").style.display = isExpense ? "block" : "none";
       document.getElementById("toggleCatDrawer").classList.toggle("no-bottom-border", !isExpense);
       document.getElementById("catDrawer").classList.toggle("no-bottom-border", !isExpense);
@@ -2450,11 +3131,12 @@
       const btn = document.getElementById("submitTxBtn");
       btn.disabled = true;
       try {
-        if (config.url && config.token) {
+        const acc = getActiveAccount();
+        if (acc && acc.url && acc.token) {
           await postToGas({ action: "add", tx: newTx });
         }
         transactions.push(newTx);
-        localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+        saveTransactionsLocal();
         setMonth(newTx.date.slice(0, 7));
         document.getElementById("amountInput").value = "";
         document.getElementById("memoInput").value = "";
@@ -2524,10 +3206,11 @@
           tx.includeInCalc = document.getElementById("mTxCalc").checked;
           tx.memo = document.getElementById("mTxMemo").value.trim();
 
-          localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+          saveTransactionsLocal();
           closeModal();
           renderAll();
-          if (config.url && config.token) {
+          const acc = getActiveAccount();
+          if (acc && acc.url && acc.token) {
             postToGas({ action: "update", tx }).catch(() => {});
           }
           showToast("更新しました");
@@ -2592,9 +3275,10 @@
             onTap: () => openTxEditModal(tx),
             onDelete: async () => {
               transactions = transactions.filter(x => x.id !== tx.id);
-              localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+              saveTransactionsLocal();
               renderAll();
-              if (config.url && config.token) {
+              const acc = getActiveAccount();
+              if (acc && acc.url && acc.token) {
                 postToGas({ action: "delete", id: tx.id }).catch(() => {});
               }
               showToast("削除しました");
@@ -2607,7 +3291,342 @@
       });
     }
 
-    // ========== 4. 資産・負債描画 ==========
+    // ========== 4. Gemini チャット＆家計簿・予算反映 ==========
+    function getOrCreateCurrentChatSession() {
+      let session = chatSessions.find(s => s.id === currentChatSessionId);
+      if (!session) {
+        session = {
+          id: "chat_" + Date.now(),
+          title: "新しい相談",
+          updatedAt: new Date().toISOString(),
+          messages: []
+        };
+        chatSessions.unshift(session);
+        currentChatSessionId = session.id;
+        saveChatsLocal();
+      }
+      return session;
+    }
+
+    function scrollChatToBottom() {
+      setTimeout(() => {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      }, 60);
+    }
+
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      const session = {
+        id: "chat_" + Date.now(),
+        title: "新しい相談",
+        updatedAt: new Date().toISOString(),
+        messages: []
+      };
+      chatSessions.unshift(session);
+      currentChatSessionId = session.id;
+      saveChatsLocal();
+      renderGeminiChat();
+      showToast("新しい相談を開始しました");
+    });
+
+    document.getElementById("chatHistoryMenuBtn").addEventListener("click", () => {
+      let listHtml = "";
+      if (chatSessions.length === 0) {
+        listHtml = `<div class="empty-box">まだ相談履歴がありません</div>`;
+      } else {
+        listHtml = chatSessions.map(s => {
+          const isCurrent = s.id === currentChatSessionId;
+          const dateLabel = s.updatedAt ? s.updatedAt.slice(0, 10) : "";
+          return `
+            <div class="swipe-content ${isCurrent ? 'active-account-card' : ''}" data-chat-id="${s.id}" style="margin-bottom: 8px;">
+              <div class="item-left">
+                <span class="color-dot" style="background: ${isCurrent ? 'var(--primary)' : '#9ca3af'};"></span>
+                <div>
+                  <div class="item-name">${escapeHtml(s.title)}</div>
+                  <div class="item-sub">${dateLabel} ・ ${s.messages.length}件のメッセージ</div>
+                </div>
+              </div>
+              <div class="item-right">
+                <button type="button" class="mini-edit-btn chat-del-btn" data-del-chat="${s.id}" style="color:var(--expense);">削除</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      openModal("相談履歴", `
+        <div>${listHtml}</div>
+        <button type="button" class="add-row-btn" id="modalNewChatBtn">＋ 新しい相談を始める</button>
+      `, () => {
+        document.querySelectorAll("#modalBody .swipe-content[data-chat-id]").forEach(el => {
+          el.addEventListener("click", () => {
+            currentChatSessionId = el.dataset.chatId;
+            closeModal();
+            renderGeminiChat();
+          });
+        });
+        document.querySelectorAll("#modalBody .chat-del-btn").forEach(btn => {
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            const delId = btn.dataset.delChat;
+            chatSessions = chatSessions.filter(s => s.id !== delId);
+            if (currentChatSessionId === delId) {
+              currentChatSessionId = chatSessions[0]?.id || null;
+            }
+            saveChatsLocal();
+            closeModal();
+            renderGeminiChat();
+          });
+        });
+        document.getElementById("modalNewChatBtn").addEventListener("click", () => {
+          closeModal();
+          document.getElementById("newChatBtn").click();
+        });
+      });
+    });
+
+    function buildHouseContextForGemini() {
+      const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
+      const { items: expenseItems, total: monthExpense } = getMonthlyExpenseBreakdown();
+      const txIncome = monthTxs
+        .filter(t => t.type === "income" && t.includeInCalc !== false)
+        .reduce((s, t) => s + Number(t.amount), 0);
+      const bankTotal = (meta.bankBalances || []).reduce((s, b) => s + Number(b.amount || 0), 0);
+
+      return {
+        selectedMonth,
+        today: `${yyyy}-${mm}-${dd}`,
+        monthlyExpenseTotal: monthExpense,
+        monthlyIncomeAndBankTotal: txIncome + bankTotal,
+        categorySpending: expenseItems.map(i => ({ category: i.name, spent: i.amount })),
+        currentBudgets: meta.budgets.map(b => ({ category: b.categoryName, budget: b.amount })),
+        otherCategoryBudget: meta.otherBudget,
+        expenseCategories: meta.expenseCategories.map(c => c.name),
+        incomeCategories: meta.incomeCategories.map(c => c.name),
+        paymentMethods: getAllPaymentOptions().map(p => p.name)
+      };
+    }
+
+    async function applyGeminiActions(actions) {
+      let budgetChanged = false;
+      let txAdded = false;
+
+      for (const act of actions) {
+        if (act.type === "update_budget" && act.categoryName) {
+          const validCat = meta.expenseCategories.find(c => c.name === act.categoryName);
+          if (validCat) {
+            const existing = meta.budgets.find(b => b.categoryName === act.categoryName);
+            if (existing) {
+              existing.amount = Math.max(0, Math.round(Number(act.amount || 0)));
+            } else {
+              meta.budgets.push({
+                id: "b_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+                categoryName: act.categoryName,
+                amount: Math.max(0, Math.round(Number(act.amount || 0)))
+              });
+            }
+            budgetChanged = true;
+          }
+        } else if (act.type === "update_other_budget") {
+          meta.otherBudget = Math.max(0, Math.round(Number(act.amount || 0)));
+          budgetChanged = true;
+        } else if (act.type === "add_tx" && Number(act.amount) > 0) {
+          const isIncome = act.txType === "income";
+          const catList = isIncome ? meta.incomeCategories : meta.expenseCategories;
+          const validCat = catList.find(c => c.name === act.category)?.name || catList[0]?.name || "その他支出";
+          const allPays = getAllPaymentOptions();
+          const validPay = isIncome ? "" : (allPays.find(p => p.name === act.payment)?.name || allPays[0]?.name || "PayPay");
+
+          const newTx = {
+            id: Date.now().toString() + "_" + Math.floor(Math.random() * 1000),
+            type: isIncome ? "income" : "expense",
+            date: (act.date && /^\d{4}-\d{2}-\d{2}$/.test(act.date)) ? act.date : `${yyyy}-${mm}-${dd}`,
+            category: validCat,
+            payment: validPay,
+            amount: Math.round(Number(act.amount)),
+            memo: act.memo || "",
+            includeInCalc: true
+          };
+          transactions.push(newTx);
+          txAdded = true;
+
+          const acc = getActiveAccount();
+          if (acc && acc.url && acc.token) {
+            await postToGas({ action: "add", tx: newTx }).catch(() => {});
+          }
+        }
+      }
+
+      if (budgetChanged) saveMetaLocalAndCloud();
+      if (txAdded) saveTransactionsLocal();
+      renderAll();
+    }
+
+    async function sendGeminiMessage(customText = null) {
+      const inputEl = document.getElementById("chatInputField");
+      const text = (customText !== null ? customText : inputEl.value).trim();
+      if (!text) return;
+
+      const acc = getActiveAccount();
+      if (!acc || !acc.url || !acc.token) {
+        showToast("先に設定タブからGAS連携を設定してください");
+        return;
+      }
+
+      const session = getOrCreateCurrentChatSession();
+      if (session.messages.length === 0) {
+        session.title = text.slice(0, 18) + (text.length > 18 ? "..." : "");
+      }
+
+      session.messages.push({ role: "user", text });
+      session.updatedAt = new Date().toISOString();
+      saveChatsLocal();
+      if (customText === null) inputEl.value = "";
+      renderGeminiChat();
+      scrollChatToBottom();
+
+      const sendBtn = document.getElementById("chatSendBtn");
+      sendBtn.disabled = true;
+
+      // 一時的な「考え中...」バブルを表示
+      const area = document.getElementById("chatMessagesArea");
+      const typingDiv = document.createElement("div");
+      typingDiv.className = "chat-bubble-row ai";
+      typingDiv.id = "geminiTypingBubble";
+      typingDiv.innerHTML = `<div class="chat-bubble ai" style="color:var(--muted);">考え中...</div>`;
+      area.appendChild(typingDiv);
+      scrollChatToBottom();
+
+      try {
+        const recentHistory = session.messages.slice(-8).map(m => ({
+          role: m.role,
+          text: m.text
+        }));
+
+        const res = await fetch(acc.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "gemini_chat",
+            token: acc.token,
+            message: text,
+            history: recentHistory,
+            context: buildHouseContextForGemini()
+          })
+        });
+
+        const json = await res.json();
+        if (json.status !== "ok") {
+          throw new Error(json.message || "AI応答エラー");
+        }
+
+        session.messages.push({
+          role: "ai",
+          text: json.reply || "",
+          actions: Array.isArray(json.actions) ? json.actions : [],
+          applied: false
+        });
+        session.updatedAt = new Date().toISOString();
+        saveChatsLocal();
+      } catch (err) {
+        session.messages.push({
+          role: "ai",
+          text: "エラーが発生しました: " + err.message,
+          actions: [],
+          applied: false
+        });
+        saveChatsLocal();
+      } finally {
+        sendBtn.disabled = false;
+        renderGeminiChat();
+        scrollChatToBottom();
+      }
+    }
+
+    document.getElementById("chatSendBtn").addEventListener("click", () => sendGeminiMessage(null));
+    document.getElementById("chatInputField").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        sendGeminiMessage(null);
+      }
+    });
+
+    function renderGeminiChat() {
+      const area = document.getElementById("chatMessagesArea");
+      const session = getOrCreateCurrentChatSession();
+      area.innerHTML = "";
+
+      if (session.messages.length === 0) {
+        const welcome = document.createElement("div");
+        welcome.className = "chat-welcome-card";
+        welcome.innerHTML = `
+          <div style="font-weight: 800; font-size: 0.96rem; margin-bottom: 4px;">✨ Gemini 家計簿アシスタント</div>
+          <div style="font-size: 0.82rem; color: var(--muted);">
+            今月の支出分析や予算の相談、会話からの家計簿入力ができます。提案された内容はチャット内の確認ボタンからそのまま反映できます。
+          </div>
+          <div class="chat-prompt-chips">
+            <button type="button" class="chat-chip" data-prompt="今月の支出を見て予算を見直したい">📊 今月の予算を見直す</button>
+            <button type="button" class="chat-chip" data-prompt="食費の予算を25,000円に変更したい">🍱 食費予算を25,000円に</button>
+            <button type="button" class="chat-chip" data-prompt="今日ランチでPayPayを使って950円払ったのを記録して">✏️ 支出を会話で記録</button>
+          </div>
+        `;
+        welcome.querySelectorAll(".chat-chip").forEach(chip => {
+          chip.addEventListener("click", () => sendGeminiMessage(chip.dataset.prompt));
+        });
+        area.appendChild(welcome);
+        return;
+      }
+
+      session.messages.forEach((msg, idx) => {
+        const row = document.createElement("div");
+        row.className = "chat-bubble-row " + (msg.role === "user" ? "user" : "ai");
+
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble " + (msg.role === "user" ? "user" : "ai");
+        bubble.textContent = msg.text;
+        row.appendChild(bubble);
+
+        if (msg.role === "ai" && Array.isArray(msg.actions) && msg.actions.length > 0) {
+          const actionCard = document.createElement("div");
+          actionCard.className = "chat-action-card";
+
+          const itemsHtml = msg.actions.map(a => `<div>・${escapeHtml(a.label || a.categoryName || "家計簿データの更新")}</div>`).join("");
+          actionCard.innerHTML = `
+            <div class="chat-action-title">家計簿・予算への反映確認</div>
+            <div class="chat-action-list">${itemsHtml}</div>
+            <div class="chat-action-btns">
+              <button type="button" class="chat-confirm-btn" ${msg.applied ? "disabled" : ""}>
+                ${msg.applied ? "✓ 反映しました" : "確認して反映する"}
+              </button>
+            </div>
+          `;
+
+          const confirmBtn = actionCard.querySelector(".chat-confirm-btn");
+          if (!msg.applied) {
+            confirmBtn.addEventListener("click", async () => {
+              confirmBtn.disabled = true;
+              confirmBtn.textContent = "反映中...";
+              try {
+                await applyGeminiActions(msg.actions);
+                session.messages[idx].applied = true;
+                saveChatsLocal();
+                renderGeminiChat();
+                showToast("家計簿・予算に反映しました");
+              } catch (err) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "確認して反映する";
+                showToast("反映に失敗しました: " + err.message);
+              }
+            });
+          }
+
+          row.appendChild(actionCard);
+        }
+
+        area.appendChild(row);
+      });
+    }
+
+    // ========== 5. 資産・負債描画 ==========
     document.getElementById("segAssetMode").addEventListener("click", () => {
       assetMode = "asset";
       document.getElementById("segAssetMode").classList.add("active");
@@ -2779,7 +3798,7 @@
       }
     }
 
-    // ========== 5. 設定描画（固定費・クレジットカード管理） ==========
+    // ========== 6. 設定描画（固定費・クレジットカード・複数アカウント管理） ==========
     document.getElementById("addFixedCostBtn").addEventListener("click", () => {
       openFixedCostModal(null);
     });
@@ -2885,6 +3904,87 @@
       });
     }
 
+    // アカウント追加・編集モーダル（最大3つ）
+    function openAccountFormModal(accObj) {
+      const isNew = !accObj;
+      if (isNew && accounts.length >= 3) {
+        return showToast("最大3つまで登録できます");
+      }
+
+      openModal(isNew ? "アカウントを追加" : "アカウントを編集", `
+        <div class="field-group">
+          <label>アカウント名（例：個人用、サークル用、サブ）</label>
+          <input type="text" id="mAccName" class="std-input" value="${escapeHtml(accObj?.name || "")}" placeholder="例: 個人用" />
+        </div>
+        <div class="field-group">
+          <label>GAS ウェブアプリ URL</label>
+          <input type="url" id="mAccUrl" class="std-input" value="${escapeHtml(accObj?.url || "")}" placeholder="https://script.google.com/macros/s/..." />
+        </div>
+        <div class="field-group">
+          <label>合言葉（SECRET_TOKEN）</label>
+          <input type="password" id="mAccToken" class="std-input" value="${escapeHtml(accObj?.token || "")}" placeholder="例: bocchi-kakeibo-made it" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          const name = document.getElementById("mAccName").value.trim();
+          const url = document.getElementById("mAccUrl").value.trim();
+          const token = document.getElementById("mAccToken").value.trim();
+          if (!name) return alert("アカウント名を入力してください");
+
+          if (isNew) {
+            const newAcc = {
+              id: "acc_" + Date.now(),
+              name,
+              url,
+              token
+            };
+            accounts.push(newAcc);
+            saveAccountsStorage();
+            closeModal();
+            switchAccount(newAcc.id);
+          } else {
+            accObj.name = name;
+            accObj.url = url;
+            accObj.token = token;
+            saveAccountsStorage();
+            closeModal();
+            renderAll();
+            if (accObj.id === activeAccountId) {
+              fetchFromGas(false);
+            }
+          }
+        };
+      });
+    }
+
+    function deleteAccount(accId) {
+      if (accounts.length <= 1) {
+        return showToast("最低1つのアカウントが必要です");
+      }
+      const target = accounts.find(a => a.id === accId);
+      if (!confirm(`アカウント「${target?.name || ""}」を削除しますか？`)) return;
+
+      localStorage.removeItem(getCacheKey(accId));
+      localStorage.removeItem(getMetaKey(accId));
+      localStorage.removeItem(getChatKey(accId));
+
+      accounts = accounts.filter(a => a.id !== accId);
+      if (activeAccountId === accId) {
+        activeAccountId = accounts[0].id;
+        saveAccountsStorage();
+        switchAccount(activeAccountId);
+      } else {
+        saveAccountsStorage();
+        renderAll();
+      }
+      showToast("アカウントを削除しました");
+    }
+
     function renderSettings() {
       renderDonutChart("fixedCostDonutContainer", meta.fixedCosts, "固定費合計");
       const listEl = document.getElementById("fixedCostList");
@@ -2934,52 +4034,105 @@
         });
         cardListEl.appendChild(row);
       });
+
+      // アカウント管理一覧（最大3件）
+      document.getElementById("accountCountText").textContent = `${accounts.length} / 3`;
+      const accListEl = document.getElementById("accountManageList");
+      accListEl.innerHTML = "";
+
+      accounts.forEach(acc => {
+        const isCurrent = acc.id === activeAccountId;
+        const row = createSwipeItem({
+          extraClass: isCurrent ? "active-account-card" : "",
+          innerHtml: `
+            <div class="item-left">
+              <span class="color-dot" style="background: ${isCurrent ? 'var(--primary)' : '#9ca3af'};"></span>
+              <div style="min-width:0;">
+                <div class="item-name">${escapeHtml(acc.name)}</div>
+                <div class="item-sub">${acc.url ? 'GAS連携済み' : 'GAS未設定'}</div>
+              </div>
+            </div>
+            <div class="item-right">
+              ${isCurrent ? '<span class="active-badge">使用中</span>' : ''}
+              <button type="button" class="mini-edit-btn acc-edit-btn">編集</button>
+            </div>
+          `,
+          onTap: () => {
+            if (!isCurrent) {
+              switchAccount(acc.id);
+            } else {
+              openAccountFormModal(acc);
+            }
+          },
+          onDelete: () => deleteAccount(acc.id)
+        });
+
+        row.querySelector(".acc-edit-btn").addEventListener("click", e => {
+          e.stopPropagation();
+          openAccountFormModal(acc);
+        });
+
+        accListEl.appendChild(row);
+      });
+
+      const addArea = document.getElementById("accountAddArea");
+      if (accounts.length >= 3) {
+        addArea.innerHTML = `<div style="margin-top: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); font-weight: 600;">最大3つまで登録できます</div>`;
+      } else {
+        addArea.innerHTML = `<button type="button" class="add-row-btn" id="addAccountBtn">＋ アカウントを追加</button>`;
+        document.getElementById("addAccountBtn").addEventListener("click", () => openAccountFormModal(null));
+      }
     }
 
-    // 通知・アカウントボタン
+    // 通知ボタン
     document.getElementById("notifyBtn").addEventListener("click", () => {
       showToast("新しい通知はありません");
     });
 
-    document.getElementById("accountBtn").addEventListener("click", () => {
-      showToast("アカウント機能は準備中です");
-    });
-
-    // GAS同期・設定保存
+    // GAS同期・通信処理（現在アクティブなアカウントを使用）
     async function fetchFromGas(silent = false) {
-      if (!config.url || !config.token) {
+      const acc = getActiveAccount();
+      if (!acc || !acc.url || !acc.token) {
         setSyncState("error");
         if (!silent) showToast("設定タブからGAS連携を設定してください");
         return;
       }
+      const targetAccId = acc.id;
       setSyncState("loading");
       try {
-        const sep = config.url.includes("?") ? "&" : "?";
-        const res = await fetch(`${config.url}${sep}token=${encodeURIComponent(config.token)}`);
+        const sep = acc.url.includes("?") ? "&" : "?";
+        const res = await fetch(`${acc.url}${sep}token=${encodeURIComponent(acc.token)}`);
         const json = await res.json();
         if (json.status !== "ok") throw new Error(json.message || "取得エラー");
+
+        // 通信中に別アカウントへ切り替わっていたら上書きしない
+        if (activeAccountId !== targetAccId) return;
+
         transactions = json.data || [];
-        localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+        saveTransactionsLocal();
         if (json.meta && typeof json.meta === "object") {
           meta = normalizeMeta(json.meta);
-          localStorage.setItem(META_KEY, JSON.stringify(meta));
+          localStorage.setItem(getMetaKey(activeAccountId), JSON.stringify(meta));
         }
         setSyncState("");
         renderAll();
-        if (!silent) showToast("スプレッドシートと同期しました");
+        if (!silent) showToast(`「${acc.name}」を同期しました`);
       } catch (err) {
-        setSyncState("error");
-        if (!silent) showToast("同期失敗: " + err.message);
+        if (activeAccountId === targetAccId) {
+          setSyncState("error");
+          if (!silent) showToast("同期失敗: " + err.message);
+        }
       }
     }
 
     async function postToGas(payload) {
-      if (!config.url || !config.token) throw new Error("連携未設定");
+      const acc = getActiveAccount();
+      if (!acc || !acc.url || !acc.token) throw new Error("連携未設定");
       setSyncState("loading");
-      const res = await fetch(config.url, {
+      const res = await fetch(acc.url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ ...payload, token: config.token })
+        body: JSON.stringify({ ...payload, token: acc.token })
       });
       const json = await res.json();
       if (json.status !== "ok") {
@@ -2987,18 +4140,10 @@
         throw new Error(json.message || "通信エラー");
       }
       setSyncState("");
+      return json;
     }
 
     document.getElementById("syncBtn").addEventListener("click", () => fetchFromGas(false));
-
-    document.getElementById("saveGasConfigBtn").addEventListener("click", () => {
-      const url = document.getElementById("gasUrlInput").value.trim();
-      const token = document.getElementById("gasTokenInput").value.trim();
-      if (!url || !token) return showToast("URLと合言葉を入力してください");
-      config = { url, token };
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-      fetchFromGas(false);
-    });
 
     // CSV・JSONエクスポート／インポート
     function downloadBlob(content, filename, type) {
@@ -3013,6 +4158,7 @@
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       if (transactions.length === 0) return showToast("データがありません");
+      const accName = getActiveAccount()?.name || "kakeibo";
       const header = ["日付", "区分", "カテゴリー", "決済方法", "金額", "計算対象", "メモ"];
       const rows = transactions
         .sort((a, b) => a.date.localeCompare(b.date))
@@ -3025,11 +4171,12 @@
           t.includeInCalc !== false ? "ON" : "OFF",
           `"${(t.memo || "").replace(/"/g, '""')}"`
         ].join(","));
-      downloadBlob("\uFEFF" + [header.join(","), ...rows].join("\n"), `kakeibo_${selectedMonth}.csv`, "text/csv;charset=utf-8;");
+      downloadBlob("\uFEFF" + [header.join(","), ...rows].join("\n"), `${accName}_${selectedMonth}.csv`, "text/csv;charset=utf-8;");
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      downloadBlob(JSON.stringify(transactions, null, 2), `kakeibo_backup_${selectedMonth}.json`, "application/json");
+      const accName = getActiveAccount()?.name || "kakeibo";
+      downloadBlob(JSON.stringify(transactions, null, 2), `${accName}_backup_${selectedMonth}.json`, "application/json");
     });
 
     document.getElementById("importJsonInput").addEventListener("change", e => {
@@ -3043,7 +4190,7 @@
           if (confirm(`${imported.length}件のデータをスプレッドシートへ上書き復元しますか？`)) {
             await postToGas({ action: "import", transactions: imported });
             transactions = imported;
-            localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+            saveTransactionsLocal();
             renderAll();
             showToast("復元が完了しました");
           }
@@ -3059,13 +4206,12 @@
       renderHome();
       renderInputSelectors();
       renderHistory();
+      renderGeminiChat();
       renderAssets();
       renderSettings();
     }
 
     // 初期化
-    document.getElementById("gasUrlInput").value = config.url;
-    document.getElementById("gasTokenInput").value = config.token;
     updateDateDisplay();
     syncInputModeUI();
     setMonth(selectedMonth);
