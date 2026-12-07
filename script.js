@@ -3678,10 +3678,18 @@
 
         transactions = json.data || [];
         saveTransactionsLocal();
-        if (json.meta && typeof json.meta === "object") {
+               if (json.meta && typeof json.meta === "object") {
           meta = normalizeMeta(json.meta);
           localStorage.setItem(getMetaKey(activeAccountId), JSON.stringify(meta));
         }
+        if (Array.isArray(json.chats)) {
+          chatSessions = json.chats;
+          if (!chatSessions.some(s => s.id === currentChatSessionId)) {
+            currentChatSessionId = chatSessions[0]?.id || null;
+          }
+          localStorage.setItem(getChatKey(activeAccountId), JSON.stringify(chatSessions));
+        }
+
         processScheduledUpdates();
         setSyncState("");
         renderAll();
