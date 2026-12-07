@@ -193,10 +193,12 @@
         creditCards,
         fixedCosts,
         debts,
-        prevCardOverrides: (saved.prevCardOverrides && typeof saved.prevCardOverrides === "object") ? saved.prevCardOverrides : {},
-        dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {}
+               prevCardOverrides: (saved.prevCardOverrides && typeof saved.prevCardOverrides === "object") ? saved.prevCardOverrides : {},
+        dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {},
+        annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {}
       };
     }
+
 
     let transactions = JSON.parse(localStorage.getItem(getCacheKey(activeAccountId)) || "[]");
     let meta = normalizeMeta(JSON.parse(localStorage.getItem(getMetaKey(activeAccountId)) || "null"));
