@@ -1142,15 +1142,18 @@
       height: 60px;
       border-radius: 50%;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.22) 52%, rgba(255, 255, 255, 0.38) 100%);
+      backdrop-filter: blur(14px) saturate(210%) brightness(1.06);
+      -webkit-backdrop-filter: blur(14px) saturate(210%) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       box-shadow:
-        0 8px 26px rgba(15, 23, 42, 0.12),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.45);
-      color: #1f2937;
+        0 12px 30px rgba(15, 23, 42, 0.14),
+        0 2px 6px rgba(15, 23, 42, 0.06),
+        inset 0 2px 2px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.55),
+        inset 1px 0 2px rgba(255, 255, 255, 0.65),
+        inset -1px 0 2px rgba(255, 255, 255, 0.65);
+      color: #111827;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1163,7 +1166,7 @@
 
     .fab-input-btn:active {
       transform: scale(0.91);
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.65);
     }
 
     .fab-input-btn svg {
@@ -1198,13 +1201,13 @@
       min-width: 196px;
       padding: 6px;
       border-radius: 20px;
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.58) 100%);
+      backdrop-filter: blur(18px) saturate(210%);
+      -webkit-backdrop-filter: blur(18px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 12px 32px rgba(15, 23, 42, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        0 14px 34px rgba(15, 23, 42, 0.18),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
       display: none;
       flex-direction: column;
       gap: 4px;
@@ -1248,14 +1251,17 @@
       flex: 1;
       min-width: 0;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(5px) saturate(190%);
-      -webkit-backdrop-filter: blur(5px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.22) 52%, rgba(255, 255, 255, 0.38) 100%);
+      backdrop-filter: blur(14px) saturate(210%) brightness(1.06);
+      -webkit-backdrop-filter: blur(14px) saturate(210%) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       box-shadow:
-        0 8px 26px rgba(15, 23, 42, 0.12),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.45);
+        0 12px 30px rgba(15, 23, 42, 0.14),
+        0 2px 6px rgba(15, 23, 42, 0.06),
+        inset 0 2px 2px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.55),
+        inset 1px 0 2px rgba(255, 255, 255, 0.65),
+        inset -1px 0 2px rgba(255, 255, 255, 0.65);
       padding: 4px;
     }
 
@@ -1274,7 +1280,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      color: #374151;
+      color: #1f2937;
       font-size: 0.62rem;
       font-weight: 700;
       cursor: pointer;
@@ -1295,13 +1301,14 @@
       transition: transform 0.18s;
     }
 
-    /* 選択中タブの内側ピル型ガラスハイライト */
+    /* 選択中タブのガラス粒ハイライト */
     .nav-item.active {
       color: var(--primary);
-      background: rgba(120, 120, 128, 0.13);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.44) 100%);
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.85),
-        0 1px 2px rgba(0, 0, 0, 0.04);
+        0 2px 8px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.55);
     }
 
     .nav-item.active svg {
@@ -1320,6 +1327,7 @@
     .nav-item.gemini-item.active svg {
       fill: rgba(99, 102, 241, 0.22);
     }
+
 
     }
 
