@@ -217,9 +217,18 @@
       }
     }
 
-    function saveChatsLocal() {
-      localStorage.setItem(getChatKey(activeAccountId), JSON.stringify(chatSessions));
+     function saveChatsLocal() {
+      const trimmed = chatSessions.slice(0, 20).map(s => ({
+        ...s,
+        messages: Array.isArray(s.messages) ? s.messages.slice(-30) : []
+      }));
+      localStorage.setItem(getChatKey(activeAccountId), JSON.stringify(trimmed));
+      const acc = getActiveAccount();
+      if (acc && acc.url && acc.token) {
+        postToGas({ action: "save_chats", chats: trimmed }).catch(() => {});
+      }
     }
+
 
     async function switchAccount(newAccountId) {
       if (!newAccountId || newAccountId === activeAccountId) return;
