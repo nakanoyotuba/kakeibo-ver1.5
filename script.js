@@ -273,9 +273,12 @@
     let activeMainTab = "home";
     let inputType = "expense";
     let selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
-    let selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
+       let selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
     let selectedSourceBankId = meta.bankBalances[0]?.id || "";
     let assetMode = "asset";
+    let selectedPlanYear = String(today.getFullYear());
+    let isAnnualPlanOpen = false;
+    let openPlanMonths = {};
 
     // ユーティリティ
     function showToast(msg) {
