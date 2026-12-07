@@ -1120,27 +1120,207 @@
       opacity: 0.5;
     }
 
-    /* ========== 右下フローティング「＋」ボタン＆長押しメニュー ========== */
-    .fab-input-btn {
+     /* ========== Apple風 Liquid Glass ボトムドック ========== */
+    .bottom-dock {
       position: fixed;
-      right: max(18px, calc(50vw - 282px));
-      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 22px);
-      z-index: 35;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      max-width: 576px;
+      margin: 0 auto;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    /* 右側の独立した正円ガラスボタン（「＋」入力） */
+    .fab-input-btn {
+      pointer-events: auto;
       width: 60px;
       height: 60px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 8px 26px rgba(15, 23, 42, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.45);
+      color: #1f2937;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
+    }
+
+    .fab-input-btn:active {
+      transform: scale(0.91);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .fab-input-btn svg {
+      width: 26px;
+      height: 26px;
+      stroke-width: 2.3;
+      pointer-events: none;
+    }
+
+    .fab-input-btn.hidden {
+      display: none;
+    }
+
+    /* 長押しポップアップメニュー（右丸ボタンの真上に表示） */
+    .fab-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      background: rgba(15, 23, 42, 0.18);
+      display: none;
+    }
+
+    .fab-menu-backdrop.open {
+      display: block;
+    }
+
+    .fab-longpress-menu {
+      position: fixed;
+      right: max(12px, calc(50vw - 288px));
+      bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 20px);
+      z-index: 45;
+      min-width: 196px;
+      padding: 6px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 12px 32px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      animation: popScale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+      transform-origin: bottom right;
+    }
+
+    .fab-longpress-menu.open {
+      display: flex;
+    }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.85) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .fab-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .fab-menu-item:active {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+    }
+
+    /* 左側のピル型 Liquid Glass タブバー */
+    .bottom-nav {
+      pointer-events: auto;
+      flex: 1;
+      min-width: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 8px 26px rgba(15, 23, 42, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.45);
+      padding: 4px;
+    }
+
+    .bottom-nav-inner {
+      height: 52px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #374151;
+      font-size: 0.62rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 999px;
+      transition: color 0.18s, background 0.18s, transform 0.12s;
+      padding: 0 2px;
+      white-space: nowrap;
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+      transition: transform 0.18s;
+    }
+
+    /* 選択中タブの内側ピル型ガラスハイライト */
+    .nav-item.active {
+      color: var(--primary);
+      background: rgba(120, 120, 128, 0.13);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-item.active svg {
+      fill: rgba(37, 99, 235, 0.18);
+      stroke-width: 2.2;
+    }
+
+    .nav-item.gemini-item svg {
+      color: #6366f1;
+    }
+
+    .nav-item.gemini-item.active {
+      color: #4f46e5;
+    }
+
+    .nav-item.gemini-item.active svg {
+      fill: rgba(99, 102, 241, 0.22);
+    }
+
     }
 
     .fab-input-btn:active {
