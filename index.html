@@ -16,6 +16,7 @@
       --primary: #2563eb;
       --primary-soft: #eff6ff;
       --expense: #ef4444;
+      --vivid-red: #ff1744;
       --income: #10b981;
       --ios-green: #34c759;
       --gray-band: #eaedf2;
@@ -60,33 +61,42 @@
       justify-content: space-between;
       min-height: 36px;
       gap: 8px;
+      position: relative;
     }
 
+    /* 画面全体の完全な中央にタイトルを配置 */
     .top-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
       font-size: 1.05rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     .header-right-group {
       display: flex;
       align-items: center;
       gap: 6px;
+      margin-left: auto;
+      z-index: 1;
     }
 
     .account-chip-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      max-width: 116px;
+      max-width: 104px;
       padding: 6px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
@@ -109,7 +119,7 @@
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--card);
-      color: var(--text);
+      color: #374151;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -118,6 +128,13 @@
       transition: transform 0.12s, background 0.15s;
       position: relative;
       flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
     }
 
     .icon-btn:active {
@@ -166,10 +183,23 @@
       margin-bottom: 12px;
     }
 
+    .card-header.collapsible-header {
+      margin-bottom: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-header.collapsible-header.open {
+      margin-bottom: 12px;
+    }
+
     .card-title {
       font-size: 0.98rem;
       font-weight: 700;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     /* 資産総額ヒーローカード */
@@ -177,6 +207,12 @@
       text-align: center;
       padding: 20px 16px;
       background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .hero-card:active {
+      transform: scale(0.99);
     }
 
     .hero-label {
@@ -184,12 +220,31 @@
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .hero-amount {
       font-size: 2rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-diff {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-gross {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -287,6 +342,33 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
+      display: grid;
+      gap: 10px;
+    }
+
+    /* サブアコーディオン（今月カード別・前月カード別） */
+    .sub-accordion {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .sub-accordion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #374151;
+      user-select: none;
+    }
+
+    .sub-accordion-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid #f1f3f5;
     }
 
     /* 支出カード別内訳ドロワー */
@@ -299,26 +381,34 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
-      background: #ffffff;
+      padding: 8px 10px;
+      background: #f9fafb;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.88rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+    }
+
+    .card-breakdown-row.editable {
+      cursor: pointer;
+    }
+
+    .card-breakdown-row.editable:active {
+      background: #eff6ff;
     }
 
     .card-calc-summary {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
       display: grid;
-      gap: 6px;
+      gap: 5px;
     }
 
     .card-calc-line {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
       font-weight: 600;
     }
@@ -327,10 +417,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: 9px 11px;
       background: var(--primary-soft);
-      border-radius: 10px;
-      font-size: 0.88rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--text);
       margin-top: 2px;
@@ -498,7 +588,18 @@
     .budget-bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.3s ease, background-color 0.2s ease;
+    }
+
+    /* 年間予定プレースホルダー枠 */
+    .annual-plan-placeholder {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 22px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      background: #f8fafc;
     }
 
     /* 入力画面 */
@@ -1285,6 +1386,12 @@
       color: var(--text);
     }
 
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .color-palette {
       display: flex;
       flex-wrap: wrap;
@@ -1359,6 +1466,15 @@
       font-weight: 700;
     }
 
+    .badge-bank {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 700;
+    }
+
     /* トースト通知 */
     .toast {
       position: fixed;
@@ -1399,13 +1515,25 @@
   <section class="tab-view active" id="view-home">
     <header class="top-bar">
       <div class="top-bar-inner">
-        <button class="icon-btn" id="syncBtn" title="同期">
-          🔄
+        <!-- 雲マークの同期ボタン -->
+        <button class="icon-btn" id="syncBtn" title="同期" aria-label="同期">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
           <span class="sync-dot" id="syncDot"></span>
         </button>
+
+        <!-- 画面全体の完全な中央タイトル -->
         <div class="top-title">ホーム</div>
+
         <div class="header-right-group">
-          <button class="icon-btn" id="notifyBtn" title="通知">🔔</button>
+          <!-- ボトムバー風の通知ベルアイコン -->
+          <button class="icon-btn" id="notifyBtn" title="通知" aria-label="通知">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </button>
           <button class="account-chip-btn" id="headerAccountSwitchBtn" title="アカウント切り替え">
             <span class="account-chip-name" id="headerAccountName">個人用</span>
             <span style="font-size: 0.65rem; color: var(--muted);">▾</span>
@@ -1415,13 +1543,18 @@
     </header>
 
     <div class="page-container">
-      <!-- 資産総額 -->
-      <div class="card hero-card">
-        <div class="hero-label">資産総額</div>
+      <!-- 資産総額（タップで内訳円グラフを表示・編集不可） -->
+      <div class="card hero-card" id="homeTotalAssetsCard">
+        <div class="hero-label">
+          <span>資産総額</span>
+          <span style="font-size: 0.7rem; color: var(--primary);">▶</span>
+        </div>
         <div class="hero-amount" id="homeTotalAssets">¥0</div>
+        <div class="hero-diff" id="homeAssetsDiff">前日比 ¥0</div>
+        <div class="hero-gross" id="homeAssetsGross">差引前合計: ¥0</div>
       </div>
 
-      <!-- 今月の家計簿（左に「今月の家計簿」、右にカレンダー） -->
+      <!-- 今月の家計簿 -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">今月の家計簿</div>
@@ -1439,24 +1572,23 @@
         </div>
 
         <div class="kakeibo-rows">
-          <!-- 収入・銀行口座残高（三角矢印タップで口座残高のみを追加・編集） -->
+          <!-- 収入（銀行口座は削除し、収入のみ表示） -->
           <div class="summary-box">
             <div class="summary-row clickable" id="toggleIncomeDrawer" style="border: none; padding: 0; background: transparent;">
               <div class="summary-row-left">
-                <span>収入・銀行口座残高</span>
+                <span>収入</span>
                 <span class="triangle-icon" id="incomeTriangle">▶</span>
               </div>
               <div style="font-weight: 800; color: var(--income); font-variant-numeric: tabular-nums;" id="homeIncomeTotal">¥0</div>
             </div>
 
             <div class="income-drawer" id="incomeDrawer" style="display: none;">
-              <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 8px;">登録済みの銀行口座残高</div>
-              <div class="swipe-list" id="bankBalanceList"></div>
-              <button type="button" class="add-row-btn" id="addBankBalanceBtn">＋ 口座残高を追加</button>
+              <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted);">今月の収入内訳</div>
+              <div class="card-breakdown-list" id="incomeBreakdownList"></div>
             </div>
           </div>
 
-          <!-- 支出（タップでクレジットカード別内訳＋カード支払い差し引き額を展開） -->
+          <!-- 支出（今月分のカード別＆前月分のカード別を三角矢印アコーディオンで搭載） -->
           <div class="summary-box">
             <div class="summary-row clickable" id="toggleExpenseDrawer" style="border: none; padding: 0; background: transparent;">
               <div class="summary-row-left">
@@ -1467,16 +1599,38 @@
             </div>
 
             <div class="income-drawer" id="expenseDrawer" style="display: none;">
-              <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 8px;">クレジットカード別 支払い合計</div>
-              <div class="card-breakdown-list" id="cardExpenseBreakdownList"></div>
-              <div class="card-calc-summary">
-                <div class="card-calc-line">
-                  <span>クレジットカード合計</span>
-                  <span id="homeCardExpenseTotal">¥0</span>
+              <!-- 1. 今月分のクレジットカード別支払い額合計（デフォ閉じ） -->
+              <div class="sub-accordion">
+                <div class="sub-accordion-header" id="toggleCurrentCardSub">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="triangle-icon" id="currentCardSubTri">▶</span>
+                    <span>クレジットカード別支払い額合計</span>
+                  </div>
+                  <span id="homeCardExpenseTotal" style="font-variant-numeric: tabular-nums;">¥0</span>
                 </div>
-                <div class="card-calc-net">
-                  <span>支出 − カード支払い分</span>
-                  <span id="homeNonCardExpenseTotal">¥0</span>
+                <div class="sub-accordion-body" id="currentCardSubBody" style="display: none;">
+                  <div class="card-breakdown-list" id="cardExpenseBreakdownList"></div>
+                  <div class="card-calc-summary">
+                    <div class="card-calc-net">
+                      <span>支出 − 今月カード支払い分</span>
+                      <span id="homeNonCardExpenseTotal">¥0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. 前月分のカード別支払い額合計（編集可能・デフォ閉じ） -->
+              <div class="sub-accordion">
+                <div class="sub-accordion-header" id="togglePrevCardSub">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="triangle-icon" id="prevCardSubTri">▶</span>
+                    <span>前月分のカード別支払い額合計</span>
+                  </div>
+                  <span id="homePrevCardExpenseTotal" style="font-variant-numeric: tabular-nums;">¥0</span>
+                </div>
+                <div class="sub-accordion-body" id="prevCardSubBody" style="display: none;">
+                  <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px;">※各カードをタップすると支払い額を手動調整できます</div>
+                  <div class="card-breakdown-list" id="prevCardExpenseBreakdownList"></div>
                 </div>
               </div>
             </div>
@@ -1500,6 +1654,16 @@
         </div>
         <div class="swipe-list" id="budgetList"></div>
         <button type="button" class="add-row-btn" id="addBudgetBtn">＋ 予算カテゴリーを追加</button>
+      </div>
+
+      <!-- 年間予定（枠のみ追加） -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">年間予定</div>
+        </div>
+        <div class="annual-plan-placeholder">
+          年間予定の枠（準備中）
+        </div>
       </div>
     </div>
   </section>
@@ -1539,6 +1703,22 @@
           <button type="button" class="add-row-btn" id="addCategoryBtn">＋ カテゴリーを追加</button>
         </div>
 
+        <!-- 「PayPayチャージ」「現金引き出し・送金」選択時に表示する銀行口座選択欄 -->
+        <div id="sourceBankRowWrap" style="display: none;">
+          <div class="form-row" id="toggleSourceBankDrawer" style="cursor: pointer; background: #f8fbff;">
+            <span class="form-row-label" style="color: var(--primary);">出金元の銀行口座</span>
+            <div class="selector-pill">
+              <span class="color-dot" id="selectedSourceBankDot"></span>
+              <span id="selectedSourceBankName">メイン銀行口座</span>
+              <span class="triangle-icon" id="sourceBankTriangle">▶</span>
+            </div>
+          </div>
+          <div class="inline-drawer" id="sourceBankDrawer" style="display: none;">
+            <div class="swipe-list" id="sourceBankSelectList"></div>
+            <button type="button" class="add-row-btn" id="addBankFromInputBtn">＋ 銀行口座を追加</button>
+          </div>
+        </div>
+
         <!-- 支出時のみ表示する下部の欄 -->
         <div id="expenseExtraFields">
           <!-- 3段目：日付（左端にカレンダーアイコン） -->
@@ -1556,7 +1736,7 @@
             </div>
           </div>
 
-          <!-- 4段目：決済方法（追加したクレジットカードも選択可能） -->
+          <!-- 4段目：決済方法 -->
           <div class="form-row" id="togglePayDrawer" style="cursor: pointer;">
             <span class="form-row-label">決済方法</span>
             <div class="selector-pill">
@@ -1645,7 +1825,7 @@
     </div>
   </section>
 
-  <!-- ========== 6. 設定 ========== -->
+  <!-- ========== 6. 設定（各セクションは三角矢印で開閉・デフォルト非表示） ========== -->
   <section class="tab-view" id="view-settings">
     <header class="top-bar">
       <div class="top-bar-inner">
@@ -1656,51 +1836,87 @@
     </header>
 
     <div class="page-container">
-      <!-- 固定費カード -->
+      <!-- 1. 固定費 -->
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">固定費</div>
-          <span style="font-size: 0.78rem; color: var(--muted);">月額ベース</span>
+        <div class="card-header collapsible-header" data-acc-target="secFixedBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>固定費</span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);" id="fixedCostHeaderTotal">¥0</span>
         </div>
-        <div class="donut-wrap" id="fixedCostDonutContainer"></div>
-        <div class="swipe-list" id="fixedCostList"></div>
-        <button type="button" class="add-row-btn" id="addFixedCostBtn">＋ 固定費を追加</button>
+        <div class="collapsible-body" id="secFixedBody" style="display: none;">
+          <div class="donut-wrap" id="fixedCostDonutContainer"></div>
+          <div class="swipe-list" id="fixedCostList"></div>
+          <button type="button" class="add-row-btn" id="addFixedCostBtn">＋ 固定費を追加</button>
+        </div>
       </div>
 
-      <!-- クレジットカード管理 -->
+      <!-- 2. 銀行口座カテゴリ設定 -->
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">クレジットカード</div>
+        <div class="card-header collapsible-header" data-acc-target="secBankBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>銀行口座カテゴリ設定</span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);" id="bankHeaderTotal">¥0</span>
+        </div>
+        <div class="collapsible-body" id="secBankBody" style="display: none;">
+          <div class="swipe-list" id="bankCategoryList"></div>
+          <button type="button" class="add-row-btn" id="addBankCategoryBtn">＋ 銀行口座を追加</button>
+        </div>
+      </div>
+
+      <!-- 3. クレジットカード -->
+      <div class="card">
+        <div class="card-header collapsible-header" data-acc-target="secCardBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>クレジットカード</span>
+          </div>
           <span style="font-size: 0.78rem; color: var(--muted);" id="creditCardCountText">0枚</span>
         </div>
-        <div class="swipe-list" id="creditCardList"></div>
-        <button type="button" class="add-row-btn" id="addCreditCardBtn">＋ クレジットカードを追加</button>
+        <div class="collapsible-body" id="secCardBody" style="display: none;">
+          <div class="swipe-list" id="creditCardList"></div>
+          <button type="button" class="add-row-btn" id="addCreditCardBtn">＋ クレジットカードを追加</button>
+        </div>
       </div>
 
-      <!-- アカウント管理（最大3件・登録＆切り替え） -->
+      <!-- 4. アカウント管理（最大3件） -->
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">👤 アカウント管理（最大3件）</div>
+        <div class="card-header collapsible-header" data-acc-target="secAccountBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>アカウント管理（最大3件）</span>
+          </div>
           <span style="font-size: 0.78rem; color: var(--muted);" id="accountCountText">1 / 3</span>
         </div>
-        <div class="swipe-list" id="accountManageList"></div>
-        <div id="accountAddArea">
-          <button type="button" class="add-row-btn" id="addAccountBtn">＋ アカウントを追加</button>
+        <div class="collapsible-body" id="secAccountBody" style="display: none;">
+          <div class="swipe-list" id="accountManageList"></div>
+          <div id="accountAddArea">
+            <button type="button" class="add-row-btn" id="addAccountBtn">＋ アカウントを追加</button>
+          </div>
         </div>
       </div>
 
-      <!-- バックアップ・書き出し -->
+      <!-- 5. データ管理 -->
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">データ管理</div>
+        <div class="card-header collapsible-header" data-acc-target="secDataBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>データ管理</span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);">CSV / JSON</span>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn-secondary" id="exportCsvBtn" style="font-size: 0.82rem;">CSV出力</button>
-          <button type="button" class="btn-secondary" id="exportJsonBtn" style="font-size: 0.82rem;">JSON保存</button>
-          <label class="btn-secondary" style="text-align: center; font-size: 0.82rem; cursor: pointer;">
-            JSON復元
-            <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
-          </label>
+        <div class="collapsible-body" id="secDataBody" style="display: none;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-secondary" id="exportCsvBtn" style="font-size: 0.82rem;">CSV出力</button>
+            <button type="button" class="btn-secondary" id="exportJsonBtn" style="font-size: 0.82rem;">JSON保存</button>
+            <label class="btn-secondary" style="text-align: center; font-size: 0.82rem; cursor: pointer;">
+              JSON復元
+              <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -1771,13 +1987,14 @@
   </div>
 
   <script>
-    // ストレージキー（複数アカウント管理）
     const LEGACY_CONFIG_KEY = "kakeibo_gas_config_v1";
     const LEGACY_CACHE_KEY = "kakeibo_gas_cache_v1";
     const LEGACY_META_KEY = "kakeibo_app_meta_v2";
 
     const ACCOUNTS_KEY = "kakeibo_accounts_v1";
     const ACTIVE_ACCOUNT_ID_KEY = "kakeibo_active_account_id_v1";
+
+    const BANK_DEDUCT_CATEGORIES = new Set(["PayPayチャージ", "現金引き出し・送金"]);
 
     const PALETTE = [
       "#ef4444", "#f97316", "#f59e0b", "#10b981", "#06b6d4", "#3b82f6",
@@ -1795,6 +2012,8 @@
         { id: "cat_sub", name: "通信・サブスク", color: "#6366f1" },
         { id: "cat_med", name: "医療・健康", color: "#10b981" },
         { id: "cat_book", name: "書籍・学び", color: "#f59e0b" },
+        { id: "cat_paypay_charge", name: "PayPayチャージ", color: "#ef4444" },
+        { id: "cat_cash_withdraw", name: "現金引き出し・送金", color: "#14b8a6" },
         { id: "cat_other", name: "その他支出", color: "#64748b" }
       ],
       incomeCategories: [
@@ -1812,21 +2031,31 @@
         { id: "pay_bank", name: "銀行口座・その他", color: "#6366f1" }
       ],
       creditCards: [],
+      prevCardOverrides: {},
       budgets: [
         { id: "b_food", categoryName: "食費", amount: 30000 }
       ],
       otherBudget: 20000,
       assets: [
-        { id: "ast_bank", name: "普通預金", color: "#3b82f6", amount: 0 },
         { id: "ast_cash", name: "現金", color: "#10b981", amount: 0 }
       ],
       debts: [],
       fixedCosts: [
         { id: "fix_phone", name: "スマホ・通信費", color: "#6366f1", amount: 3000, payment: "" }
-      ]
+      ],
+      dailyBaseHistory: {}
     };
 
-    // 複数アカウント初期化＆旧データマイグレーション
+    // 日付文字列生成
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+
+    const yesterdayDate = new Date(yyyy, today.getMonth(), today.getDate() - 1);
+    const yesterdayStr = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, "0")}-${String(yesterdayDate.getDate()).padStart(2, "0")}`;
+
     function initAccountsState() {
       let list = [];
       try {
@@ -1883,12 +2112,25 @@
       if (!saved || typeof saved !== "object") {
         return JSON.parse(JSON.stringify(DEFAULT_META));
       }
+
+      let expenseCategories = Array.isArray(saved.expenseCategories) && saved.expenseCategories.length > 0
+        ? [...saved.expenseCategories]
+        : JSON.parse(JSON.stringify(DEFAULT_META.expenseCategories));
+
+      // 「PayPayチャージ」「現金引き出し・送金」が未登録なら自動追加
+      if (!expenseCategories.some(c => c.name === "PayPayチャージ")) {
+        expenseCategories.push({ id: "cat_paypay_charge", name: "PayPayチャージ", color: "#ef4444" });
+      }
+      if (!expenseCategories.some(c => c.name === "現金引き出し・送金")) {
+        expenseCategories.push({ id: "cat_cash_withdraw", name: "現金引き出し・送金", color: "#14b8a6" });
+      }
+
       let bankBalances = Array.isArray(saved.bankBalances) ? saved.bankBalances : null;
       if (!bankBalances) {
         if (Array.isArray(saved.incomeSources) && saved.incomeSources.length > 0) {
           bankBalances = saved.incomeSources.map(s => ({
             id: s.id || ("bank_" + Date.now()),
-            name: s.name || "銀行口座残高",
+            name: s.name || "メイン銀行口座",
             color: s.color || "#3b82f6",
             amount: Number(s.amount || 0)
           }));
@@ -1896,16 +2138,29 @@
           bankBalances = JSON.parse(JSON.stringify(DEFAULT_META.bankBalances));
         }
       }
+
       const incomeCategories = Array.isArray(saved.incomeCategories) && saved.incomeCategories.length > 0
         ? saved.incomeCategories
         : JSON.parse(JSON.stringify(DEFAULT_META.incomeCategories));
 
+      const creditCards = (Array.isArray(saved.creditCards) ? saved.creditCards : []).map(c => ({
+        id: c.id,
+        name: c.name,
+        color: c.color || "#3b82f6",
+        closingDay: c.closingDay !== undefined ? Number(c.closingDay) : 0, // 0 = 末日締め, 1..28 = 毎月N日締め
+        paymentMonthOffset: c.paymentMonthOffset !== undefined ? Number(c.paymentMonthOffset) : 1, // 1 = 翌月, 2 = 翌々月
+        paymentDay: c.paymentDay !== undefined ? Number(c.paymentDay) : 27 // 0 = 末日, 1..28 = N日
+      }));
+
       return {
         ...DEFAULT_META,
         ...saved,
+        expenseCategories,
         bankBalances,
         incomeCategories,
-        creditCards: Array.isArray(saved.creditCards) ? saved.creditCards : []
+        creditCards,
+        prevCardOverrides: (saved.prevCardOverrides && typeof saved.prevCardOverrides === "object") ? saved.prevCardOverrides : {},
+        dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {}
       };
     }
 
@@ -1930,13 +2185,12 @@
       localStorage.setItem(getChatKey(activeAccountId), JSON.stringify(chatSessions));
     }
 
-    // アカウント切り替え処理（前のキャッシュをクリアして新アカウントを即座に同期）
+    // アカウント切り替え処理
     async function switchAccount(newAccountId) {
       if (!newAccountId || newAccountId === activeAccountId) return;
       const target = accounts.find(a => a.id === newAccountId);
       if (!target) return;
 
-      // 前のアカウントのメモリ上の状態を即時クリア
       transactions = [];
       meta = JSON.parse(JSON.stringify(DEFAULT_META));
       chatSessions = [];
@@ -1945,7 +2199,6 @@
       activeAccountId = newAccountId;
       saveAccountsStorage();
 
-      // 新アカウントのローカルキャッシュをロード（なければ空のまま）
       transactions = JSON.parse(localStorage.getItem(getCacheKey(activeAccountId)) || "[]");
       meta = normalizeMeta(JSON.parse(localStorage.getItem(getMetaKey(activeAccountId)) || "null"));
       chatSessions = JSON.parse(localStorage.getItem(getChatKey(activeAccountId)) || "[]");
@@ -1953,13 +2206,13 @@
 
       selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
       selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
+      selectedSourceBankId = meta.bankBalances[0]?.id || "";
 
       renderAll();
       showToast(`「${target.name}」に切り替えました`);
       await fetchFromGas(true);
     }
 
-    // 通常の決済方法 ＋ 設定で追加したクレジットカードを統合して返す
     function getAllPaymentOptions() {
       const cards = meta.creditCards || [];
       const baseMethods = (meta.paymentMethods || []).filter(p => {
@@ -1980,15 +2233,12 @@
     }
 
     // 状態変数
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, "0");
-    const dd = String(today.getDate()).padStart(2, "0");
     let selectedMonth = `${yyyy}-${mm}`;
     let activeMainTab = "home";
     let inputType = "expense";
     let selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
     let selectedPaymentName = getAllPaymentOptions()[0]?.name || "PayPay";
+    let selectedSourceBankId = meta.bankBalances[0]?.id || "";
     let assetMode = "asset";
 
     // ユーティリティ
@@ -2002,6 +2252,13 @@
     function formatYen(num) {
       const sign = num < 0 ? "-" : "";
       return `${sign}¥${Math.abs(Math.round(num)).toLocaleString()}`;
+    }
+
+    function formatSignedYen(num) {
+      const rounded = Math.round(num);
+      if (rounded > 0) return `+¥${rounded.toLocaleString()}`;
+      if (rounded < 0) return `-¥${Math.abs(rounded).toLocaleString()}`;
+      return "¥0";
     }
 
     function escapeHtml(str) {
@@ -2022,6 +2279,51 @@
       dot.className = "sync-dot " + (state || "");
     }
 
+    function formatCardRuleLabel(card) {
+      const closeStr = Number(card.closingDay) === 0 ? "末日締め" : `${card.closingDay}日締め`;
+      const monthStr = Number(card.paymentMonthOffset) === 2 ? "翌々月" : "翌月";
+      const payDayStr = Number(card.paymentDay) === 0 ? "末日払い" : `${card.paymentDay}日払い`;
+      return `${closeStr} ・ ${monthStr}${payDayStr}`;
+    }
+
+    // 指定した引き落とし月(payMonthStr = "YYYY-MM")に対応するカード利用期間("YYYY-MM-DD"〜"YYYY-MM-DD")を算出
+    function getCardBillingRangeForPayMonth(card, payMonthStr) {
+      const [py, pm] = payMonthStr.split("-").map(Number);
+      const offset = Number(card.paymentMonthOffset) === 2 ? 2 : 1;
+      const closingDay = Number(card.closingDay || 0); // 0 = 末日
+
+      // 締め日が含まれる年月 = payMonth - offset
+      const closeYearMonthDate = new Date(py, (pm - 1) - offset, 1);
+      const cy = closeYearMonthDate.getFullYear();
+      const cm = closeYearMonthDate.getMonth() + 1;
+
+      if (closingDay === 0) {
+        // 末日締め → その月の1日〜末日
+        const lastDay = new Date(cy, cm, 0).getDate();
+        return {
+          start: `${cy}-${String(cm).padStart(2, "0")}-01`,
+          end: `${cy}-${String(cm).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`
+        };
+      } else {
+        // N日締め → 前月の(N+1)日 〜 当月のN日
+        const prevDate = new Date(cy, cm - 2, closingDay + 1);
+        const startStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}-${String(prevDate.getDate()).padStart(2, "0")}`;
+        const maxDayInCloseMonth = new Date(cy, cm, 0).getDate();
+        const actualCloseDay = Math.min(closingDay, maxDayInCloseMonth);
+        const endStr = `${cy}-${String(cm).padStart(2, "0")}-${String(actualCloseDay).padStart(2, "0")}`;
+        return { start: startStr, end: endStr };
+      }
+    }
+
+    // 銀行口座残高の増減ヘルパー
+    function adjustBankBalanceById(bankId, deltaAmount) {
+      if (!bankId || !deltaAmount) return;
+      const bank = (meta.bankBalances || []).find(b => b.id === bankId);
+      if (bank) {
+        bank.amount = Number(bank.amount || 0) + Number(deltaAmount);
+      }
+    }
+
     // タブ切り替え & FAB・チャット入力バー表示制御
     const fabInputBtn = document.getElementById("fabInputBtn");
     const chatInputBar = document.getElementById("chatInputBar");
@@ -2037,7 +2339,6 @@
         v.classList.toggle("active", v.id === `view-${target}`);
       });
 
-      // 入力画面・Geminiチャット画面ではFABを隠す
       fabInputBtn.classList.toggle("hidden", target === "input" || target === "gemini");
       chatInputBar.classList.toggle("visible", target === "gemini");
 
@@ -2095,7 +2396,6 @@
       clearTimeout(pressTimer);
     }, { passive: true });
 
-    // PCブラウザでの長押し・クリックにも対応
     fabInputBtn.addEventListener("mousedown", e => {
       if (e.button !== 0) return;
       isLongPressTriggered = false;
@@ -2122,7 +2422,6 @@
     });
 
     document.getElementById("menuScanReceiptBtn").addEventListener("click", () => {
-      // label経由でファイル入力（カメラ）が開くため、メニューだけ閉じる
       setTimeout(closeFabMenu, 50);
     });
 
@@ -2149,8 +2448,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve(dataUrl);
+            resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = () => reject(new Error("画像の読み込みに失敗しました"));
           img.src = ev.target.result;
@@ -2178,7 +2476,6 @@
         const compressedBase64 = await compressImageToBase64(file, 1024, 0.78);
         const categoryNames = meta.expenseCategories.map(c => c.name);
         const paymentNames = getAllPaymentOptions().map(p => p.name);
-        const todayStr = `${yyyy}-${mm}-${dd}`;
 
         const res = await fetch(acc.url, {
           method: "POST",
@@ -2200,7 +2497,6 @@
 
         const r = json.receipt;
 
-        // 入力フォーム（支出モード）へ自動反映
         inputType = "expense";
         syncInputModeUI();
         switchTab("input");
@@ -2451,6 +2747,55 @@
       return () => current;
     }
 
+    // ========== 資産統合データ取得（設定の銀行口座 ＋ 資産タブの項目） ==========
+    function getCombinedAssetsList() {
+      const bankItems = (meta.bankBalances || []).map(b => ({
+        id: b.id,
+        name: b.name,
+        color: b.color || "#3b82f6",
+        amount: Number(b.amount || 0),
+        isBank: true,
+        ref: b
+      }));
+      const otherAssetItems = (meta.assets || []).map(a => ({
+        id: a.id,
+        name: a.name,
+        color: a.color || "#10b981",
+        amount: Number(a.amount || 0),
+        isBank: false,
+        ref: a
+      }));
+      return [...bankItems, ...otherAssetItems];
+    }
+
+    function getGrossAssetsTotal() {
+      return getCombinedAssetsList().reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    }
+
+    // 前日比トラッキング更新＆取得
+    function computeAssetsDayDiff(currentNetAssets) {
+      if (!meta.dailyBaseHistory || typeof meta.dailyBaseHistory !== "object") {
+        meta.dailyBaseHistory = {};
+      }
+
+      // 昨日の基準値が未保存なら、今日の収支変動を差し引いた値を前日末基準として初期化
+      if (meta.dailyBaseHistory[yesterdayStr] === undefined) {
+        const todayNetTx = transactions
+          .filter(t => t.date === todayStr && t.includeInCalc !== false)
+          .reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
+        meta.dailyBaseHistory[yesterdayStr] = currentNetAssets - todayNetTx;
+      }
+
+      // 今日の現在値をスナップショットとして更新（明日になったときの「前日値」になる）
+      if (meta.dailyBaseHistory[todayStr] !== currentNetAssets) {
+        meta.dailyBaseHistory[todayStr] = currentNetAssets;
+        localStorage.setItem(getMetaKey(activeAccountId), JSON.stringify(meta));
+      }
+
+      const prevVal = Number(meta.dailyBaseHistory[yesterdayStr] ?? currentNetAssets);
+      return currentNetAssets - prevVal;
+    }
+
     // ========== ホーム右上ヘッダー：アカウント切り替えポップアップ ==========
     document.getElementById("headerAccountSwitchBtn").addEventListener("click", () => {
       const listHtml = accounts.map(acc => {
@@ -2490,6 +2835,47 @@
     });
 
     // ========== 1. ホーム描画 ==========
+    // 資産総額カードをタップ → 内訳の円グラフ（閲覧専用・編集不可）
+    document.getElementById("homeTotalAssetsCard").addEventListener("click", () => {
+      const allAssets = getCombinedAssetsList();
+      const total = allAssets.reduce((s, a) => s + a.amount, 0);
+
+      let listHtml = "";
+      if (allAssets.length === 0 || total === 0) {
+        listHtml = `<div class="empty-box">登録されている資産データがまだありません</div>`;
+      } else {
+        listHtml = `<div class="breakdown-modal-list">` + allAssets.map(item => {
+          const pct = Math.round((item.amount / total) * 1000) / 10;
+          const badge = item.isBank ? `<span class="badge-bank">銀行口座</span>` : "";
+          return `
+            <div class="breakdown-modal-row" style="cursor: default;">
+              <div class="breakdown-modal-top">
+                <div class="item-left">
+                  <span class="color-dot" style="background: ${item.color};"></span>
+                  <span class="item-name">${escapeHtml(item.name)}</span>
+                  ${badge}
+                </div>
+                <div class="item-right">
+                  <span>${formatYen(item.amount)}</span>
+                  <span class="pct-pill">${pct}%</span>
+                </div>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${Math.min(100, pct)}%; background: ${item.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      openModal("資産内訳（差引前合計）", `
+        <div class="donut-wrap large" id="modalAssetsReadonlyDonut"></div>
+        ${listHtml}
+      `, () => {
+        renderDonutChart("modalAssetsReadonlyDonut", allAssets, "資産合計", 256, 30);
+      });
+    });
+
     function getMonthlyExpenseBreakdown() {
       const monthTxs = transactions.filter(
         t => t.date.startsWith(selectedMonth) && t.type === "expense" && t.includeInCalc !== false
@@ -2552,6 +2938,7 @@
       });
     });
 
+    // 収入ドロワー開閉
     document.getElementById("toggleIncomeDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("incomeDrawer");
       const tri = document.getElementById("incomeTriangle");
@@ -2560,6 +2947,7 @@
       tri.classList.toggle("open", open);
     });
 
+    // 支出ドロワー開閉
     document.getElementById("toggleExpenseDrawer").addEventListener("click", () => {
       const drawer = document.getElementById("expenseDrawer");
       const tri = document.getElementById("expenseTriangle");
@@ -2568,50 +2956,25 @@
       tri.classList.toggle("open", open);
     });
 
-    document.getElementById("addBankBalanceBtn").addEventListener("click", () => {
-      openBankBalanceModal(null);
+    // 今月カード別サブアコーディオン開閉（デフォ閉じ）
+    document.getElementById("toggleCurrentCardSub").addEventListener("click", e => {
+      e.stopPropagation();
+      const body = document.getElementById("currentCardSubBody");
+      const tri = document.getElementById("currentCardSubTri");
+      const open = body.style.display === "none";
+      body.style.display = open ? "block" : "none";
+      tri.classList.toggle("open", open);
     });
 
-    function openBankBalanceModal(item) {
-      const isNew = !item;
-      const defColor = item?.color || "#3b82f6";
-      openModal(isNew ? "口座残高を追加" : "口座残高を編集", `
-        <div class="field-group">
-          <label>口座名</label>
-          <input type="text" id="mBankName" class="std-input" value="${escapeHtml(item?.name || "")}" placeholder="例: 三井住友銀行、ゆうちょ銀行" />
-        </div>
-        <div class="field-group">
-          <label>口座残高（円）</label>
-          <input type="number" inputmode="numeric" id="mBankAmount" class="std-input" value="${item ? item.amount : ""}" placeholder="0" />
-        </div>
-        <div class="field-group">
-          <label>色</label>
-          ${buildColorPickerHtml(defColor)}
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
-          <button type="button" class="btn-save" id="mSave">保存</button>
-        </div>
-      `, () => {
-        const getColor = bindColorPicker(defColor);
-        document.getElementById("mCancel").onclick = closeModal;
-        document.getElementById("mSave").onclick = () => {
-          const name = document.getElementById("mBankName").value.trim();
-          const amount = Number(document.getElementById("mBankAmount").value || 0);
-          if (!name) return alert("口座名を入力してください");
-          if (isNew) {
-            meta.bankBalances.push({ id: "bank_" + Date.now(), name, color: getColor(), amount });
-          } else {
-            item.name = name;
-            item.amount = amount;
-            item.color = getColor();
-          }
-          saveMetaLocalAndCloud();
-          closeModal();
-          renderHome();
-        };
-      });
-    }
+    // 前月カード別サブアコーディオン開閉（デフォ閉じ）
+    document.getElementById("togglePrevCardSub").addEventListener("click", e => {
+      e.stopPropagation();
+      const body = document.getElementById("prevCardSubBody");
+      const tri = document.getElementById("prevCardSubTri");
+      const open = body.style.display === "none";
+      body.style.display = open ? "block" : "none";
+      tri.classList.toggle("open", open);
+    });
 
     document.getElementById("addBudgetBtn").addEventListener("click", () => {
       const usedNames = new Set(meta.budgets.map(b => b.categoryName));
@@ -2648,15 +3011,112 @@
       });
     });
 
+    // 前月分カード別支払い額の編集モーダル
+    function openPrevCardOverrideModal(card, autoAmount, currentDisplayAmount) {
+      const overrideKey = `${selectedMonth}_${card.id}`;
+      const hasOverride = meta.prevCardOverrides && meta.prevCardOverrides[overrideKey] !== undefined;
+      const range = getCardBillingRangeForPayMonth(card, selectedMonth);
+
+      openModal(`${card.name}（前月分支払い額）`, `
+        <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
+          対象集計期間: ${range.start.replace(/-/g, "/")} 〜 ${range.end.replace(/-/g, "/")}<br>
+          アプリ自動集計額: <strong>${formatYen(autoAmount)}</strong>
+        </div>
+        <div class="field-group">
+          <label>実際の支払い額（円）</label>
+          <input type="number" inputmode="numeric" id="mPrevCardAmt" class="std-input" value="${currentDisplayAmount}" />
+        </div>
+        <div class="btn-row">
+          ${hasOverride ? `<button type="button" class="btn-secondary" id="mResetAuto">自動計算に戻す</button>` : `<button type="button" class="btn-secondary" id="mCancel">キャンセル</button>`}
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        if (hasOverride) {
+          document.getElementById("mResetAuto").onclick = () => {
+            delete meta.prevCardOverrides[overrideKey];
+            saveMetaLocalAndCloud();
+            closeModal();
+            renderHome();
+            showToast("自動計算値に戻しました");
+          };
+        } else {
+          document.getElementById("mCancel").onclick = closeModal;
+        }
+        document.getElementById("mSave").onclick = () => {
+          const val = Math.max(0, Math.round(Number(document.getElementById("mPrevCardAmt").value || 0)));
+          if (!meta.prevCardOverrides) meta.prevCardOverrides = {};
+          meta.prevCardOverrides[overrideKey] = val;
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderHome();
+          showToast("支払い額を更新しました");
+        };
+      });
+    }
+
     function renderHome() {
       const currentAcc = getActiveAccount();
       document.getElementById("headerAccountName").textContent = currentAcc ? currentAcc.name : "個人用";
 
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
 
+      // 今月の支出内訳
       const { items: expenseItems, total: monthExpense, monthExpenseTxs } = getMonthlyExpenseBreakdown();
       renderDonutChart("homeExpenseDonut", expenseItems, "今月の支出", 176, 22);
 
+      // 今月の収入集計（銀行口座は除外し、収入のみ）
+      const monthIncomeTxs = monthTxs.filter(t => t.type === "income" && t.includeInCalc !== false);
+      const monthIncome = monthIncomeTxs.reduce((s, t) => s + Number(t.amount), 0);
+
+      // 資産総額 ＝ 資産タブ合計（銀行口座含む） − 今月の家計簿支出合計
+      const grossAssets = getGrossAssetsTotal();
+      const netAssets = grossAssets - monthExpense;
+      const dayDiff = computeAssetsDayDiff(netAssets);
+
+      const heroEl = document.getElementById("homeTotalAssets");
+      heroEl.textContent = formatYen(netAssets);
+      heroEl.style.color = netAssets < 0 ? "var(--expense)" : "var(--text)";
+
+      const diffEl = document.getElementById("homeAssetsDiff");
+      diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
+      diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
+
+      document.getElementById("homeAssetsGross").textContent = `差引前合計: ${formatYen(grossAssets)}`;
+
+      // 収入ドロワー描画
+      document.getElementById("homeIncomeTotal").textContent = formatYen(monthIncome);
+      const incBreakdownEl = document.getElementById("incomeBreakdownList");
+      if (monthIncomeTxs.length === 0) {
+        incBreakdownEl.innerHTML = `<div class="card-breakdown-row" style="justify-content:center; color:var(--muted);">今月の収入記録はありません</div>`;
+      } else {
+        const incMap = {};
+        monthIncomeTxs.forEach(t => {
+          incMap[t.category] = (incMap[t.category] || 0) + Number(t.amount);
+        });
+        incBreakdownEl.innerHTML = Object.entries(incMap)
+          .sort((a, b) => b[1] - a[1])
+          .map(([catName, amt]) => {
+            const catObj = meta.incomeCategories.find(c => c.name === catName);
+            return `
+              <div class="card-breakdown-row">
+                <div class="item-left">
+                  <span class="color-dot" style="background: ${catObj ? catObj.color : '#10b981'};"></span>
+                  <span class="item-name">${escapeHtml(catName)}</span>
+                </div>
+                <div class="item-right" style="color: var(--income);">${formatYen(amt)}</div>
+              </div>
+            `;
+          }).join("");
+      }
+
+      // 支出・収支表示
+      document.getElementById("homeExpenseTotal").textContent = formatYen(monthExpense);
+      const monthBalance = monthIncome - monthExpense;
+      const balEl = document.getElementById("homeBalanceTotal");
+      balEl.textContent = formatSignedYen(monthBalance);
+      balEl.style.color = monthBalance < 0 ? "var(--expense)" : (monthBalance > 0 ? "var(--income)" : "var(--text)");
+
+      // --- 1. 今月分のクレジットカード別支払い額合計 ---
       const registeredCards = meta.creditCards || [];
       const registeredCardNames = new Set(registeredCards.map(c => c.name));
       const cardSumMap = {};
@@ -2676,6 +3136,8 @@
       });
 
       const nonCardExpense = monthExpense - totalCardExpense;
+      document.getElementById("homeCardExpenseTotal").textContent = formatYen(totalCardExpense);
+      document.getElementById("homeNonCardExpenseTotal").textContent = formatYen(nonCardExpense);
 
       const cardBreakdownEl = document.getElementById("cardExpenseBreakdownList");
       if (registeredCards.length === 0 && legacyGenericCardSum === 0) {
@@ -2710,51 +3172,53 @@
         cardBreakdownEl.innerHTML = rowsHtml;
       }
 
-      document.getElementById("homeCardExpenseTotal").textContent = formatYen(totalCardExpense);
-      document.getElementById("homeNonCardExpenseTotal").textContent = formatYen(nonCardExpense);
+      // --- 2. 前月分のカード別支払い額合計（締め日・引き落とし日反映＆編集可能） ---
+      const prevCardBreakdownEl = document.getElementById("prevCardExpenseBreakdownList");
+      prevCardBreakdownEl.innerHTML = "";
+      let totalPrevCardPayment = 0;
 
-      const txIncome = monthTxs
-        .filter(t => t.type === "income" && t.includeInCalc !== false)
-        .reduce((s, t) => s + Number(t.amount), 0);
+      if (registeredCards.length === 0) {
+        prevCardBreakdownEl.innerHTML = `<div class="card-breakdown-row" style="justify-content:center; color:var(--muted);">クレジットカードが未登録です</div>`;
+      } else {
+        registeredCards.forEach(c => {
+          const range = getCardBillingRangeForPayMonth(c, selectedMonth);
+          const autoAmount = transactions
+            .filter(t =>
+              t.type === "expense" &&
+              t.includeInCalc !== false &&
+              t.payment === c.name &&
+              t.date >= range.start &&
+              t.date <= range.end
+            )
+            .reduce((s, t) => s + Number(t.amount), 0);
 
-      const bankTotal = (meta.bankBalances || []).reduce((s, b) => s + Number(b.amount || 0), 0);
-      const totalIncomeAndBank = txIncome + bankTotal;
+          const overrideKey = `${selectedMonth}_${c.id}`;
+          const hasOverride = meta.prevCardOverrides && meta.prevCardOverrides[overrideKey] !== undefined;
+          const displayAmount = hasOverride ? Number(meta.prevCardOverrides[overrideKey]) : autoAmount;
+          totalPrevCardPayment += displayAmount;
 
-      const totalAssets = totalIncomeAndBank - monthExpense;
-      const monthBalance = totalIncomeAndBank - monthExpense;
-
-      const heroEl = document.getElementById("homeTotalAssets");
-      heroEl.textContent = formatYen(totalAssets);
-      heroEl.style.color = totalAssets < 0 ? "var(--expense)" : "var(--text)";
-
-      document.getElementById("homeIncomeTotal").textContent = formatYen(totalIncomeAndBank);
-      document.getElementById("homeExpenseTotal").textContent = formatYen(monthExpense);
-
-      const balEl = document.getElementById("homeBalanceTotal");
-      balEl.textContent = (monthBalance > 0 ? "+" : "") + formatYen(monthBalance);
-      balEl.style.color = monthBalance < 0 ? "var(--expense)" : (monthBalance > 0 ? "var(--income)" : "var(--text)");
-
-      const bankListEl = document.getElementById("bankBalanceList");
-      bankListEl.innerHTML = "";
-      (meta.bankBalances || []).forEach(item => {
-        const row = createSwipeItem({
-          innerHtml: `
+          const row = document.createElement("div");
+          row.className = "card-breakdown-row editable";
+          row.innerHTML = `
             <div class="item-left">
-              <span class="color-dot" style="background: ${item.color || '#3b82f6'};"></span>
-              <span class="item-name">${escapeHtml(item.name)}</span>
+              <span class="color-dot" style="background: ${c.color || '#3b82f6'};"></span>
+              <div>
+                <div class="item-name">${escapeHtml(c.name)} ${hasOverride ? '<span class="badge-card">調整済</span>' : ''}</div>
+                <div class="item-sub" style="font-size:0.7rem;">対象: ${range.start.slice(5).replace("-", "/")}〜${range.end.slice(5).replace("-", "/")}</div>
+              </div>
             </div>
-            <div class="item-right">${formatYen(item.amount)}</div>
-          `,
-          onTap: () => openBankBalanceModal(item),
-          onDelete: () => {
-            meta.bankBalances = meta.bankBalances.filter(x => x.id !== item.id);
-            saveMetaLocalAndCloud();
-            renderHome();
-          }
+            <div class="item-right">
+              <span>${formatYen(displayAmount)}</span>
+              <span style="font-size:0.72rem; color:var(--muted);">✎</span>
+            </div>
+          `;
+          row.addEventListener("click", () => openPrevCardOverrideModal(c, autoAmount, displayAmount));
+          prevCardBreakdownEl.appendChild(row);
         });
-        bankListEl.appendChild(row);
-      });
+      }
+      document.getElementById("homePrevCardExpenseTotal").textContent = formatYen(totalPrevCardPayment);
 
+      // --- 予算設定リスト（オーバー時はビビットな赤 #ff1744） ---
       const catSpentMap = {};
       expenseItems.forEach(item => {
         catSpentMap[item.name] = item.amount;
@@ -2770,9 +3234,11 @@
       meta.budgets.forEach(b => {
         budgetedSet.add(b.categoryName);
         const catObj = meta.expenseCategories.find(c => c.name === b.categoryName);
-        const color = catObj ? catObj.color : "#3b82f6";
+        const baseColor = catObj ? catObj.color : "#3b82f6";
         const spent = catSpentMap[b.categoryName] || 0;
         const limit = Number(b.amount || 0);
+        const isOver = limit > 0 && spent > limit;
+        const barColor = isOver ? "#ff1744" : baseColor;
         const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
 
         totalBudgetAll += limit;
@@ -2783,16 +3249,16 @@
             <div class="budget-item-inner">
               <div class="budget-top">
                 <div class="item-left">
-                  <span class="color-dot" style="background: ${color};"></span>
+                  <span class="color-dot" style="background: ${baseColor};"></span>
                   <span class="item-name">${escapeHtml(b.categoryName)}</span>
                 </div>
                 <div style="font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums;">
-                  <span style="color: ${spent > limit ? 'var(--expense)' : 'var(--text)'};">${formatYen(spent)}</span>
+                  <span style="color: ${isOver ? '#ff1744' : 'var(--text)'};">${formatYen(spent)}</span>
                   <span style="color: var(--muted);"> / ${formatYen(limit)}</span>
                 </div>
               </div>
               <div class="budget-bar-track">
-                <div class="budget-bar-fill" style="width: ${pct}%; background: ${color};"></div>
+                <div class="budget-bar-fill" style="width: ${pct}%; background: ${barColor};"></div>
               </div>
             </div>
           `,
@@ -2825,11 +3291,14 @@
         budgetListEl.appendChild(row);
       });
 
+      // 未設定カテゴリーをまとめた「その他」
       let otherSpent = 0;
       Object.entries(catSpentMap).forEach(([catName, val]) => {
         if (!budgetedSet.has(catName)) otherSpent += val;
       });
       const otherLimit = Number(meta.otherBudget || 0);
+      const isOtherOver = otherLimit > 0 && otherSpent > otherLimit;
+      const otherBarColor = isOtherOver ? "#ff1744" : "#64748b";
       const otherPct = otherLimit > 0 ? Math.min(100, Math.round((otherSpent / otherLimit) * 100)) : 0;
       totalBudgetAll += otherLimit;
       totalSpentAll += otherSpent;
@@ -2844,12 +3313,12 @@
               <span class="item-name">その他（未設定カテゴリー）</span>
             </div>
             <div style="font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums;">
-              <span style="color: ${otherSpent > otherLimit && otherLimit > 0 ? 'var(--expense)' : 'var(--text)'};">${formatYen(otherSpent)}</span>
+              <span style="color: ${isOtherOver ? '#ff1744' : 'var(--text)'};">${formatYen(otherSpent)}</span>
               <span style="color: var(--muted);"> / ${formatYen(otherLimit)}</span>
             </div>
           </div>
           <div class="budget-bar-track">
-            <div class="budget-bar-fill" style="width: ${otherPct}%; background: #64748b;"></div>
+            <div class="budget-bar-fill" style="width: ${otherPct}%; background: ${otherBarColor};"></div>
           </div>
         </div>
       `;
@@ -2881,7 +3350,7 @@
 
     // ========== 2. 入力描画・操作 ==========
     const dateInput = document.getElementById("dateInput");
-    dateInput.value = `${yyyy}-${mm}-${dd}`;
+    dateInput.value = todayStr;
 
     function updateDateDisplay() {
       document.getElementById("dateDisplayText").textContent = formatDateJa(dateInput.value);
@@ -2905,6 +3374,9 @@
       document.getElementById("expenseExtraFields").style.display = isExpense ? "block" : "none";
       document.getElementById("toggleCatDrawer").classList.toggle("no-bottom-border", !isExpense);
       document.getElementById("catDrawer").classList.toggle("no-bottom-border", !isExpense);
+
+      const showBankSelector = isExpense && BANK_DEDUCT_CATEGORIES.has(selectedCategoryName);
+      document.getElementById("sourceBankRowWrap").style.display = showBankSelector ? "block" : "none";
     }
 
     document.getElementById("segExpense").addEventListener("click", () => {
@@ -2931,6 +3403,11 @@
       document.getElementById("payTriangle").classList.remove("open");
     }
 
+    function closeSourceBankDrawer() {
+      document.getElementById("sourceBankDrawer").style.display = "none";
+      document.getElementById("sourceBankTriangle").classList.remove("open");
+    }
+
     document.getElementById("toggleCatDrawer").addEventListener("click", () => {
       const d = document.getElementById("catDrawer");
       const tri = document.getElementById("catTriangle");
@@ -2942,6 +3419,14 @@
     document.getElementById("togglePayDrawer").addEventListener("click", () => {
       const d = document.getElementById("payDrawer");
       const tri = document.getElementById("payTriangle");
+      const open = d.style.display === "none";
+      d.style.display = open ? "block" : "none";
+      tri.classList.toggle("open", open);
+    });
+
+    document.getElementById("toggleSourceBankDrawer").addEventListener("click", () => {
+      const d = document.getElementById("sourceBankDrawer");
+      const tri = document.getElementById("sourceBankTriangle");
       const open = d.style.display === "none";
       d.style.display = open ? "block" : "none";
       tri.classList.toggle("open", open);
@@ -3005,6 +3490,7 @@
           }
           saveMetaLocalAndCloud();
           closeModal();
+          syncInputModeUI();
           renderAll();
         };
       });
@@ -3012,6 +3498,7 @@
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => openCategoryEditModal(null, false));
     document.getElementById("addPaymentBtn").addEventListener("click", () => openCategoryEditModal(null, true));
+    document.getElementById("addBankFromInputBtn").addEventListener("click", () => openBankCategoryModal(null, true));
 
     function renderInputSelectors() {
       const catList = inputType === "expense" ? meta.expenseCategories : meta.incomeCategories;
@@ -3021,6 +3508,8 @@
         document.getElementById("selectedCatDot").style.background = activeCat.color;
         document.getElementById("selectedCatName").textContent = activeCat.name;
       }
+
+      syncInputModeUI();
 
       const catManageEl = document.getElementById("categoryManageList");
       catManageEl.innerHTML = "";
@@ -3060,6 +3549,54 @@
         catManageEl.appendChild(row);
       });
 
+      // 出金元銀行口座セレクター描画（「PayPayチャージ」「現金引き出し・送金」選択時）
+      const banks = meta.bankBalances || [];
+      const activeBank = banks.find(b => b.id === selectedSourceBankId) || banks[0];
+      if (activeBank) {
+        selectedSourceBankId = activeBank.id;
+        document.getElementById("selectedSourceBankDot").style.background = activeBank.color || "#3b82f6";
+        document.getElementById("selectedSourceBankName").textContent = `${activeBank.name} (${formatYen(activeBank.amount)})`;
+      } else {
+        document.getElementById("selectedSourceBankDot").style.background = "#9ca3af";
+        document.getElementById("selectedSourceBankName").textContent = "口座未登録";
+      }
+
+      const sourceBankListEl = document.getElementById("sourceBankSelectList");
+      sourceBankListEl.innerHTML = "";
+      banks.forEach(b => {
+        const isSelected = b.id === selectedSourceBankId;
+        const row = createSwipeItem({
+          innerHtml: `
+            <div class="item-left">
+              <span class="color-dot" style="background: ${b.color || '#3b82f6'};"></span>
+              <div>
+                <div class="item-name">${escapeHtml(b.name)} ${isSelected ? '<span style="font-size:0.72rem; color:var(--primary);">選択中</span>' : ''}</div>
+                <div class="item-sub">残高: ${formatYen(b.amount)}</div>
+              </div>
+            </div>
+            <div class="item-right">
+              <button type="button" class="mini-edit-btn">編集</button>
+            </div>
+          `,
+          onTap: () => {
+            selectedSourceBankId = b.id;
+            closeSourceBankDrawer();
+            renderInputSelectors();
+          },
+          onDelete: () => {
+            meta.bankBalances = meta.bankBalances.filter(x => x.id !== b.id);
+            saveMetaLocalAndCloud();
+            renderAll();
+          }
+        });
+        row.querySelector(".mini-edit-btn").addEventListener("click", e => {
+          e.stopPropagation();
+          openBankCategoryModal(b, true);
+        });
+        sourceBankListEl.appendChild(row);
+      });
+
+      // 決済方法セレクター描画
       const allPayments = getAllPaymentOptions();
       const activePay = allPayments.find(p => p.name === selectedPaymentName) || allPayments[0];
       if (activePay) {
@@ -3115,7 +3652,18 @@
       if (!amount || amount <= 0) return showToast("金額を入力してください");
 
       const isExpense = inputType === "expense";
-      const txDate = isExpense ? dateInput.value : `${yyyy}-${mm}-${dd}`;
+      const txDate = isExpense ? dateInput.value : todayStr;
+      const isBankDeduct = isExpense && BANK_DEDUCT_CATEGORIES.has(selectedCategoryName);
+      const targetBank = isBankDeduct ? (meta.bankBalances || []).find(b => b.id === selectedSourceBankId) : null;
+
+      if (isBankDeduct && !targetBank) {
+        return showToast("出金元の銀行口座を選択してください");
+      }
+
+      const memoText = isExpense ? document.getElementById("memoInput").value.trim() : "";
+      const finalMemo = isBankDeduct && targetBank
+        ? (memoText ? `${memoText}（出金: ${targetBank.name}）` : `出金: ${targetBank.name}`)
+        : memoText;
 
       const newTx = {
         id: Date.now().toString(),
@@ -3124,8 +3672,9 @@
         category: selectedCategoryName,
         payment: isExpense ? selectedPaymentName : "",
         amount: amount,
-        memo: isExpense ? document.getElementById("memoInput").value.trim() : "",
-        includeInCalc: isExpense ? document.getElementById("includeCalcInput").checked : true
+        memo: finalMemo,
+        includeInCalc: isExpense ? document.getElementById("includeCalcInput").checked : true,
+        sourceBankId: targetBank ? targetBank.id : ""
       };
 
       const btn = document.getElementById("submitTxBtn");
@@ -3137,11 +3686,18 @@
         }
         transactions.push(newTx);
         saveTransactionsLocal();
+
+        // 「PayPayチャージ」「現金引き出し・送金」の場合は選択された銀行口座残高から差し引く
+        if (targetBank) {
+          adjustBankBalanceById(targetBank.id, -amount);
+          saveMetaLocalAndCloud();
+        }
+
         setMonth(newTx.date.slice(0, 7));
         document.getElementById("amountInput").value = "";
         document.getElementById("memoInput").value = "";
         document.getElementById("includeCalcInput").checked = true;
-        showToast("保存しました");
+        showToast(targetBank ? `保存し、${targetBank.name}から${formatYen(amount)}差し引きました` : "保存しました");
       } catch (err) {
         showToast("保存エラー: " + err.message);
       } finally {
@@ -3159,6 +3715,8 @@
     function openTxEditModal(tx) {
       const catList = tx.type === "income" ? meta.incomeCategories : meta.expenseCategories;
       const allPayments = getAllPaymentOptions();
+      const banks = meta.bankBalances || [];
+
       openModal("履歴を編集", `
         <div class="field-group">
           <label>金額（円）</label>
@@ -3168,6 +3726,13 @@
           <label>カテゴリー</label>
           <select id="mTxCat" class="std-input">
             ${catList.map(c => `<option value="${escapeHtml(c.name)}" ${c.name === tx.category ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field-group" id="mTxBankGroup" style="display: ${tx.type === 'expense' && BANK_DEDUCT_CATEGORIES.has(tx.category) ? 'block' : 'none'};">
+          <label>出金元の銀行口座</label>
+          <select id="mTxBank" class="std-input">
+            <option value="">（口座連動なし）</option>
+            ${banks.map(b => `<option value="${b.id}" ${b.id === tx.sourceBankId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join("")}
           </select>
         </div>
         <div class="field-group">
@@ -3197,16 +3762,37 @@
           <button type="button" class="btn-save" id="mSave">更新</button>
         </div>
       `, () => {
+        const mTxCatEl = document.getElementById("mTxCat");
+        const mTxBankGroupEl = document.getElementById("mTxBankGroup");
+        mTxCatEl.addEventListener("change", () => {
+          mTxBankGroupEl.style.display = (tx.type === "expense" && BANK_DEDUCT_CATEGORIES.has(mTxCatEl.value)) ? "block" : "none";
+        });
+
         document.getElementById("mCancel").onclick = closeModal;
         document.getElementById("mSave").onclick = async () => {
-          tx.amount = Number(document.getElementById("mTxAmt").value || 0);
-          tx.category = document.getElementById("mTxCat").value;
+          const oldAmt = Number(tx.amount || 0);
+          const oldBankId = (tx.type === "expense" && BANK_DEDUCT_CATEGORIES.has(tx.category)) ? (tx.sourceBankId || "") : "";
+
+          const newAmt = Number(document.getElementById("mTxAmt").value || 0);
+          const newCat = mTxCatEl.value;
+          const newBankId = (tx.type === "expense" && BANK_DEDUCT_CATEGORIES.has(newCat))
+            ? document.getElementById("mTxBank").value
+            : "";
+
+          // 旧銀行口座残高の復元＆新銀行口座残高からの減算
+          if (oldBankId) adjustBankBalanceById(oldBankId, oldAmt);
+          if (newBankId) adjustBankBalanceById(newBankId, -newAmt);
+
+          tx.amount = newAmt;
+          tx.category = newCat;
+          tx.sourceBankId = newBankId;
           tx.date = document.getElementById("mTxDate").value;
           tx.payment = document.getElementById("mTxPay").value;
           tx.includeInCalc = document.getElementById("mTxCalc").checked;
           tx.memo = document.getElementById("mTxMemo").value.trim();
 
           saveTransactionsLocal();
+          if (oldBankId || newBankId) saveMetaLocalAndCloud();
           closeModal();
           renderAll();
           const acc = getActiveAccount();
@@ -3274,6 +3860,11 @@
             `,
             onTap: () => openTxEditModal(tx),
             onDelete: async () => {
+              // 削除時、銀行口座出金カテゴリだった場合は残高を元に戻す
+              if (tx.type === "expense" && BANK_DEDUCT_CATEGORIES.has(tx.category) && tx.sourceBankId) {
+                adjustBankBalanceById(tx.sourceBankId, Number(tx.amount || 0));
+                saveMetaLocalAndCloud();
+              }
               transactions = transactions.filter(x => x.id !== tx.id);
               saveTransactionsLocal();
               renderAll();
@@ -3390,13 +3981,15 @@
       const txIncome = monthTxs
         .filter(t => t.type === "income" && t.includeInCalc !== false)
         .reduce((s, t) => s + Number(t.amount), 0);
-      const bankTotal = (meta.bankBalances || []).reduce((s, b) => s + Number(b.amount || 0), 0);
 
       return {
         selectedMonth,
-        today: `${yyyy}-${mm}-${dd}`,
+        today: todayStr,
         monthlyExpenseTotal: monthExpense,
-        monthlyIncomeAndBankTotal: txIncome + bankTotal,
+        monthlyIncomeTotal: txIncome,
+        grossAssetsTotal: getGrossAssetsTotal(),
+        netAssetsTotal: getGrossAssetsTotal() - monthExpense,
+        bankAccounts: (meta.bankBalances || []).map(b => ({ name: b.name, balance: b.amount })),
         categorySpending: expenseItems.map(i => ({ category: i.name, spent: i.amount })),
         currentBudgets: meta.budgets.map(b => ({ category: b.categoryName, budget: b.amount })),
         otherCategoryBudget: meta.otherBudget,
@@ -3439,7 +4032,7 @@
           const newTx = {
             id: Date.now().toString() + "_" + Math.floor(Math.random() * 1000),
             type: isIncome ? "income" : "expense",
-            date: (act.date && /^\d{4}-\d{2}-\d{2}$/.test(act.date)) ? act.date : `${yyyy}-${mm}-${dd}`,
+            date: (act.date && /^\d{4}-\d{2}-\d{2}$/.test(act.date)) ? act.date : todayStr,
             category: validCat,
             payment: validPay,
             amount: Math.round(Number(act.amount)),
@@ -3487,11 +4080,9 @@
       const sendBtn = document.getElementById("chatSendBtn");
       sendBtn.disabled = true;
 
-      // 一時的な「考え中...」バブルを表示
       const area = document.getElementById("chatMessagesArea");
       const typingDiv = document.createElement("div");
       typingDiv.className = "chat-bubble-row ai";
-      typingDiv.id = "geminiTypingBubble";
       typingDiv.innerHTML = `<div class="chat-bubble ai" style="color:var(--muted);">考え中...</div>`;
       area.appendChild(typingDiv);
       scrollChatToBottom();
@@ -3626,7 +4217,7 @@
       });
     }
 
-    // ========== 5. 資産・負債描画 ==========
+    // ========== 5. 資産・負債描画（設定の銀行口座と完全連動） ==========
     document.getElementById("segAssetMode").addEventListener("click", () => {
       assetMode = "asset";
       document.getElementById("segAssetMode").classList.add("active");
@@ -3648,11 +4239,11 @@
 
     function openAssetModal(item) {
       const isNew = !item;
-      const defColor = item?.color || "#3b82f6";
+      const defColor = item?.color || "#10b981";
       openModal(isNew ? "資産カテゴリーを追加" : "資産カテゴリーを編集", `
         <div class="field-group">
           <label>カテゴリー名</label>
-          <input type="text" id="mAstName" class="std-input" value="${escapeHtml(item?.name || "")}" placeholder="例: 普通預金、NISA" />
+          <input type="text" id="mAstName" class="std-input" value="${escapeHtml(item?.name || "")}" placeholder="例: 現金、NISA、株式" />
         </div>
         <div class="field-group">
           <label>金額（円）</label>
@@ -3682,7 +4273,7 @@
           }
           saveMetaLocalAndCloud();
           closeModal();
-          renderAssets();
+          renderAll();
         };
       });
     }
@@ -3745,21 +4336,32 @@
       listEl.innerHTML = "";
 
       if (assetMode === "asset") {
-        renderDonutChart("assetDonutContainer", meta.assets, "資産合計");
-        meta.assets.forEach(item => {
+        const combined = getCombinedAssetsList();
+        renderDonutChart("assetDonutContainer", combined, "資産合計");
+
+        combined.forEach(item => {
+          const badge = item.isBank ? `<span class="badge-bank">銀行口座</span>` : "";
           const row = createSwipeItem({
             innerHtml: `
               <div class="item-left">
                 <span class="color-dot" style="background: ${item.color};"></span>
                 <span class="item-name">${escapeHtml(item.name)}</span>
+                ${badge}
               </div>
               <div class="item-right">${formatYen(item.amount)}</div>
             `,
-            onTap: () => openAssetModal(item),
+            onTap: () => {
+              if (item.isBank) openBankCategoryModal(item.ref, false);
+              else openAssetModal(item.ref);
+            },
             onDelete: () => {
-              meta.assets = meta.assets.filter(x => x.id !== item.id);
+              if (item.isBank) {
+                meta.bankBalances = meta.bankBalances.filter(x => x.id !== item.id);
+              } else {
+                meta.assets = meta.assets.filter(x => x.id !== item.id);
+              }
               saveMetaLocalAndCloud();
-              renderAssets();
+              renderAll();
             }
           });
           listEl.appendChild(row);
@@ -3798,7 +4400,70 @@
       }
     }
 
-    // ========== 6. 設定描画（固定費・クレジットカード・複数アカウント管理） ==========
+    // ========== 6. 設定描画（アコーディオン・銀行口座・カード締め日＆引き落とし日・複数アカウント） ==========
+    // 設定タブ内の全アコーディオン開閉（初期状態はHTML側で閉じている）
+    document.querySelectorAll("#view-settings .collapsible-header").forEach(header => {
+      header.addEventListener("click", () => {
+        const targetId = header.dataset.accTarget;
+        const body = document.getElementById(targetId);
+        const tri = header.querySelector(".triangle-icon");
+        const isOpen = body.style.display === "none";
+        body.style.display = isOpen ? "block" : "none";
+        header.classList.toggle("open", isOpen);
+        if (tri) tri.classList.toggle("open", isOpen);
+      });
+    });
+
+    // 銀行口座カテゴリ追加・編集モーダル
+    function openBankCategoryModal(bankObj, setAsInputSource = false) {
+      const isNew = !bankObj;
+      const defColor = bankObj?.color || "#3b82f6";
+      openModal(isNew ? "銀行口座を追加" : "銀行口座を編集", `
+        <div class="field-group">
+          <label>口座名</label>
+          <input type="text" id="mBankCatName" class="std-input" value="${escapeHtml(bankObj?.name || "")}" placeholder="例: 三井住友銀行、ゆうちょ銀行" />
+        </div>
+        <div class="field-group">
+          <label>現在の口座残高（円）</label>
+          <input type="number" inputmode="numeric" id="mBankCatAmt" class="std-input" value="${bankObj ? bankObj.amount : ""}" placeholder="0" />
+        </div>
+        <div class="field-group">
+          <label>色</label>
+          ${buildColorPickerHtml(defColor)}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        const getColor = bindColorPicker(defColor);
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          const name = document.getElementById("mBankCatName").value.trim();
+          const amount = Number(document.getElementById("mBankCatAmt").value || 0);
+          if (!name) return alert("口座名を入力してください");
+
+          if (isNew) {
+            const newBank = { id: "bank_" + Date.now(), name, color: getColor(), amount };
+            meta.bankBalances.push(newBank);
+            if (setAsInputSource) {
+              selectedSourceBankId = newBank.id;
+              closeSourceBankDrawer();
+            }
+          } else {
+            bankObj.name = name;
+            bankObj.amount = amount;
+            bankObj.color = getColor();
+          }
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderAll();
+        };
+      });
+    }
+
+    document.getElementById("addBankCategoryBtn").addEventListener("click", () => openBankCategoryModal(null, false));
+
     document.getElementById("addFixedCostBtn").addEventListener("click", () => {
       openFixedCostModal(null);
     });
@@ -3864,13 +4529,43 @@
       openCreditCardModal(null);
     });
 
+    function buildDayOptionsHtml(selectedVal, zeroLabel) {
+      let opts = `<option value="0" ${Number(selectedVal) === 0 ? 'selected' : ''}>${zeroLabel}</option>`;
+      for (let d = 1; d <= 28; d++) {
+        opts += `<option value="${d}" ${Number(selectedVal) === d ? 'selected' : ''}>${d}日</option>`;
+      }
+      return opts;
+    }
+
     function openCreditCardModal(card) {
       const isNew = !card;
       const defColor = card?.color || "#3b82f6";
+      const curClosing = card?.closingDay !== undefined ? Number(card.closingDay) : 0;
+      const curOffset = card?.paymentMonthOffset !== undefined ? Number(card.paymentMonthOffset) : 1;
+      const curPayDay = card?.paymentDay !== undefined ? Number(card.paymentDay) : 27;
+
       openModal(isNew ? "クレジットカードを追加" : "クレジットカードを編集", `
         <div class="field-group">
           <label>クレジットカード名</label>
           <input type="text" id="mCardName" class="std-input" value="${escapeHtml(card?.name || "")}" placeholder="例: 楽天カード、三井住友カード" />
+        </div>
+        <div class="field-group">
+          <label>締め日</label>
+          <select id="mCardClosing" class="std-input">
+            ${buildDayOptionsHtml(curClosing, "末日締め")}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>引き落とし日</label>
+          <div class="grid-2col">
+            <select id="mCardPayOffset" class="std-input">
+              <option value="1" ${curOffset === 1 ? 'selected' : ''}>翌月</option>
+              <option value="2" ${curOffset === 2 ? 'selected' : ''}>翌々月</option>
+            </select>
+            <select id="mCardPayDay" class="std-input">
+              ${buildDayOptionsHtml(curPayDay, "末日")}
+            </select>
+          </div>
         </div>
         <div class="field-group">
           <label>カードの色</label>
@@ -3885,13 +4580,27 @@
         document.getElementById("mCancel").onclick = closeModal;
         document.getElementById("mSave").onclick = () => {
           const name = document.getElementById("mCardName").value.trim();
+          const closingDay = Number(document.getElementById("mCardClosing").value);
+          const paymentMonthOffset = Number(document.getElementById("mCardPayOffset").value);
+          const paymentDay = Number(document.getElementById("mCardPayDay").value);
           if (!name) return alert("クレジットカード名を入力してください");
+
           if (isNew) {
-            meta.creditCards.push({ id: "card_" + Date.now(), name, color: getColor() });
+            meta.creditCards.push({
+              id: "card_" + Date.now(),
+              name,
+              color: getColor(),
+              closingDay,
+              paymentMonthOffset,
+              paymentDay
+            });
           } else {
             const oldName = card.name;
             card.name = name;
             card.color = getColor();
+            card.closingDay = closingDay;
+            card.paymentMonthOffset = paymentMonthOffset;
+            card.paymentDay = paymentDay;
             if (selectedPaymentName === oldName) selectedPaymentName = name;
             meta.fixedCosts.forEach(fc => {
               if (fc.payment === oldName) fc.payment = name;
@@ -3986,7 +4695,11 @@
     }
 
     function renderSettings() {
+      // 1. 固定費
+      const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
+      document.getElementById("fixedCostHeaderTotal").textContent = formatYen(fixedTotal);
       renderDonutChart("fixedCostDonutContainer", meta.fixedCosts, "固定費合計");
+
       const listEl = document.getElementById("fixedCostList");
       listEl.innerHTML = "";
       meta.fixedCosts.forEach(item => {
@@ -4011,7 +4724,32 @@
         listEl.appendChild(row);
       });
 
-      // クレジットカード一覧
+      // 2. 銀行口座カテゴリ設定
+      const banks = meta.bankBalances || [];
+      const bankTotal = banks.reduce((s, b) => s + Number(b.amount || 0), 0);
+      document.getElementById("bankHeaderTotal").textContent = formatYen(bankTotal);
+      const bankCatListEl = document.getElementById("bankCategoryList");
+      bankCatListEl.innerHTML = "";
+      banks.forEach(bank => {
+        const row = createSwipeItem({
+          innerHtml: `
+            <div class="item-left">
+              <span class="color-dot" style="background: ${bank.color || '#3b82f6'};"></span>
+              <span class="item-name">${escapeHtml(bank.name)}</span>
+            </div>
+            <div class="item-right">${formatYen(bank.amount)}</div>
+          `,
+          onTap: () => openBankCategoryModal(bank, false),
+          onDelete: () => {
+            meta.bankBalances = meta.bankBalances.filter(x => x.id !== bank.id);
+            saveMetaLocalAndCloud();
+            renderAll();
+          }
+        });
+        bankCatListEl.appendChild(row);
+      });
+
+      // 3. クレジットカード一覧（締め日・引き落とし日表示）
       const cards = meta.creditCards || [];
       document.getElementById("creditCardCountText").textContent = `${cards.length}枚`;
       const cardListEl = document.getElementById("creditCardList");
@@ -4021,7 +4759,10 @@
           innerHtml: `
             <div class="item-left">
               <span class="color-dot" style="background: ${card.color || '#3b82f6'};"></span>
-              <span class="item-name">${escapeHtml(card.name)}</span>
+              <div style="min-width:0;">
+                <div class="item-name">${escapeHtml(card.name)}</div>
+                <div class="item-sub">${formatCardRuleLabel(card)}</div>
+              </div>
             </div>
             <div class="item-right" style="color: var(--muted); font-size: 0.78rem;">編集</div>
           `,
@@ -4035,7 +4776,7 @@
         cardListEl.appendChild(row);
       });
 
-      // アカウント管理一覧（最大3件）
+      // 4. アカウント管理一覧（最大3件）
       document.getElementById("accountCountText").textContent = `${accounts.length} / 3`;
       const accListEl = document.getElementById("accountManageList");
       accListEl.innerHTML = "";
@@ -4089,7 +4830,7 @@
       showToast("新しい通知はありません");
     });
 
-    // GAS同期・通信処理（現在アクティブなアカウントを使用）
+    // GAS同期・通信処理
     async function fetchFromGas(silent = false) {
       const acc = getActiveAccount();
       if (!acc || !acc.url || !acc.token) {
@@ -4105,7 +4846,6 @@
         const json = await res.json();
         if (json.status !== "ok") throw new Error(json.message || "取得エラー");
 
-        // 通信中に別アカウントへ切り替わっていたら上書きしない
         if (activeAccountId !== targetAccId) return;
 
         transactions = json.data || [];
