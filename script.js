@@ -3256,4 +3256,3 @@
     processScheduledUpdates();
     setMonth(selectedMonth);
     fetchFromGas(true);
-  </script>
