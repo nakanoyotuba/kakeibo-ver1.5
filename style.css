@@ -1400,63 +1400,6 @@
       color: var(--primary);
     }
 
-    /* ========== iOS風グラスモーフィズム ボトムナビゲーション ========== */
-    .bottom-nav {
-      position: fixed;
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      left: 12px;
-      right: 12px;
-      max-width: 576px;
-      margin: 0 auto;
-      z-index: 30;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(12px) saturate(180%);
-      -webkit-backdrop-filter: blur(12px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow:
-        0 10px 30px rgba(15, 23, 42, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-
-    .bottom-nav-inner {
-      height: var(--tab-height);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 0 6px;
-    }
-
-    .nav-item {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      color: #4b5563;
-      font-size: 0.68rem;
-      font-weight: 700;
-      cursor: pointer;
-      border-radius: 20px;
-      transition: color 0.15s, background 0.15s;
-    }
-
-    .nav-item svg {
-      width: 22px;
-      height: 22px;
-      stroke-width: 2;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-      background: rgba(37, 99, 235, 0.09);
-    }
-
-    .nav-item.gemini-item svg {
-      color: #6366f1;
-    }
-
     /* ローディングオーバーレイ */
     .loading-overlay {
       position: fixed;
