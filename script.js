@@ -1,4 +1,3 @@
-  <script>
     const LEGACY_CONFIG_KEY = "kakeibo_gas_config_v1";
     const LEGACY_CACHE_KEY = "kakeibo_gas_cache_v1";
     const LEGACY_META_KEY = "kakeibo_app_meta_v2";
