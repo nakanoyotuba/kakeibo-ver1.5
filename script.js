@@ -1512,11 +1512,525 @@
       `;
       totalBudgetBox.onclick = () => openTotalBudgetLimitModal(autoBudgetSum);
 
-      document.getElementById("budgetSummaryText").textContent =
+           document.getElementById("budgetSummaryText").textContent =
         `上限 ${formatYen(effectiveTotalLimit)}`;
+
+      renderAnnualPlan();
+    }
+
+    // ========== 年間支出予定（データ取得・モーダル・描画） ==========
+    function getOrCreateAnnualYearData(yearStr) {
+      if (!meta.annualPlans || typeof meta.annualPlans !== "object") {
+        meta.annualPlans = {};
+      }
+      if (!meta.annualPlans[yearStr]) {
+        meta.annualPlans[yearStr] = {
+          bars: {
+            income: { name: "予定収入", color: "#10b981", manualMax: 0 },
+            fixed: { name: "固定費", color: "#6366f1", manualMax: 0 },
+            expense: { name: "支出予想", color: "#ef4444", manualMax: 0 }
+          },
+          months: {}
+        };
+      }
+      const plan = meta.annualPlans[yearStr];
+      if (!plan.bars) {
+        plan.bars = {
+          income: { name: "予定収入", color: "#10b981", manualMax: 0 },
+          fixed: { name: "固定費", color: "#6366f1", manualMax: 0 },
+          expense: { name: "支出予想", color: "#ef4444", manualMax: 0 }
+        };
+      }
+      if (!plan.months) plan.months = {};
+      for (let m = 1; m <= 12; m++) {
+        const key = String(m);
+        if (!plan.months[key]) {
+          plan.months[key] = { plannedIncome: 0, categories: [] };
+        }
+        if (!Array.isArray(plan.months[key].categories)) {
+          plan.months[key].categories = [];
+        }
+      }
+      return plan;
+    }
+
+    // 鉛筆ボタン：3本のバーの名前・色・手動目標数値を編集
+    function openAnnualPlanEditModal(yearStr, autoTotals) {
+      const plan = getOrCreateAnnualYearData(yearStr);
+      const bInc = plan.bars.income;
+      const bFix = plan.bars.fixed;
+      const bExp = plan.bars.expense;
+
+      openModal(`${yearStr}年 年間予定バーの編集`, `
+        <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">
+          ※目標数値（分母）を0または空欄にすると、1〜12月の予定合計が自動適用されます。
+        </div>
+
+        <div class="summary-box" style="margin-bottom:10px;">
+          <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">1本目のバー（収入系）</div>
+          <div class="grid-2col" style="margin-bottom:6px;">
+            <input type="text" id="mPlanIncName" class="std-input" value="${escapeHtml(bInc.name)}" placeholder="表示名" />
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.78rem; color:var(--muted);">色</span>
+              <input type="color" id="mPlanIncColor" value="${bInc.color}" style="width:42px; height:36px; border:none; background:none; cursor:pointer;" />
+            </div>
+          </div>
+          <input type="number" inputmode="numeric" id="mPlanIncMax" class="std-input" value="${bInc.manualMax > 0 ? bInc.manualMax : ""}" placeholder="目標数値（自動合計: ${autoTotals.income}）" />
+        </div>
+
+        <div class="summary-box" style="margin-bottom:10px;">
+          <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">2本目のバー（固定費系）</div>
+          <div class="grid-2col" style="margin-bottom:6px;">
+            <input type="text" id="mPlanFixName" class="std-input" value="${escapeHtml(bFix.name)}" placeholder="表示名" />
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.78rem; color:var(--muted);">色</span>
+              <input type="color" id="mPlanFixColor" value="${bFix.color}" style="width:42px; height:36px; border:none; background:none; cursor:pointer;" />
+            </div>
+          </div>
+          <input type="number" inputmode="numeric" id="mPlanFixMax" class="std-input" value="${bFix.manualMax > 0 ? bFix.manualMax : ""}" placeholder="目標数値（自動合計: ${autoTotals.fixed}）" />
+        </div>
+
+        <div class="summary-box" style="margin-bottom:10px;">
+          <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">3本目のバー（支出予想系）</div>
+          <div class="grid-2col" style="margin-bottom:6px;">
+            <input type="text" id="mPlanExpName" class="std-input" value="${escapeHtml(bExp.name)}" placeholder="表示名" />
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.78rem; color:var(--muted);">色</span>
+              <input type="color" id="mPlanExpColor" value="${bExp.color}" style="width:42px; height:36px; border:none; background:none; cursor:pointer;" />
+            </div>
+          </div>
+          <input type="number" inputmode="numeric" id="mPlanExpMax" class="std-input" value="${bExp.manualMax > 0 ? bExp.manualMax : ""}" placeholder="目標数値（自動合計: ${autoTotals.expense}）" />
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          bInc.name = document.getElementById("mPlanIncName").value.trim() || "予定収入";
+          bInc.color = document.getElementById("mPlanIncColor").value;
+          bInc.manualMax = Math.max(0, Math.round(Number(document.getElementById("mPlanIncMax").value || 0)));
+
+          bFix.name = document.getElementById("mPlanFixName").value.trim() || "固定費";
+          bFix.color = document.getElementById("mPlanFixColor").value;
+          bFix.manualMax = Math.max(0, Math.round(Number(document.getElementById("mPlanFixMax").value || 0)));
+
+          bExp.name = document.getElementById("mPlanExpName").value.trim() || "支出予想";
+          bExp.color = document.getElementById("mPlanExpColor").value;
+          bExp.manualMax = Math.max(0, Math.round(Number(document.getElementById("mPlanExpMax").value || 0)));
+
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderAnnualPlan();
+          showToast("年間予定の設定を保存しました");
+        };
+      });
+    }
+
+    // 月別の予定収入を編集するモーダル
+    function openMonthPlanIncomeModal(yearStr, monthNum) {
+      const plan = getOrCreateAnnualYearData(yearStr);
+      const mData = plan.months[String(monthNum)];
+      openModal(`${yearStr}年${monthNum}月の予定収入`, `
+        <div class="field-group">
+          <label>予定収入額（円）</label>
+          <input type="number" inputmode="numeric" id="mMonthPlanInc" class="std-input" value="${mData.plannedIncome || ""}" placeholder="例: 120000" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          mData.plannedIncome = Math.max(0, Math.round(Number(document.getElementById("mMonthPlanInc").value || 0)));
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderAnnualPlan();
+        };
+      });
+    }
+
+    // 月別の支出予定カテゴリを追加・編集・削除するモーダル
+    function openMonthPlanCategoryModal(yearStr, monthNum, catObj) {
+      const isNew = !catObj;
+      const defColor = catObj?.color || "#3b82f6";
+      const plan = getOrCreateAnnualYearData(yearStr);
+      const mData = plan.months[String(monthNum)];
+
+      openModal(isNew ? `${monthNum}月に予定カテゴリーを追加` : `${monthNum}月の予定カテゴリーを編集`, `
+        <div class="field-group">
+          <label>カテゴリー名</label>
+          <input type="text" id="mPlanCatName" class="std-input" value="${escapeHtml(catObj?.name || "")}" placeholder="例: 旅行、税金、プレゼント" />
+        </div>
+        <div class="field-group">
+          <label>予定金額（円）</label>
+          <input type="number" inputmode="numeric" id="mPlanCatAmt" class="std-input" value="${catObj ? catObj.amount : ""}" placeholder="例: 30000" />
+        </div>
+        <div class="field-group">
+          <label>色</label>
+          ${buildColorPickerHtml(defColor)}
+        </div>
+        <div class="btn-row">
+          ${!isNew ? `<button type="button" class="btn-secondary" id="mDeletePlanCat" style="color:var(--expense);">削除</button>` : `<button type="button" class="btn-secondary" id="mCancel">キャンセル</button>`}
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        const getColor = bindColorPicker(defColor);
+        if (!isNew) {
+          document.getElementById("mDeletePlanCat").onclick = () => {
+            mData.categories = mData.categories.filter(c => c.id !== catObj.id);
+            saveMetaLocalAndCloud();
+            closeModal();
+            renderAnnualPlan();
+            showToast("削除しました");
+          };
+        } else {
+          document.getElementById("mCancel").onclick = closeModal;
+        }
+        document.getElementById("mSave").onclick = () => {
+          const name = document.getElementById("mPlanCatName").value.trim();
+          const amount = Math.max(0, Math.round(Number(document.getElementById("mPlanCatAmt").value || 0)));
+          if (!name) return alert("カテゴリー名を入力してください");
+          if (isNew) {
+            mData.categories.push({ id: "pcat_" + Date.now(), name, amount, color: getColor() });
+          } else {
+            catObj.name = name;
+            catObj.amount = amount;
+            catObj.color = getColor();
+          }
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderAnnualPlan();
+        };
+      });
+    }
+
+    // 月別円グラフモーダル（予定収入を全体枠とし、内訳に固定費・追加カテゴリ・余剰を表示）
+    function openMonthPlanDonutModal(yearStr, monthNum) {
+      const plan = getOrCreateAnnualYearData(yearStr);
+      const mData = plan.months[String(monthNum)];
+      const ym = `${yearStr}-${String(monthNum).padStart(2, "0")}`;
+
+      const plannedIncome = Number(mData.plannedIncome || 0);
+      const fixedAmt = getFixedCostTotalForMonth(ym);
+      const cats = mData.categories || [];
+      const catsTotal = cats.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const totalPlannedOut = fixedAmt + catsTotal;
+      const surplus = Math.max(0, plannedIncome - totalPlannedOut);
+      const deficit = Math.max(0, totalPlannedOut - plannedIncome);
+
+      const chartItems = [];
+      if (fixedAmt > 0) {
+        chartItems.push({ name: "固定費", amount: fixedAmt, color: plan.bars.fixed.color || "#6366f1" });
+      }
+      cats.forEach(c => {
+        if (Number(c.amount) > 0) {
+          chartItems.push({ name: c.name, amount: Number(c.amount), color: c.color || "#3b82f6" });
+        }
+      });
+      if (surplus > 0) {
+        chartItems.push({ name: "余剰", amount: surplus, color: "#34d399" });
+      }
+
+      const baseTotal = Math.max(plannedIncome, totalPlannedOut);
+      let listHtml = "";
+      if (baseTotal === 0) {
+        listHtml = `<div class="empty-box">この月の予定収入や支出予定がまだ入力されていません</div>`;
+      } else {
+        listHtml = `<div class="breakdown-modal-list">` + chartItems.map(item => {
+          const pct = Math.round((item.amount / baseTotal) * 1000) / 10;
+          return `
+            <div class="breakdown-modal-row">
+              <div class="breakdown-modal-top">
+                <div class="item-left">
+                  <span class="color-dot" style="background: ${item.color};"></span>
+                  <span class="item-name">${escapeHtml(item.name)}</span>
+                </div>
+                <div class="item-right">
+                  <span>${formatYen(item.amount)}</span>
+                  <span class="pct-pill">${pct}%</span>
+                </div>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${Math.min(100, pct)}%; background: ${item.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      const diffNote = deficit > 0
+        ? `<div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:#fef2f2; color:var(--expense); font-size:0.8rem; font-weight:700;">※支出予定が予定収入を ${formatYen(deficit)} 上回っています</div>`
+        : "";
+
+      openModal(`${yearStr}年${monthNum}月の予定内訳`, `
+        <div style="text-align:center; font-size:0.8rem; color:var(--muted); font-weight:700; margin-bottom:2px;">
+          予定収入: ${formatYen(plannedIncome)}
+        </div>
+        <div class="donut-wrap large" id="modalMonthPlanDonut"></div>
+        ${diffNote}
+        ${listHtml}
+      `, () => {
+        renderDonutChart("modalMonthPlanDonut", chartItems, deficit > 0 ? "支出予定合計" : "予定収入", 256, 30);
+      });
+    }
+
+    // 年間支出予定カードのメイン描画
+    function renderAnnualPlan() {
+      const cardEl = document.getElementById("annualPlanCard");
+      if (!cardEl) return;
+
+      const yearStr = selectedPlanYear;
+      const yearNum = Number(yearStr);
+      const curYearNum = today.getFullYear();
+      const curMonthNum = today.getMonth() + 1;
+
+      const plan = getOrCreateAnnualYearData(yearStr);
+
+      let annualPlannedIncome = 0;
+      let annualFixedTotal = 0;
+      let elapsedFixedTotal = 0;
+      let annualPlannedCatsTotal = 0;
+
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
+        const mData = plan.months[String(m)];
+        const mFixed = getFixedCostTotalForMonth(ym);
+        const mCats = (mData.categories || []).reduce((s, c) => s + Number(c.amount || 0), 0);
+
+        annualPlannedIncome += Number(mData.plannedIncome || 0);
+        annualFixedTotal += mFixed;
+        annualPlannedCatsTotal += mCats;
+
+        if (yearNum < curYearNum || (yearNum === curYearNum && m <= curMonthNum)) {
+          elapsedFixedTotal += mFixed;
+        }
+      }
+
+      const annualPlannedExpenseTotal = annualFixedTotal + annualPlannedCatsTotal;
+
+      const yearTxs = transactions.filter(t => t.date.startsWith(yearStr) && t.includeInCalc !== false);
+      const actualYearIncome = yearTxs
+        .filter(t => t.type === "income")
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const actualYearTxExpense = yearTxs
+        .filter(t => t.type === "expense")
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const actualYearExpense = actualYearTxExpense + elapsedFixedTotal;
+
+      const incDenom = plan.bars.income.manualMax > 0 ? plan.bars.income.manualMax : annualPlannedIncome;
+      const fixDenom = plan.bars.fixed.manualMax > 0 ? plan.bars.fixed.manualMax : annualFixedTotal;
+      const expDenom = plan.bars.expense.manualMax > 0 ? plan.bars.expense.manualMax : annualPlannedExpenseTotal;
+
+      const incPct = incDenom > 0 ? Math.min(100, Math.round((actualYearIncome / incDenom) * 100)) : 0;
+      const fixPct = fixDenom > 0 ? Math.min(100, Math.round((elapsedFixedTotal / fixDenom) * 100)) : 0;
+      const expPct = expDenom > 0 ? Math.min(100, Math.round((actualYearExpense / expDenom) * 100)) : 0;
+
+      const yearOptions = [];
+      for (let y = curYearNum - 2; y <= curYearNum + 5; y++) {
+        yearOptions.push(`<option value="${y}" ${String(y) === yearStr ? "selected" : ""}>${y}年</option>`);
+      }
+
+      let monthsHtml = "";
+      if (isAnnualPlanOpen) {
+        monthsHtml = `<div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); display: grid; gap: 8px;">`;
+        for (let m = 1; m <= 12; m++) {
+          const mKey = String(m);
+          const isOpen = Boolean(openPlanMonths[mKey]);
+          const mData = plan.months[mKey];
+          const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
+          const mFixed = getFixedCostTotalForMonth(ym);
+          const cats = mData.categories || [];
+
+          const catRowsHtml = cats.map(c => `
+            <div class="card-breakdown-row editable" data-plan-edit-cat="${c.id}" data-plan-month="${m}" style="background:#ffffff;">
+              <div class="item-left">
+                <span class="color-dot" style="background: ${c.color || '#3b82f6'};"></span>
+                <span class="item-name">${escapeHtml(c.name)}</span>
+              </div>
+              <div class="item-right">
+                <span>${formatYen(c.amount)}</span>
+                <span style="font-size:0.72rem; color:var(--muted);">✎</span>
+              </div>
+            </div>
+          `).join("");
+
+          monthsHtml += `
+            <div class="summary-box" style="padding: 10px 12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" data-toggle-plan-month="${m}">
+                <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:0.9rem;">
+                  <span class="triangle-icon ${isOpen ? "open" : ""}">▶</span>
+                  <span>${m}月</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:0.76rem; color:var(--muted); font-variant-numeric:tabular-nums;">
+                    収入 ${formatYen(mData.plannedIncome)} / 支出 ${formatYen(mFixed + cats.reduce((s, c) => s + Number(c.amount || 0), 0))}
+                  </span>
+                  <button type="button" class="icon-btn" data-plan-donut-month="${m}" title="円グラフを表示" style="width:30px; height:30px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px; height:16px;">
+                      <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                      <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              ${isOpen ? `
+                <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:grid; gap:7px;">
+                  <div class="card-breakdown-row editable" data-plan-edit-inc="${m}" style="background:#ffffff;">
+                    <div class="item-left">
+                      <span class="color-dot" style="background: ${plan.bars.income.color};"></span>
+                      <span class="item-name">予定収入</span>
+                    </div>
+                    <div class="item-right" style="color:var(--income);">
+                      <span>${formatYen(mData.plannedIncome)}</span>
+                      <span style="font-size:0.72rem; color:var(--muted);">✎</span>
+                    </div>
+                  </div>
+
+                  <div class="card-breakdown-row" style="background:#ffffff;">
+                    <div class="item-left">
+                      <span class="color-dot" style="background: ${plan.bars.fixed.color};"></span>
+                      <span class="item-name">固定費</span>
+                      <span style="font-size:0.68rem; color:var(--muted);">（設定連動）</span>
+                    </div>
+                    <div class="item-right">${formatYen(mFixed)}</div>
+                  </div>
+
+                  ${catRowsHtml}
+
+                  <button type="button" class="add-row-btn" data-plan-add-cat="${m}" style="margin-top:2px; padding:8px;">＋ カテゴリーを追加</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }
+        monthsHtml += `</div>`;
+      }
+
+      cardEl.innerHTML = `
+        <div class="card-header" style="margin-bottom: 12px;">
+          <div class="card-title" id="toggleAnnualPlanHeader" style="cursor:pointer; user-select:none;">
+            <span>年間支出予定</span>
+            <span class="triangle-icon ${isAnnualPlanOpen ? "open" : ""}">▶</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label class="month-trigger" style="padding:5px 10px; font-size:0.82rem; cursor:pointer;" title="年を選択">
+              <span>📅 ${yearStr}年</span>
+              <select id="annualPlanYearSelect" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">
+                ${yearOptions.join("")}
+              </select>
+            </label>
+            <button type="button" class="icon-btn" id="editAnnualPlanBarsBtn" title="バーの名前・色・数値を編集" style="width:34px; height:34px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:17px; height:17px;">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: 11px;">
+          <div>
+            <div class="budget-top">
+              <span class="item-name">${escapeHtml(plan.bars.income.name)}</span>
+              <span style="font-size:0.82rem; font-weight:700; font-variant-numeric:tabular-nums;">
+                ${formatYen(actualYearIncome)} <span style="color:var(--muted);">/ ${formatYen(incDenom)}</span>
+              </span>
+            </div>
+            <div class="budget-bar-track">
+              <div class="budget-bar-fill" style="width: ${incPct}%; background: ${plan.bars.income.color};"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="budget-top">
+              <span class="item-name">${escapeHtml(plan.bars.fixed.name)}</span>
+              <span style="font-size:0.82rem; font-weight:700; font-variant-numeric:tabular-nums;">
+                ${formatYen(elapsedFixedTotal)} <span style="color:var(--muted);">/ ${formatYen(fixDenom)}</span>
+              </span>
+            </div>
+            <div class="budget-bar-track">
+              <div class="budget-bar-fill" style="width: ${fixPct}%; background: ${plan.bars.fixed.color};"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="budget-top">
+              <span class="item-name">${escapeHtml(plan.bars.expense.name)}</span>
+              <span style="font-size:0.82rem; font-weight:700; font-variant-numeric:tabular-nums;">
+                ${formatYen(actualYearExpense)} <span style="color:var(--muted);">/ ${formatYen(expDenom)}</span>
+              </span>
+            </div>
+            <div class="budget-bar-track">
+              <div class="budget-bar-fill" style="width: ${expPct}%; background: ${plan.bars.expense.color};"></div>
+            </div>
+          </div>
+        </div>
+
+        ${monthsHtml}
+      `;
+
+      document.getElementById("toggleAnnualPlanHeader").addEventListener("click", () => {
+        isAnnualPlanOpen = !isAnnualPlanOpen;
+        renderAnnualPlan();
+      });
+
+      document.getElementById("annualPlanYearSelect").addEventListener("change", e => {
+        selectedPlanYear = e.target.value;
+        renderAnnualPlan();
+      });
+
+      document.getElementById("editAnnualPlanBarsBtn").addEventListener("click", () => {
+        openAnnualPlanEditModal(yearStr, {
+          income: annualPlannedIncome,
+          fixed: annualFixedTotal,
+          expense: annualPlannedExpenseTotal
+        });
+      });
+
+      cardEl.querySelectorAll("[data-toggle-plan-month]").forEach(el => {
+        el.addEventListener("click", () => {
+          const mKey = el.dataset.togglePlanMonth;
+          openPlanMonths[mKey] = !openPlanMonths[mKey];
+          renderAnnualPlan();
+        });
+      });
+
+      cardEl.querySelectorAll("[data-plan-donut-month]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          openMonthPlanDonutModal(yearStr, Number(btn.dataset.planDonutMonth));
+        });
+      });
+
+      cardEl.querySelectorAll("[data-plan-edit-inc]").forEach(row => {
+        row.addEventListener("click", () => {
+          openMonthPlanIncomeModal(yearStr, Number(row.dataset.planEditInc));
+        });
+      });
+
+      cardEl.querySelectorAll("[data-plan-add-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openMonthPlanCategoryModal(yearStr, Number(btn.dataset.planAddCat), null);
+        });
+      });
+
+      cardEl.querySelectorAll("[data-plan-edit-cat]").forEach(row => {
+        row.addEventListener("click", () => {
+          const mNum = Number(row.dataset.planMonth);
+          const catId = row.dataset.planEditCat;
+          const catObj = plan.months[String(mNum)].categories.find(c => c.id === catId);
+          if (catObj) openMonthPlanCategoryModal(yearStr, mNum, catObj);
+        });
+      });
     }
 
     // ========== 2. 入力描画・操作 ==========
+
     const dateInput = document.getElementById("dateInput");
     dateInput.value = todayStr;
 
