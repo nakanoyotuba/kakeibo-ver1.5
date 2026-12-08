@@ -2296,12 +2296,14 @@
       document.getElementById("incomeDateInput").value = "";
     });
 
-    document.getElementById("segExpense").addEventListener("click", () => {
+       document.getElementById("segExpense").addEventListener("click", () => {
       inputType = "expense";
       selectedCategoryName = meta.expenseCategories[0]?.name || "食費";
+      document.getElementById("includeCalcInput").checked = !BANK_DEDUCT_CATEGORIES.has(selectedCategoryName);
       syncInputModeUI();
       renderInputSelectors();
     });
+
 
     document.getElementById("segIncome").addEventListener("click", () => {
       inputType = "income";
