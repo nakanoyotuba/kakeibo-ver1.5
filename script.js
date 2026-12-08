@@ -201,7 +201,9 @@
         fixedCosts,
         debts,
                    prevCardOverrides: (saved.prevCardOverrides && typeof saved.prevCardOverrides === "object") ? saved.prevCardOverrides : {},
-      dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {},
+            dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {},
+      assetHistory: (saved.assetHistory && typeof saved.assetHistory === "object") ? saved.assetHistory : {},
+      assetChangeLogs: Array.isArray(saved.assetChangeLogs) ? saved.assetChangeLogs : [],
       annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {},
       assetSettings: {
         deductDebtFromTotal: Boolean(saved.assetSettings?.deductDebtFromTotal),
