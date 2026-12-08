@@ -1728,40 +1728,48 @@
           ※目標数値（分母）を0または空欄にすると、1〜12月の予定合計が自動適用されます。
         </div>
 
-        <div class="summary-box" style="margin-bottom:10px;">
+               <div class="summary-box" style="margin-bottom:10px;">
           <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">1本目のバー（収入系）</div>
-          <div class="grid-2col" style="margin-bottom:6px;">
-            <input type="text" id="mPlanIncName" class="std-input" value="${escapeHtml(bInc.name)}" placeholder="表示名" />
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:0.78rem; color:var(--muted);">色</span>
-              <input type="color" id="mPlanIncColor" value="${bInc.color}" style="width:42px; height:36px; border:none; background:none; cursor:pointer;" />
-            </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <input type="text" id="mPlanIncName" class="std-input" style="flex:1;" value="${escapeHtml(bInc.name)}" placeholder="表示名" />
+            <span style="font-size:0.78rem; color:var(--muted);">色</span>
+            <label style="width:32px; height:32px; border-radius:50%; overflow:hidden; border:2px solid #e5e7eb; flex-shrink:0; cursor:pointer; display:inline-block; background:${bInc.color};">
+              <input type="color" id="mPlanIncColor" value="${bInc.color}" style="opacity:0; width:100%; height:100%; cursor:pointer;" oninput="this.parentElement.style.background=this.value" />
+            </label>
           </div>
           <input type="number" inputmode="numeric" id="mPlanIncMax" class="std-input" value="${bInc.manualMax > 0 ? bInc.manualMax : ""}" placeholder="目標数値（自動合計: ${autoTotals.income}）" />
         </div>
 
         <div class="summary-box" style="margin-bottom:10px;">
           <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">2本目のバー（固定費系）</div>
-          <div class="grid-2col" style="margin-bottom:6px;">
-            <input type="text" id="mPlanFixName" class="std-input" value="${escapeHtml(bFix.name)}" placeholder="表示名" />
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:0.78rem; color:var(--muted);">色</span>
-              <input type="color" id="mPlanFixColor" value="${bFix.color}" style="width:42px; height:36px; border:none; background:none; cursor:pointer;" />
-            </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <input type="text" id="mPlanFixName" class="std-input" style="flex:1;" value="${escapeHtml(bFix.name)}" placeholder="表示名" />
+            <span style="font-size:0.78rem; color:var(--muted);">色</span>
+            <label style="width:32px; height:32px; border-radius:50%; overflow:hidden; border:2px solid #e5e7eb; flex-shrink:0; cursor:pointer; display:inline-block; background:${bFix.color};">
+              <input type="color" id="mPlanFixColor" value="${bFix.color}" style="opacity:0; width:100%; height:100%; cursor:pointer;" oninput="this.parentElement.style.background=this.value" />
+            </label>
           </div>
           <input type="number" inputmode="numeric" id="mPlanFixMax" class="std-input" value="${bFix.manualMax > 0 ? bFix.manualMax : ""}" placeholder="目標数値（自動合計: ${autoTotals.fixed}）" />
         </div>
 
         <div class="summary-box" style="margin-bottom:10px;">
           <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">3本目のバー（支出予想系）</div>
-          <div class="grid-2col" style="margin-bottom:6px;">
-            <input type="text" id="mPlanExpName" class="std-input" value="${escapeHtml(bExp.name)}" placeholder="表示名" />
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:0.78rem; color:var(--muted);">色</span>
-              <input type="color" id="mPlanExpColor" value="${bExp.color}" style="width:42px; height:36px; border:none; background:none; cursor:pointer;" />
-            </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <input type="text" id="mPlanExpName" class="std-input" style="flex:1;" value="${escapeHtml(bExp.name)}" placeholder="表示名" />
+            <span style="font-size:0.78rem; color:var(--muted);">色</span>
+            <label style="width:32px; height:32px; border-radius:50%; overflow:hidden; border:2px solid #e5e7eb; flex-shrink:0; cursor:pointer; display:inline-block; background:${bExp.color};">
+              <input type="color" id="mPlanExpColor" value="${bExp.color}" style="opacity:0; width:100%; height:100%; cursor:pointer;" oninput="this.parentElement.style.background=this.value" />
+            </label>
           </div>
           <input type="number" inputmode="numeric" id="mPlanExpMax" class="std-input" value="${bExp.manualMax > 0 ? bExp.manualMax : ""}" placeholder="目標数値（自動合計: ${autoTotals.expense}）" />
+        </div>
+
+        <div class="summary-box" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span style="font-size:0.82rem; font-weight:700;">全体のタブを閉じたときに各月のタブも閉じる</span>
+          <label class="ios-switch">
+            <input type="checkbox" id="mPlanCloseMonthsToggle" ${getAssetSettings().closeAnnualMonthsOnCollapse !== false ? "checked" : ""} />
+            <span class="ios-slider"></span>
+          </label>
         </div>
 
         <div class="btn-row">
@@ -1782,6 +1790,8 @@
           bExp.name = document.getElementById("mPlanExpName").value.trim() || "支出予想";
           bExp.color = document.getElementById("mPlanExpColor").value;
           bExp.manualMax = Math.max(0, Math.round(Number(document.getElementById("mPlanExpMax").value || 0)));
+
+          getAssetSettings().closeAnnualMonthsOnCollapse = document.getElementById("mPlanCloseMonthsToggle").checked;
 
           saveMetaLocalAndCloud();
           closeModal();
