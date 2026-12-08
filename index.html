@@ -335,13 +335,21 @@
       </div>
     </header>
 
-    <div class="page-container">
+       <div class="page-container">
       <div class="card">
         <div class="donut-wrap" id="assetDonutContainer"></div>
+        <div id="debtMonthlySummary" class="summary-row" style="display: none; margin-bottom: 12px;">
+          <div class="summary-row-left">
+            <span class="color-dot" style="background: #f43f5e;"></span>
+            <span>月々の支払額合計</span>
+          </div>
+          <div id="debtMonthlyTotalValue" style="font-weight: 800; color: var(--expense); font-variant-numeric: tabular-nums;">¥0</div>
+        </div>
         <div class="swipe-list" id="assetDebtList"></div>
         <button type="button" class="add-row-btn" id="addAssetDebtBtn">＋ カテゴリーを追加</button>
       </div>
     </div>
+
   </section>
 
   <!-- ========== 6. 設定 ========== -->
