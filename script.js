@@ -52,13 +52,18 @@
       assets: [
         { id: "ast_cash", name: "現金", color: "#10b981", amount: 0 }
       ],
-      debts: [],
-          fixedCosts: [
-        { id: "fix_phone", name: "スマホ・通信費", color: "#6366f1", amount: 3000, payment: "", history: [{ effectiveMonth: "2000-01", amount: 3000 }] }
-      ],
-      dailyBaseHistory: {},
-      annualPlans: {}
-    };
+         debts: [],
+    fixedCosts: [
+      { id: "fix_phone", name: "スマホ・通信費", color: "#6366f1", amount: 3000, payment: "", history: [{ effectiveMonth: "2000-01", amount: 3000 }] }
+    ],
+    dailyBaseHistory: {},
+    annualPlans: {},
+    assetSettings: {
+      deductDebtFromTotal: false,
+      includeDebtInBudgetChart: false,
+      includeDebtInAnnualPlan: false
+    }
+  };
 
     // 日付文字列生成
     const today = new Date();
