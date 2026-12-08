@@ -443,11 +443,14 @@
       return getFixedCostsForMonth(monthStr).reduce((s, f) => s + Number(f.appliedAmount || 0), 0);
     }
 
-    function adjustCashAsset(deltaAmount) {
+       function adjustCashAsset(deltaAmount, reason = "現金取引による自動変動") {
       if (!deltaAmount) return;
       const cash = (meta.assets || []).find(a => a.id === "ast_cash" || a.name === "現金");
       if (cash) {
-        cash.amount = Number(cash.amount || 0) + Number(deltaAmount);
+        const oldVal = Number(cash.amount || 0);
+        const newVal = oldVal + Number(deltaAmount);
+        cash.amount = newVal;
+        logAssetChange(cash.name, oldVal, newVal, reason);
       }
     }
 
