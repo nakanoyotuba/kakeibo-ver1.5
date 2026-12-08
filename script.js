@@ -2766,9 +2766,21 @@
         transactions.push(newTx);
         saveTransactionsLocal();
 
-        let metaUpdated = false;
+               let metaUpdated = false;
         if (targetBank) {
-          adjustBankBalanceById(targetBank.id, -amount);
+          adjustBankBalanceById(targetBank.id, -amount, `${selectedCategoryName}による出金`);
+          // 計算対象OFF（単なるチャージ・引き出し・送金）なら前日比の基準値も同じだけ動かして相殺する
+          if (!newTx.includeInCalc) {
+            shiftYesterdayBase(-amount);
+          }
+          metaUpdated = true;
+        }
+        if (shouldDeductCashAsset(newTx)) {
+          adjustCashAsset(-amount, `${selectedCategoryName}による現金変動`);
+          // 現金引き出し・送金（計算対象OFF）で現金側が減る場合も基準値を相殺
+          if (BANK_DEDUCT_CATEGORIES.has(newTx.category) && !newTx.includeInCalc) {
+            shiftYesterdayBase(-amount);
+          }
           metaUpdated = true;
         }
         if (shouldDeductCashAsset(newTx)) {
