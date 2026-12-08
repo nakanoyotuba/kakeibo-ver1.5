@@ -3109,7 +3109,11 @@
         categorySpending: expenseItems.map(i => ({ category: i.name, spent: i.amount })),
         currentBudgets: meta.budgets.map(b => ({ category: b.categoryName, budget: b.amount })),
         otherCategoryBudget: meta.otherBudget,
-        annualPlanForSelectedYear: yearPlan,
+             annualPlanForSelectedYear: yearPlan,
+        assetDailyHistory: Object.values(meta.assetHistory || {})
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 30),
+        assetChangeLogs: (meta.assetChangeLogs || []).slice(0, 30),
         recentTransactions,
         expenseCategories: meta.expenseCategories.map(c => c.name),
         incomeCategories: meta.incomeCategories.map(c => c.name),
