@@ -3759,8 +3759,29 @@
       showToast("アカウントを削除しました");
     }
 
-     function renderSettings() {
+       function renderSettings() {
       const assetCfg = getAssetSettings();
+      const deductDebtEl = document.getElementById("toggleDeductDebt");
+      if (deductDebtEl) {
+        deductDebtEl.checked = Boolean(assetCfg.deductDebtFromTotal);
+        deductDebtEl.onchange = e => {
+          getAssetSettings().deductDebtFromTotal = e.target.checked;
+          saveMetaLocalAndCloud();
+          renderHome();
+        };
+      }
+      const includeDebtChartEl = document.getElementById("toggleIncludeDebtChart");
+      if (includeDebtChartEl) {
+        includeDebtChartEl.checked = Boolean(assetCfg.includeDebtInBudgetChart);
+        includeDebtChartEl.onchange = e => {
+          getAssetSettings().includeDebtInBudgetChart = e.target.checked;
+          saveMetaLocalAndCloud();
+          renderHome();
+        };
+      }
+
+      const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
+
       const deductDebtEl = document.getElementById("toggleDeductDebt");
       if (deductDebtEl) deductDebtEl.checked = Boolean(assetCfg.deductDebtFromTotal);
       const includeDebtChartEl = document.getElementById("toggleIncludeDebtChart");
