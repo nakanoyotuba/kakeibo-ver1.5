@@ -198,11 +198,52 @@
         creditCards,
         fixedCosts,
         debts,
-               prevCardOverrides: (saved.prevCardOverrides && typeof saved.prevCardOverrides === "object") ? saved.prevCardOverrides : {},
-        dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {},
-        annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {}
+                   prevCardOverrides: (saved.prevCardOverrides && typeof saved.prevCardOverrides === "object") ? saved.prevCardOverrides : {},
+      dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {},
+      annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {},
+      assetSettings: {
+        deductDebtFromTotal: Boolean(saved.assetSettings?.deductDebtFromTotal),
+        includeDebtInBudgetChart: Boolean(saved.assetSettings?.includeDebtInBudgetChart),
+        includeDebtInAnnualPlan: Boolean(saved.assetSettings?.includeDebtInAnnualPlan)
+      }
+    };
+  }
+
+  // iOS風トグルスイッチCSS注入＆ヘルパー関数
+  (function injectIosToggleStyle() {
+    if (document.getElementById("iosToggleStyle")) return;
+    const st = document.createElement("style");
+    st.id = "iosToggleStyle";
+    st.textContent = `
+      .ios-switch { position: relative; display: inline-block; width: 50px; height: 30px; flex-shrink: 0; }
+      .ios-switch input { opacity: 0; width: 0; height: 0; }
+      .ios-slider { position: absolute; cursor: pointer; inset: 0; background-color: #e5e7eb; transition: .25s; border-radius: 999px; }
+      .ios-slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 2px; bottom: 2px; background-color: #ffffff; transition: .25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.22); }
+      .ios-switch input:checked + .ios-slider { background-color: #34c759; }
+      .ios-switch input:checked + .ios-slider:before { transform: translateX(20px); }
+    `;
+    document.head.appendChild(st);
+  })();
+
+  function getAssetSettings() {
+    if (!meta.assetSettings || typeof meta.assetSettings !== "object") {
+      meta.assetSettings = {
+        deductDebtFromTotal: false,
+        includeDebtInBudgetChart: false,
+        includeDebtInAnnualPlan: false
       };
     }
+    return meta.assetSettings;
+  }
+
+  function getMonthlyDebtTotal() {
+    if (!Array.isArray(meta.debts)) return 0;
+    return meta.debts.reduce((sum, d) => {
+      const mAmt = Number(d.monthlyPayment ?? d.monthlyAmount ?? d.monthly ?? d.paymentAmount ?? d.payAmount ?? 0);
+      return sum + (isNaN(mAmt) ? 0 : mAmt);
+    }, 0);
+  }
+
 
 
     let transactions = JSON.parse(localStorage.getItem(getCacheKey(activeAccountId)) || "[]");
