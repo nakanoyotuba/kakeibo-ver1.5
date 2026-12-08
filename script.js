@@ -2074,10 +2074,15 @@
 
       const plan = getOrCreateAnnualYearData(yearStr);
 
+            const includeDebtAnnual = Boolean(getAssetSettings().includeDebtInAnnualPlan);
+      const monthlyDebtAmt = includeDebtAnnual ? getMonthlyDebtTotal() : 0;
+
       let annualPlannedIncome = 0;
       let annualFixedTotal = 0;
       let elapsedFixedTotal = 0;
       let annualPlannedCatsTotal = 0;
+      let annualDebtTotal = 0;
+      let elapsedDebtTotal = 0;
 
       for (let m = 1; m <= 12; m++) {
         const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
@@ -2088,13 +2093,15 @@
         annualPlannedIncome += Number(mData.plannedIncome || 0);
         annualFixedTotal += mFixed;
         annualPlannedCatsTotal += mCats;
+        annualDebtTotal += monthlyDebtAmt;
 
         if (yearNum < curYearNum || (yearNum === curYearNum && m <= curMonthNum)) {
           elapsedFixedTotal += mFixed;
+          elapsedDebtTotal += monthlyDebtAmt;
         }
       }
 
-      const annualPlannedExpenseTotal = annualFixedTotal + annualPlannedCatsTotal;
+      const annualPlannedExpenseTotal = annualFixedTotal + annualPlannedCatsTotal + annualDebtTotal;
 
       const yearTxs = transactions.filter(t => t.date.startsWith(yearStr) && t.includeInCalc !== false);
       const actualYearIncome = yearTxs
