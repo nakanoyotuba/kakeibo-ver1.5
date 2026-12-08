@@ -2186,7 +2186,7 @@
                     </div>
                   </div>
 
-                  <div class="card-breakdown-row" style="background:#ffffff;">
+                                   <div class="card-breakdown-row" style="background:#ffffff;">
                     <div class="item-left">
                       <span class="color-dot" style="background: ${plan.bars.fixed.color};"></span>
                       <span class="item-name">固定費</span>
@@ -2194,6 +2194,17 @@
                     </div>
                     <div class="item-right">${formatYen(mFixed)}</div>
                   </div>
+
+                  ${monthlyDebtAmt > 0 ? `
+                    <div class="card-breakdown-row" style="background:#ffffff;">
+                      <div class="item-left">
+                        <span class="color-dot" style="background: #f43f5e;"></span>
+                        <span class="item-name">負債返済</span>
+                        <span style="font-size:0.68rem; color:var(--muted);">（設定連動）</span>
+                      </div>
+                      <div class="item-right">${formatYen(monthlyDebtAmt)}</div>
+                    </div>
+                  ` : ""}
 
                   ${catRowsHtml}
 
