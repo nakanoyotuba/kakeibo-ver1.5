@@ -3414,22 +3414,8 @@
           debtMonthlyVal.textContent = formatYen(getMonthlyDebtTotal());
         }
 
-        meta.debts.forEach(item => {
+                    <div class="item-right" style="color: var(--text);">${formatYen(item.totalAmount)}</div>
 
-          const dayLabel = Number(item.repaymentDay) === 0 ? "末日" : `${item.repaymentDay}日`;
-          const subParts = [`毎月${dayLabel} ${formatYen(item.monthlyAmount)}`];
-          if (item.endMonth) subParts.push(`終了 ${item.endMonth.replace("-", "/")}`);
-          const row = createSwipeItem({
-            innerHtml: `
-              <div class="item-left">
-                <span class="color-dot" style="background: ${item.color};"></span>
-                <div>
-                  <div class="item-name">${escapeHtml(item.name)}</div>
-                  <div class="item-sub">${subParts.join(" ・ ")}</div>
-                </div>
-              </div>
-              <div class="item-right" style="color: var(--expense);">${formatYen(item.totalAmount)}</div>
-            `,
             onTap: () => openDebtModal(item),
             onDelete: () => {
               meta.debts = meta.debts.filter(x => x.id !== item.id);
