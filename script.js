@@ -1345,12 +1345,14 @@
       heroEl.textContent = formatYen(netAssets);
       heroEl.style.color = netAssets < 0 ? "var(--expense)" : "var(--text)";
 
+           const dayDiff = computeAssetsDayDiff(netAssets);
+      recordDailyAssetSnapshot(grossAssets, netAssets, totalDebtBalance, dayDiff);
+
       const diffEl = document.getElementById("homeAssetsDiff");
       if (isDeductDebt) {
         diffEl.textContent = "前日比 -";
         diffEl.style.color = "var(--muted)";
       } else {
-        const dayDiff = computeAssetsDayDiff(netAssets);
         diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
         diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
       }
