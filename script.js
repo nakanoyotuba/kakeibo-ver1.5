@@ -3754,8 +3754,15 @@
       showToast("アカウントを削除しました");
     }
 
-    function renderSettings() {
+     function renderSettings() {
+      const assetCfg = getAssetSettings();
+      const deductDebtEl = document.getElementById("toggleDeductDebt");
+      if (deductDebtEl) deductDebtEl.checked = Boolean(assetCfg.deductDebtFromTotal);
+      const includeDebtChartEl = document.getElementById("toggleIncludeDebtChart");
+      if (includeDebtChartEl) includeDebtChartEl.checked = Boolean(assetCfg.includeDebtInBudgetChart);
+
       const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
+
       document.getElementById("fixedCostHeaderTotal").textContent = formatYen(fixedTotal);
       renderDonutChart("fixedCostDonutContainer", meta.fixedCosts, "固定費合計");
 
