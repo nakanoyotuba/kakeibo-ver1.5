@@ -2005,11 +2005,12 @@
       const mData = plan.months[String(monthNum)];
       const ym = `${yearStr}-${String(monthNum).padStart(2, "0")}`;
 
-      const plannedIncome = Number(mData.plannedIncome || 0);
+           const plannedIncome = Number(mData.plannedIncome || 0);
       const fixedAmt = getFixedCostTotalForMonth(ym);
+      const debtAmt = getAssetSettings().includeDebtInAnnualPlan ? getMonthlyDebtTotal() : 0;
       const cats = mData.categories || [];
       const catsTotal = cats.reduce((s, c) => s + Number(c.amount || 0), 0);
-      const totalPlannedOut = fixedAmt + catsTotal;
+      const totalPlannedOut = fixedAmt + debtAmt + catsTotal;
       const surplus = Math.max(0, plannedIncome - totalPlannedOut);
       const deficit = Math.max(0, totalPlannedOut - plannedIncome);
 
@@ -2017,6 +2018,10 @@
       if (fixedAmt > 0) {
         chartItems.push({ name: "固定費", amount: fixedAmt, color: plan.bars.fixed.color || "#6366f1" });
       }
+      if (debtAmt > 0) {
+        chartItems.push({ name: "負債返済", amount: debtAmt, color: "#f43f5e" });
+      }
+
       cats.forEach(c => {
         if (Number(c.amount) > 0) {
           const label = c.categoryName ? `${c.name}（${c.categoryName}）` : c.name;
