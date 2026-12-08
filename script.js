@@ -1045,10 +1045,16 @@
         map[t.category] = (map[t.category] || 0) + Number(t.amount);
       });
 
-      // 当月適用分の固定費は個別項目を出さず「固定費」の1枠にまとめる
+          // 当月適用分の固定費は個別項目を出さず「固定費」の1枠にまとめる
       const fixedTotal = getFixedCostTotalForMonth(selectedMonth);
       if (fixedTotal > 0) {
         map["固定費"] = (map["固定費"] || 0) + fixedTotal;
+      }
+
+      // 設定がオンの場合、負債の月々の支払額合計を足す
+      const debtMonthlyTotal = getAssetSettings().includeDebtInBudgetChart ? getMonthlyDebtTotal() : 0;
+      if (debtMonthlyTotal > 0) {
+        map["負債"] = (map["負債"] || 0) + debtMonthlyTotal;
       }
 
       const items = Object.entries(map)
@@ -1056,7 +1062,11 @@
           if (name === "固定費") {
             return { name: "固定費", amount, color: "#6366f1" };
           }
+          if (name === "負債") {
+            return { name: "負債", amount, color: "#f43f5e" };
+          }
           const catObj = meta.expenseCategories.find(c => c.name === name);
+
           return {
             name,
             amount,
