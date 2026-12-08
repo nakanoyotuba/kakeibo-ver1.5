@@ -2342,11 +2342,14 @@
         ${monthsHtml}
       `;
 
-      document.getElementById("toggleAnnualPlanHeader").addEventListener("click", () => {
+          document.getElementById("toggleAnnualPlanHeader").addEventListener("click", () => {
         isAnnualPlanOpen = !isAnnualPlanOpen;
+        if (!isAnnualPlanOpen && getAssetSettings().closeAnnualMonthsOnCollapse !== false) {
+          openPlanMonths = {};
+        }
         renderAnnualPlan();
       });
-
+        
       document.getElementById("openAnnualPlanDonutBtn").addEventListener("click", () => {
         openAnnualPlanDonutModal(yearStr);
       });
