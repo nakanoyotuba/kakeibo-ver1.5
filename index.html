@@ -379,6 +379,33 @@
         </div>
       </div>
 
+        <!-- 資産設定 -->
+      <div class="card">
+        <div class="card-header collapsible-header" data-acc-target="secAssetBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>資産</span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);">表示・計算</span>
+        </div>
+        <div class="collapsible-body" id="secAssetBody" style="display: none;">
+          <div class="form-row" style="padding: 10px 0;">
+            <span class="form-row-label">資産総額から負債を引く</span>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleDeductDebt" />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+          <div class="form-row no-bottom-border" style="padding: 10px 0;">
+            <span class="form-row-label">家計簿の円グラフに負債を表示</span>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleIncludeDebtChart" />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
       <!-- 2. 銀行口座カテゴリ設定 -->
       <div class="card">
         <div class="card-header collapsible-header" data-acc-target="secBankBody">
