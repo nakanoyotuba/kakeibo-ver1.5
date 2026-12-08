@@ -2161,8 +2161,8 @@
                   <span>${m}月</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size:0.76rem; color:var(--muted); font-variant-numeric:tabular-nums;">
-                    収入 ${formatYen(mData.plannedIncome)} / 支出 ${formatYen(mFixed + cats.reduce((s, c) => s + Number(c.amount || 0), 0))}
+                                    <span style="font-size:0.76rem; color:var(--muted); font-variant-numeric:tabular-nums;">
+                    収入 ${formatYen(mData.plannedIncome)} / 支出 ${formatYen(mFixed + monthlyDebtAmt + cats.reduce((s, c) => s + Number(c.amount || 0), 0))}
                   </span>
                   <button type="button" class="icon-btn" data-plan-donut-month="${m}" title="円グラフを表示" style="width:30px; height:30px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px; height:16px;">
