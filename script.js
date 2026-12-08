@@ -3679,13 +3679,8 @@
               selectedSourceBankId = newBank.id;
               closeSourceBankDrawer();
             }
-          } else {
+                   } else {
             logAssetChange(name, bankObj.amount, amount, "口座残高を手動編集");
-            bankObj.name = name;
-            bankObj.amount = amount;
-            bankObj.color = getColor();
-          }
-          } else {
             bankObj.name = name;
             bankObj.amount = amount;
             bankObj.color = getColor();
