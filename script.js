@@ -1276,21 +1276,25 @@
       const monthIncomeTxs = monthTxs.filter(t => t.type === "income" && t.includeInCalc !== false);
       const monthIncome = monthIncomeTxs.reduce((s, t) => s + Number(t.amount), 0);
 
-          // 資産総額 ＝ 資産タブ合計（銀行口座含む） − 表示中の月の支出合計（設定オン時は負債総額も引く）
+             // 資産総額 ＝ 資産タブ合計（銀行口座含む） − 表示中の月の支出合計（設定オン時は負債総額も引く）
       const grossAssets = getGrossAssetsTotal();
+      const isDeductDebt = Boolean(getAssetSettings().deductDebtFromTotal);
       const totalDebtBalance = (meta.debts || []).reduce((s, d) => s + Number(d.totalAmount || 0), 0);
-      const deductDebt = getAssetSettings().deductDebtFromTotal ? totalDebtBalance : 0;
-      const netAssets = grossAssets - monthExpense - deductDebt;
-      const dayDiff = computeAssetsDayDiff(netAssets);
-
+      const netAssets = grossAssets - monthExpense - (isDeductDebt ? totalDebtBalance : 0);
 
       const heroEl = document.getElementById("homeTotalAssets");
       heroEl.textContent = formatYen(netAssets);
       heroEl.style.color = netAssets < 0 ? "var(--expense)" : "var(--text)";
 
       const diffEl = document.getElementById("homeAssetsDiff");
-      diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
-      diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
+      if (isDeductDebt) {
+        diffEl.textContent = "前日比 -";
+        diffEl.style.color = "var(--muted)";
+      } else {
+        const dayDiff = computeAssetsDayDiff(netAssets);
+        diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
+        diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
+      }
 
       // 収入ドロワー描画
       document.getElementById("homeIncomeTotal").textContent = formatYen(monthIncome);
