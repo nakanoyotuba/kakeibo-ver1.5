@@ -2110,7 +2110,7 @@
       const actualYearTxExpense = yearTxs
         .filter(t => t.type === "expense")
         .reduce((s, t) => s + Number(t.amount || 0), 0);
-      const actualYearExpense = actualYearTxExpense + elapsedFixedTotal;
+           const actualYearExpense = actualYearTxExpense + elapsedFixedTotal + elapsedDebtTotal;
 
       const incDenom = plan.bars.income.manualMax > 0 ? plan.bars.income.manualMax : annualPlannedIncome;
       const fixDenom = plan.bars.fixed.manualMax > 0 ? plan.bars.fixed.manualMax : annualFixedTotal;
