@@ -1499,11 +1499,12 @@
         budgetListEl.appendChild(row);
       });
 
-      // 未設定カテゴリーをまとめた「その他」（固定費は別枠のため除外）
+          // 未設定カテゴリーをまとめた「その他」（固定費・負債は別枠のため除外）
       let otherSpent = 0;
       Object.entries(catSpentMap).forEach(([catName, val]) => {
-        if (!budgetedSet.has(catName) && catName !== "固定費") otherSpent += val;
+        if (!budgetedSet.has(catName) && catName !== "固定費" && catName !== "負債") otherSpent += val;
       });
+
       const otherLimit = Number(meta.otherBudget || 0);
       const isOtherOver = otherLimit > 0 && otherSpent > otherLimit;
       const otherBarColor = isOtherOver ? "#ff1744" : "#64748b";
