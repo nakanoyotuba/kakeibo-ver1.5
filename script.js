@@ -1000,16 +1000,35 @@
       }
     }
 
+        function shiftYesterdayBase(deltaAmount) {
+      if (!deltaAmount) return;
+      if (!meta.dailyBaseHistory || typeof meta.dailyBaseHistory !== "object") {
+        meta.dailyBaseHistory = {};
+      }
+      if (meta.dailyBaseHistory[yesterdayStr] !== undefined) {
+        meta.dailyBaseHistory[yesterdayStr] = Number(meta.dailyBaseHistory[yesterdayStr]) + Number(deltaAmount);
+      }
+      if (meta.assetHistory && meta.assetHistory[yesterdayStr]) {
+        meta.assetHistory[yesterdayStr].netAssets = Number(meta.assetHistory[yesterdayStr].netAssets || 0) + Number(deltaAmount);
+      }
+    }
+
     function computeAssetsDayDiff(currentNetAssets) {
       if (!meta.dailyBaseHistory || typeof meta.dailyBaseHistory !== "object") {
         meta.dailyBaseHistory = {};
       }
 
+      // 前日のスナップショットがある場合はそれを優先して基準にする
       if (meta.dailyBaseHistory[yesterdayStr] === undefined) {
-        const todayNetTx = transactions
-          .filter(t => t.date === todayStr && t.includeInCalc !== false)
-          .reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
-        meta.dailyBaseHistory[yesterdayStr] = currentNetAssets - todayNetTx;
+        if (meta.assetHistory && meta.assetHistory[yesterdayStr] && meta.assetHistory[yesterdayStr].netAssets !== undefined) {
+          meta.dailyBaseHistory[yesterdayStr] = Number(meta.assetHistory[yesterdayStr].netAssets);
+        } else {
+          // 前日データがない初回は、今日の「計算対象ON」の収支だけを差し引いて基準を作る
+          const todayNetTx = transactions
+            .filter(t => t.date === todayStr && t.includeInCalc !== false)
+            .reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
+          meta.dailyBaseHistory[yesterdayStr] = currentNetAssets - todayNetTx;
+        }
       }
 
       if (meta.dailyBaseHistory[todayStr] !== currentNetAssets) {
