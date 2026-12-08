@@ -1916,7 +1916,8 @@
         })
         .sort((a, b) => b.amount - a.amount);
 
-      const totalPlannedExpense = annualFixedTotal + categoryEntries.reduce((s, c) => s + c.amount, 0);
+            const annualDebtTotal = getAssetSettings().includeDebtInAnnualPlan ? getMonthlyDebtTotal() * 12 : 0;
+      const totalPlannedExpense = annualFixedTotal + annualDebtTotal + categoryEntries.reduce((s, c) => s + c.amount, 0);
       const remaining = annualPlannedIncome - totalPlannedExpense;
       const surplus = Math.max(0, remaining);
       const deficit = Math.max(0, -remaining);
@@ -1929,7 +1930,15 @@
           color: plan.bars.fixed.color || "#6366f1"
         });
       }
+      if (annualDebtTotal > 0) {
+        chartItems.push({
+          name: "負債返済",
+          amount: annualDebtTotal,
+          color: "#f43f5e"
+        });
+      }
       categoryEntries.forEach(item => chartItems.push(item));
+
       if (surplus > 0) {
         chartItems.push({
           name: "残りのお金",
