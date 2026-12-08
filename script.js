@@ -56,7 +56,9 @@
     fixedCosts: [
       { id: "fix_phone", name: "スマホ・通信費", color: "#6366f1", amount: 3000, payment: "", history: [{ effectiveMonth: "2000-01", amount: 3000 }] }
     ],
-    dailyBaseHistory: {},
+       dailyBaseHistory: {},
+    assetHistory: {},
+    assetChangeLogs: [],
     annualPlans: {},
     assetSettings: {
       deductDebtFromTotal: false,
