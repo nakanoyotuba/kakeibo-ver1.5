@@ -3390,9 +3390,11 @@
           const name = document.getElementById("mAstName").value.trim();
           const amount = Number(document.getElementById("mAstAmt").value || 0);
           if (!name) return alert("カテゴリー名を入力してください");
-          if (isNew) {
+                 if (isNew) {
             meta.assets.push({ id: "ast_" + Date.now(), name, color: getColor(), amount });
+            logAssetChange(name, 0, amount, "資産カテゴリー新規追加");
           } else {
+            logAssetChange(name, item.amount, amount, "資産残高を手動編集");
             item.name = name;
             item.amount = amount;
             item.color = getColor();
