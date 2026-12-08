@@ -60,12 +60,14 @@
     assetHistory: {},
     assetChangeLogs: [],
     annualPlans: {},
-    assetSettings: {
+        assetSettings: {
       deductDebtFromTotal: false,
       includeDebtInBudgetChart: false,
-      includeDebtInAnnualPlan: false
+      includeDebtInAnnualPlan: false,
+      closeAnnualMonthsOnCollapse: true
     }
   };
+
 
     // 日付文字列生成
     const today = new Date();
