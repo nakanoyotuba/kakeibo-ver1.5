@@ -3443,7 +3443,7 @@
     }
 
     // ========== 6. 設定描画 ==========
-    document.querySelectorAll("#view-settings .collapsible-header").forEach(header => {
+       document.querySelectorAll("#view-settings .collapsible-header").forEach(header => {
       header.addEventListener("click", () => {
         const targetId = header.dataset.accTarget;
         const body = document.getElementById(targetId);
@@ -3454,6 +3454,19 @@
         if (tri) tri.classList.toggle("open", isOpen);
       });
     });
+
+    document.getElementById("toggleDeductDebt")?.addEventListener("change", e => {
+      getAssetSettings().deductDebtFromTotal = e.target.checked;
+      saveMetaLocalAndCloud();
+      renderHome();
+    });
+
+    document.getElementById("toggleIncludeDebtChart")?.addEventListener("change", e => {
+      getAssetSettings().includeDebtInBudgetChart = e.target.checked;
+      saveMetaLocalAndCloud();
+      renderHome();
+    });
+
 
     function openBankCategoryModal(bankObj, setAsInputSource = false) {
       const isNew = !bankObj;
