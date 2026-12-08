@@ -1000,16 +1000,13 @@
       }
     }
 
-        function shiftYesterdayBase(deltaAmount) {
+          function shiftYesterdayBase(deltaAmount) {
       if (!deltaAmount) return;
       if (!meta.dailyBaseHistory || typeof meta.dailyBaseHistory !== "object") {
         meta.dailyBaseHistory = {};
       }
       if (meta.dailyBaseHistory[yesterdayStr] !== undefined) {
         meta.dailyBaseHistory[yesterdayStr] = Number(meta.dailyBaseHistory[yesterdayStr]) + Number(deltaAmount);
-      }
-      if (meta.assetHistory && meta.assetHistory[yesterdayStr]) {
-        meta.assetHistory[yesterdayStr].netAssets = Number(meta.assetHistory[yesterdayStr].netAssets || 0) + Number(deltaAmount);
       }
     }
 
@@ -1018,12 +1015,17 @@
         meta.dailyBaseHistory = {};
       }
 
-      // 前日のスナップショットがある場合はそれを優先して基準にする
+      // 過去のズレた基準データを一度クリアして再計算する（v2移行フラグ）
+      if (!meta.dailyBaseHistory._migratedV2) {
+        meta.dailyBaseHistory = { _migratedV2: true };
+      }
+
+      // 前日のスナップショットがある場合はそれを基準にする
       if (meta.dailyBaseHistory[yesterdayStr] === undefined) {
         if (meta.assetHistory && meta.assetHistory[yesterdayStr] && meta.assetHistory[yesterdayStr].netAssets !== undefined) {
           meta.dailyBaseHistory[yesterdayStr] = Number(meta.assetHistory[yesterdayStr].netAssets);
         } else {
-          // 前日データがない初回は、今日の「計算対象ON」の収支だけを差し引いて基準を作る
+          // 前日データがない日は、今日の「計算対象ON」の収支だけを差し引いて昨日の基準残高を出す
           const todayNetTx = transactions
             .filter(t => t.date === todayStr && t.includeInCalc !== false)
             .reduce((s, t) => s + (t.type === "income" ? Number(t.amount) : -Number(t.amount)), 0);
@@ -1033,13 +1035,12 @@
 
       if (meta.dailyBaseHistory[todayStr] !== currentNetAssets) {
         meta.dailyBaseHistory[todayStr] = currentNetAssets;
-        localStorage.setItem(getMetaKey(activeAccountId), JSON.stringify(meta));
+        saveMetaLocalAndCloud();
       }
 
       const prevVal = Number(meta.dailyBaseHistory[yesterdayStr] ?? currentNetAssets);
       return currentNetAssets - prevVal;
     }
-
 
     // ========== アカウント切り替えポップアップ ==========
     document.getElementById("headerAccountSwitchBtn").addEventListener("click", () => {
