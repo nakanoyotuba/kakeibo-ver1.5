@@ -1514,7 +1514,7 @@
         budgetListEl.appendChild(row);
       });
 
-          // 未設定カテゴリーをまとめた「その他」（固定費・負債は別枠のため除外）
+             // 未設定カテゴリーをまとめた「その他」（固定費・負債は別枠のため除外）
       let otherSpent = 0;
       Object.entries(catSpentMap).forEach(([catName, val]) => {
         if (!budgetedSet.has(catName) && catName !== "固定費" && catName !== "負債") otherSpent += val;
