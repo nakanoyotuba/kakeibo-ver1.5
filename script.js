@@ -2037,14 +2037,15 @@
       const mData = plan.months[String(monthNum)];
       const ym = `${yearStr}-${String(monthNum).padStart(2, "0")}`;
 
-           const plannedIncome = Number(mData.plannedIncome || 0);
+                 const plannedIncome = Number(mData.plannedIncome || 0);
       const fixedAmt = getFixedCostTotalForMonth(ym);
       const debtAmt = getAssetSettings().includeDebtInAnnualPlan ? getMonthlyDebtTotal() : 0;
       const cats = mData.categories || [];
       const catsTotal = cats.reduce((s, c) => s + Number(c.amount || 0), 0);
       const totalPlannedOut = fixedAmt + debtAmt + catsTotal;
-      const surplus = Math.max(0, plannedIncome - totalPlannedOut);
-      const deficit = Math.max(0, totalPlannedOut - plannedIncome);
+      const remaining = plannedIncome - totalPlannedOut;
+      const surplus = Math.max(0, remaining);
+      const deficit = Math.max(0, -remaining);
 
       const chartItems = [];
       if (fixedAmt > 0) {
@@ -2061,7 +2062,7 @@
         }
       });
       if (surplus > 0) {
-        chartItems.push({ name: "余剰", amount: surplus, color: "#34d399" });
+        chartItems.push({ name: "残りのお金", amount: surplus, color: "#34d399" });
       }
 
       const baseTotal = Math.max(plannedIncome, totalPlannedOut);
@@ -2095,15 +2096,24 @@
         ? `<div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:#fef2f2; color:var(--expense); font-size:0.8rem; font-weight:700;">※支出予定が予定収入を ${formatYen(deficit)} 上回っています</div>`
         : "";
 
-      openModal(`${yearStr}年${monthNum}月の予定内訳`, `
-        <div style="text-align:center; font-size:0.8rem; color:var(--muted); font-weight:700; margin-bottom:2px;">
-          予定収入: ${formatYen(plannedIncome)}
+      openModal(`${yearStr}年${monthNum}月の収支予定バランス`, `
+        <div style="text-align:center; padding:8px 10px; margin-bottom:6px; border-radius:12px; background:#f8fafc; border:1px solid var(--border);">
+          <div style="font-size:0.74rem; color:var(--muted); font-weight:700;">残りのお金 / ${monthNum}月の予定収入</div>
+          <div style="font-size:1.08rem; font-weight:800; color:${remaining < 0 ? "var(--expense)" : "var(--text)"}; font-variant-numeric:tabular-nums; margin-top:2px;">
+            ${formatYen(remaining)} <span style="color:var(--muted); font-weight:700;">/ ${formatYen(plannedIncome)}</span>
+          </div>
         </div>
         <div class="donut-wrap large" id="modalMonthPlanDonut"></div>
         ${diffNote}
         ${listHtml}
       `, () => {
-        renderDonutChart("modalMonthPlanDonut", chartItems, deficit > 0 ? "支出予定合計" : "予定収入", 256, 30);
+        renderDonutChart("modalMonthPlanDonut", chartItems, "残り / 予定収入", 256, 30);
+        const centerValEl = document.querySelector("#modalMonthPlanDonut .donut-center-value");
+        if (centerValEl) {
+          centerValEl.style.fontSize = "0.92rem";
+          centerValEl.style.lineHeight = "1.25";
+          centerValEl.innerHTML = `${formatYen(remaining)}<br><span style="font-size:0.76rem; color:var(--muted); font-weight:700;">/ ${formatYen(plannedIncome)}</span>`;
+        }
       });
     }
 
