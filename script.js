@@ -3776,7 +3776,7 @@
       showToast("アカウントを削除しました");
     }
 
-       function renderSettings() {
+         function renderSettings() {
       const assetCfg = getAssetSettings();
       const deductDebtEl = document.getElementById("toggleDeductDebt");
       if (deductDebtEl) {
@@ -3796,6 +3796,9 @@
           renderHome();
         };
       }
+
+      const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
+
 
       const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
 
