@@ -3086,7 +3086,8 @@
                   <div class="item-sub">${dateLabel} ・ ${s.messages.length}件のメッセージ</div>
                 </div>
               </div>
-              <div class="item-right">
+                          <div class="item-right" style="gap:6px;">
+                <button type="button" class="mini-edit-btn chat-rename-btn" data-rename-chat="${s.id}">名前編集</button>
                 <button type="button" class="mini-edit-btn chat-del-btn" data-del-chat="${s.id}" style="color:var(--expense);">削除</button>
               </div>
             </div>
@@ -3103,6 +3104,20 @@
             currentChatSessionId = el.dataset.chatId;
             closeModal();
             renderGeminiChat();
+          });
+        });
+        document.querySelectorAll("#modalBody .chat-rename-btn").forEach(btn => {
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            const targetSession = chatSessions.find(s => s.id === btn.dataset.renameChat);
+            if (!targetSession) return;
+            const newTitle = prompt("相談履歴のタイトルを入力してください", targetSession.title || "");
+            if (newTitle !== null && newTitle.trim() !== "") {
+              targetSession.title = newTitle.trim();
+              saveChatsLocal();
+              document.getElementById("chatHistoryMenuBtn").click();
+              showToast("タイトルを変更しました");
+            }
           });
         });
         document.querySelectorAll("#modalBody .chat-del-btn").forEach(btn => {
