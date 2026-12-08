@@ -3630,13 +3630,20 @@
           const amount = Number(document.getElementById("mBankCatAmt").value || 0);
           if (!name) return alert("口座名を入力してください");
 
-          if (isNew) {
+                   if (isNew) {
             const newBank = { id: "bank_" + Date.now(), name, color: getColor(), amount };
             meta.bankBalances.push(newBank);
+            logAssetChange(name, 0, amount, "銀行口座新規追加");
             if (setAsInputSource) {
               selectedSourceBankId = newBank.id;
               closeSourceBankDrawer();
             }
+          } else {
+            logAssetChange(name, bankObj.amount, amount, "口座残高を手動編集");
+            bankObj.name = name;
+            bankObj.amount = amount;
+            bankObj.color = getColor();
+          }
           } else {
             bankObj.name = name;
             bankObj.amount = amount;
