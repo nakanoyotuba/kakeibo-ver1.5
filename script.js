@@ -3599,8 +3599,14 @@
       renderHome();
     });
 
-    document.getElementById("toggleIncludeDebtChart")?.addEventListener("change", e => {
+       document.getElementById("toggleIncludeDebtChart")?.addEventListener("change", e => {
       getAssetSettings().includeDebtInBudgetChart = e.target.checked;
+      saveMetaLocalAndCloud();
+      renderHome();
+    });
+
+    document.getElementById("toggleIncludeDebtAnnual")?.addEventListener("change", e => {
+      getAssetSettings().includeDebtInAnnualPlan = e.target.checked;
       saveMetaLocalAndCloud();
       renderHome();
     });
