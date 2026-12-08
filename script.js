@@ -2461,11 +2461,15 @@
               <button type="button" class="mini-edit-btn">編集</button>
             </div>
           `,
-          onTap: () => {
+                   onTap: () => {
             selectedCategoryName = c.name;
+            if (inputType === "expense") {
+              document.getElementById("includeCalcInput").checked = !BANK_DEDUCT_CATEGORIES.has(c.name);
+            }
             closeCatDrawer();
             renderInputSelectors();
           },
+
           onDelete: () => {
             if (catList.length <= 1) return showToast("最低1つは残す必要があります");
             if (inputType === "expense") {
