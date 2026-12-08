@@ -2662,8 +2662,8 @@
         setMonth(newTx.date.slice(0, 7));
         document.getElementById("amountInput").value = "";
         document.getElementById("memoInput").value = "";
-        document.getElementById("incomeDateInput").value = "";
-        document.getElementById("includeCalcInput").checked = true;
+            document.getElementById("incomeDateInput").value = "";
+        document.getElementById("includeCalcInput").checked = !BANK_DEDUCT_CATEGORIES.has(selectedCategoryName);
 
         if (!isExpense && targetIncomeBankId && !isImmediateIncome) {
           showToast(`${txDate} に口座へ自動反映する予定で保存しました`);
