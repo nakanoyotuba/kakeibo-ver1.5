@@ -3929,7 +3929,7 @@
           renderHome();
         };
       }
-      const includeDebtChartEl = document.getElementById("toggleIncludeDebtChart");
+        const includeDebtChartEl = document.getElementById("toggleIncludeDebtChart");
       if (includeDebtChartEl) {
         includeDebtChartEl.checked = Boolean(assetCfg.includeDebtInBudgetChart);
         includeDebtChartEl.onchange = e => {
@@ -3938,6 +3938,16 @@
           renderHome();
         };
       }
+      const includeDebtAnnualEl = document.getElementById("toggleIncludeDebtAnnual");
+      if (includeDebtAnnualEl) {
+        includeDebtAnnualEl.checked = Boolean(assetCfg.includeDebtInAnnualPlan);
+        includeDebtAnnualEl.onchange = e => {
+          getAssetSettings().includeDebtInAnnualPlan = e.target.checked;
+          saveMetaLocalAndCloud();
+          renderHome();
+        };
+      }
+
 
       const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
 
