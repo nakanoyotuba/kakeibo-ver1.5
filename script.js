@@ -1066,6 +1066,17 @@
             return { name: "負債", amount, color: "#f43f5e" };
           }
           const catObj = meta.expenseCategories.find(c => c.name === name);
+      }
+
+      const items = Object.entries(map)
+        .map(([name, amount]) => {
+          if (name === "固定費") {
+            return { name: "固定費", amount, color: "#6366f1" };
+          }
+          if (name === "負債") {
+            return { name: "負債", amount, color: "#f43f5e" };
+          }
+          const catObj = meta.expenseCategories.find(c => c.name === name);
 
           return {
             name,
