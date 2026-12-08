@@ -409,13 +409,17 @@
       }
     }
 
-    function adjustBankBalanceById(bankId, deltaAmount) {
-      if (!bankId || !deltaAmount) return;
-      const bank = (meta.bankBalances || []).find(b => b.id === bankId);
-      if (bank) {
-        bank.amount = Number(bank.amount || 0) + Number(deltaAmount);
+         const dayDiff = computeAssetsDayDiff(netAssets);
+      recordDailyAssetSnapshot(grossAssets, netAssets, totalDebtBalance, dayDiff);
+
+      const diffEl = document.getElementById("homeAssetsDiff");
+      if (isDeductDebt) {
+        diffEl.textContent = "前日比 -";
+        diffEl.style.color = "var(--muted)";
+      } else {
+        diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
+        diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
       }
-    }
 
     function getNextMonthStr(ym) {
       const [y, m] = ym.split("-").map(Number);
