@@ -3418,14 +3418,27 @@
           color: d.color,
           amount: d.totalAmount
         }));
-              renderDonutChart("assetDonutContainer", mappedForDonut, "負債合計");
+                  renderDonutChart("assetDonutContainer", mappedForDonut, "負債合計");
         if (debtMonthlyBox && debtMonthlyVal) {
           debtMonthlyBox.style.display = "flex";
           debtMonthlyVal.textContent = formatYen(getMonthlyDebtTotal());
         }
 
-                    <div class="item-right" style="color: var(--text);">${formatYen(item.totalAmount)}</div>
-
+        meta.debts.forEach(item => {
+          const dayLabel = Number(item.repaymentDay) === 0 ? "末日" : `${item.repaymentDay}日`;
+          const subParts = [`毎月${dayLabel} ${formatYen(item.monthlyAmount)}`];
+          if (item.endMonth) subParts.push(`終了 ${item.endMonth.replace("-", "/")}`);
+          const row = createSwipeItem({
+            innerHtml: `
+              <div class="item-left">
+                <span class="color-dot" style="background: ${item.color};"></span>
+                <div>
+                  <div class="item-name">${escapeHtml(item.name)}</div>
+                  <div class="item-sub">${subParts.join(" ・ ")}</div>
+                </div>
+              </div>
+              <div class="item-right" style="color: var(--text);">${formatYen(item.totalAmount)}</div>
+            `,
             onTap: () => openDebtModal(item),
             onDelete: () => {
               meta.debts = meta.debts.filter(x => x.id !== item.id);
