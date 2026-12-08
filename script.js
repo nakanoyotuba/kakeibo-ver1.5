@@ -940,6 +940,60 @@
       return getCombinedAssetsList().reduce((sum, item) => sum + Number(item.amount || 0), 0);
     }
 
+       function logAssetChange(itemName, oldAmt, newAmt, reason) {
+      const diff = Number(newAmt || 0) - Number(oldAmt || 0);
+      if (diff === 0) return;
+      if (!Array.isArray(meta.assetChangeLogs)) meta.assetChangeLogs = [];
+      meta.assetChangeLogs.unshift({
+        date: todayStr,
+        time: new Date().toTimeString().slice(0, 5),
+        name: itemName,
+        before: Number(oldAmt || 0),
+        after: Number(newAmt || 0),
+        diff,
+        reason: reason || "更新"
+      });
+      if (meta.assetChangeLogs.length > 100) {
+        meta.assetChangeLogs = meta.assetChangeLogs.slice(0, 100);
+      }
+    }
+
+    function recordDailyAssetSnapshot(grossAssets, netAssets, totalDebtBalance, dayDiff) {
+      if (!meta.assetHistory || typeof meta.assetHistory !== "object") {
+        meta.assetHistory = {};
+      }
+      const breakdown = {};
+      getCombinedAssetsList().forEach(item => {
+        breakdown[item.name] = Number(item.amount || 0);
+      });
+
+      const prevSnap = meta.assetHistory[todayStr];
+      const nextSnap = {
+        date: todayStr,
+        grossAssets: Math.round(grossAssets),
+        netAssets: Math.round(netAssets),
+        totalDebt: Math.round(totalDebtBalance),
+        dayDiff: Math.round(dayDiff),
+        breakdown
+      };
+
+      const isChanged = !prevSnap ||
+        prevSnap.grossAssets !== nextSnap.grossAssets ||
+        prevSnap.netAssets !== nextSnap.netAssets ||
+        prevSnap.totalDebt !== nextSnap.totalDebt ||
+        JSON.stringify(prevSnap.breakdown) !== JSON.stringify(nextSnap.breakdown);
+
+      if (isChanged) {
+        meta.assetHistory[todayStr] = nextSnap;
+        // 直近365日分のみ保持
+        const keys = Object.keys(meta.assetHistory).sort();
+        if (keys.length > 365) {
+          keys.slice(0, keys.length - 365).forEach(k => delete meta.assetHistory[k]);
+        }
+        saveMetaLocalAndCloud();
+      }
+    }
+
     function computeAssetsDayDiff(currentNetAssets) {
       if (!meta.dailyBaseHistory || typeof meta.dailyBaseHistory !== "object") {
         meta.dailyBaseHistory = {};
@@ -960,6 +1014,7 @@
       const prevVal = Number(meta.dailyBaseHistory[yesterdayStr] ?? currentNetAssets);
       return currentNetAssets - prevVal;
     }
+
 
     // ========== アカウント切り替えポップアップ ==========
     document.getElementById("headerAccountSwitchBtn").addEventListener("click", () => {
