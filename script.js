@@ -3364,11 +3364,14 @@
       });
     }
 
-    function renderAssets() {
+       function renderAssets() {
       const listEl = document.getElementById("assetDebtList");
       listEl.innerHTML = "";
+      const debtMonthlyBox = document.getElementById("debtMonthlySummary");
+      const debtMonthlyVal = document.getElementById("debtMonthlyTotalValue");
 
       if (assetMode === "asset") {
+        if (debtMonthlyBox) debtMonthlyBox.style.display = "none";
         const combined = getCombinedAssetsList();
         renderDonutChart("assetDonutContainer", combined, "資産合計");
 
@@ -3405,9 +3408,14 @@
           color: d.color,
           amount: d.totalAmount
         }));
-        renderDonutChart("assetDonutContainer", mappedForDonut, "負債合計");
+              renderDonutChart("assetDonutContainer", mappedForDonut, "負債合計");
+        if (debtMonthlyBox && debtMonthlyVal) {
+          debtMonthlyBox.style.display = "flex";
+          debtMonthlyVal.textContent = formatYen(getMonthlyDebtTotal());
+        }
 
         meta.debts.forEach(item => {
+
           const dayLabel = Number(item.repaymentDay) === 0 ? "末日" : `${item.repaymentDay}日`;
           const subParts = [`毎月${dayLabel} ${formatYen(item.monthlyAmount)}`];
           if (item.endMonth) subParts.push(`終了 ${item.endMonth.replace("-", "/")}`);
