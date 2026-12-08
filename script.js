@@ -409,17 +409,16 @@
       }
     }
 
-         const dayDiff = computeAssetsDayDiff(netAssets);
-      recordDailyAssetSnapshot(grossAssets, netAssets, totalDebtBalance, dayDiff);
-
-      const diffEl = document.getElementById("homeAssetsDiff");
-      if (isDeductDebt) {
-        diffEl.textContent = "前日比 -";
-        diffEl.style.color = "var(--muted)";
-      } else {
-        diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
-        diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
+            function adjustBankBalanceById(bankId, deltaAmount, reason = "取引による自動変動") {
+      if (!bankId || !deltaAmount) return;
+      const bank = (meta.bankBalances || []).find(b => b.id === bankId);
+      if (bank) {
+        const oldVal = Number(bank.amount || 0);
+        const newVal = oldVal + Number(deltaAmount);
+        bank.amount = newVal;
+        logAssetChange(bank.name, oldVal, newVal, reason);
       }
+    }
 
     function getNextMonthStr(ym) {
       const [y, m] = ym.split("-").map(Number);
