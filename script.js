@@ -3276,10 +3276,48 @@
             budgetChanged = true;
           }
 
-          const acc = getActiveAccount();
+                    const acc = getActiveAccount();
           if (acc && acc.url && acc.token) {
             await postToGas({ action: "add", tx: newTx }).catch(() => {});
           }
+        } else if (act.type === "add_annual_plan" && Number(act.amount) > 0) {
+          const yearStr = String(act.year || selectedPlanYear || today.getFullYear());
+          const plan = getOrCreateAnnualYearData(yearStr);
+          const targetMonths = Array.isArray(act.months) && act.months.length > 0
+            ? act.months.map(Number).filter(m => m >= 1 && m <= 12)
+            : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+          const validCat = meta.expenseCategories.find(c => c.name === act.categoryName) || meta.expenseCategories.find(c => c.name === "その他支出") || meta.expenseCategories[0];
+          const catName = validCat ? validCat.name : "その他支出";
+          const catColor = validCat ? validCat.color : "#3b82f6";
+          const eventName = String(act.name || catName).trim();
+          const amt = Math.round(Number(act.amount));
+
+          targetMonths.forEach((m, idx) => {
+            plan.months[String(m)].categories.push({
+              id: `pcat_${Date.now()}_${m}_${idx}`,
+              name: eventName,
+              categoryName: catName,
+              amount: amt,
+              color: catColor
+            });
+          });
+          selectedPlanYear = yearStr;
+          budgetChanged = true;
+        } else if (act.type === "add_fixed_cost" && Number(act.amount) > 0) {
+          const currentYm = `${yyyy}-${mm}`;
+          const name = String(act.name || "固定費").trim();
+          const amt = Math.round(Number(act.amount));
+          const allPays = getAllPaymentOptions();
+          const pay = allPays.find(p => p.name === act.payment)?.name || "";
+          meta.fixedCosts.push({
+            id: "fix_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            name,
+            color: "#6366f1",
+            amount: amt,
+            payment: pay,
+            history: [{ effectiveMonth: currentYm, amount: amt }]
+          });
+          budgetChanged = true;
         }
       }
 
