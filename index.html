@@ -293,11 +293,10 @@
   <section class="tab-view" id="view-history">
     <header class="top-bar">
       <div class="top-bar-inner">
-        <button class="month-trigger">
-          <span id="historyMonthLabel">12月</span>
-          <span>▼</span>
-          <input type="month" id="historyMonthPicker" />
-        </button>
+              <label class="icon-btn" style="width:auto; min-width:46px; height:34px; padding:0 10px; position:relative; font-size:0.84rem; font-weight:800; color:var(--primary); background:var(--primary-soft); border-color:#bfdbfe; border-radius:10px; cursor:pointer;" title="年月を選択">
+            <span id="historyMonthLabel">12月</span>
+            <input type="month" id="historyMonthPicker" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;" />
+          </label>
         <div class="top-title">履歴</div>
         <div style="width: 56px; text-align: right; font-size: 0.78rem; color: var(--muted);" id="historyCountBadge">0件</div>
       </div>
