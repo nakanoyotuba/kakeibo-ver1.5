@@ -2968,12 +2968,59 @@
       });
     });
 
-    function buildHouseContextForGemini() {
+      function buildHouseContextForGemini() {
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
       const { items: expenseItems, total: monthExpense, fixedTotal } = getMonthlyExpenseBreakdown();
       const txIncome = monthTxs
         .filter(t => t.type === "income" && t.includeInCalc !== false)
         .reduce((s, t) => s + Number(t.amount), 0);
+
+      // 直近の取引履歴（新しい順に最大300件・計算対象外含むすべて）
+      const recentTransactions = [...transactions]
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+        .slice(0, 300)
+        .map(t => ({
+          date: t.date,
+          type: t.type === "income" ? "収入" : "支出",
+          category: t.category,
+          payment: t.payment || "",
+          amount: Number(t.amount || 0),
+          memo: t.memo || "",
+          includeInCalc: t.includeInCalc !== false
+        }));
+
+      const fixedCostDetails = getFixedCostsForMonth(selectedMonth).map(f => ({
+        name: f.name,
+        amount: f.appliedAmount,
+        payment: f.payment || "未指定"
+      }));
+
+      const debtDetails = (meta.debts || []).map(d => ({
+        name: d.name,
+        remainingTotal: Number(d.totalAmount || 0),
+        monthlyPayment: Number(d.monthlyAmount || 0),
+        repaymentDay: d.repaymentDay === 0 ? "末日" : `${d.repaymentDay}日`,
+        endMonth: d.endMonth || "未設定"
+      }));
+
+      const creditCardSummary = (meta.creditCards || []).map(c => {
+        const range = getCardBillingRangeForPayMonth(c, selectedMonth);
+        const autoPrev = transactions
+          .filter(t => t.type === "expense" && t.includeInCalc !== false && t.payment === c.name && t.date >= range.start && t.date <= range.end)
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        const overrideKey = `${selectedMonth}_${c.id}`;
+        const prevPay = meta.prevCardOverrides?.[overrideKey] !== undefined
+          ? Number(meta.prevCardOverrides[overrideKey])
+          : autoPrev;
+        return {
+          name: c.name,
+          rule: formatCardRuleLabel(c),
+          thisMonthPaymentAmount: prevPay
+        };
+      });
+
+      const currentYearStr = selectedMonth.slice(0, 4);
+      const yearPlan = meta.annualPlans?.[currentYearStr] || null;
 
       return {
         selectedMonth,
@@ -2981,13 +3028,21 @@
         monthlyExpenseTotal: monthExpense,
         monthlyFixedCostTotal: fixedTotal,
         monthlyIncomeTotal: txIncome,
+        monthlyBalance: txIncome - monthExpense,
         grossAssetsTotal: getGrossAssetsTotal(),
         netAssetsTotal: getGrossAssetsTotal() - monthExpense,
         totalBudgetLimit: Number(meta.totalBudgetLimit || 0),
         bankAccounts: (meta.bankBalances || []).map(b => ({ name: b.name, balance: b.amount })),
+        otherAssets: (meta.assets || []).map(a => ({ name: a.name, amount: a.amount })),
+        debts: debtDetails,
+        monthlyDebtTotal: getMonthlyDebtTotal(),
+        fixedCosts: fixedCostDetails,
+        creditCards: creditCardSummary,
         categorySpending: expenseItems.map(i => ({ category: i.name, spent: i.amount })),
         currentBudgets: meta.budgets.map(b => ({ category: b.categoryName, budget: b.amount })),
         otherCategoryBudget: meta.otherBudget,
+        annualPlanForSelectedYear: yearPlan,
+        recentTransactions,
         expenseCategories: meta.expenseCategories.map(c => c.name),
         incomeCategories: meta.incomeCategories.map(c => c.name),
         paymentMethods: getAllPaymentOptions().map(p => p.name)
