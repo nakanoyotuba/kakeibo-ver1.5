@@ -1276,10 +1276,13 @@
       const monthIncomeTxs = monthTxs.filter(t => t.type === "income" && t.includeInCalc !== false);
       const monthIncome = monthIncomeTxs.reduce((s, t) => s + Number(t.amount), 0);
 
-      // 資産総額 ＝ 資産タブ合計（銀行口座含む） − 表示中の月の支出合計
+          // 資産総額 ＝ 資産タブ合計（銀行口座含む） − 表示中の月の支出合計（設定オン時は負債総額も引く）
       const grossAssets = getGrossAssetsTotal();
-      const netAssets = grossAssets - monthExpense;
+      const totalDebtBalance = (meta.debts || []).reduce((s, d) => s + Number(d.totalAmount || 0), 0);
+      const deductDebt = getAssetSettings().deductDebtFromTotal ? totalDebtBalance : 0;
+      const netAssets = grossAssets - monthExpense - deductDebt;
       const dayDiff = computeAssetsDayDiff(netAssets);
+
 
       const heroEl = document.getElementById("homeTotalAssets");
       heroEl.textContent = formatYen(netAssets);
