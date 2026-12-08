@@ -207,10 +207,11 @@
       assetHistory: (saved.assetHistory && typeof saved.assetHistory === "object") ? saved.assetHistory : {},
       assetChangeLogs: Array.isArray(saved.assetChangeLogs) ? saved.assetChangeLogs : [],
       annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {},
-      assetSettings: {
+          assetSettings: {
         deductDebtFromTotal: Boolean(saved.assetSettings?.deductDebtFromTotal),
         includeDebtInBudgetChart: Boolean(saved.assetSettings?.includeDebtInBudgetChart),
-        includeDebtInAnnualPlan: Boolean(saved.assetSettings?.includeDebtInAnnualPlan)
+        includeDebtInAnnualPlan: Boolean(saved.assetSettings?.includeDebtInAnnualPlan),
+        closeAnnualMonthsOnCollapse: saved.assetSettings?.closeAnnualMonthsOnCollapse !== false
       }
     };
   }
