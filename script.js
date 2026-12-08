@@ -1318,9 +1318,8 @@
           }).join("");
       }
 
-      // 支出・固定費・収支表示
+          // 支出・収支表示
       document.getElementById("homeExpenseTotal").textContent = formatYen(monthExpense);
-      document.getElementById("homeFixedCostTotal").textContent = formatYen(fixedTotal);
 
       const monthBalance = monthIncome - monthExpense;
       const balEl = document.getElementById("homeBalanceTotal");
