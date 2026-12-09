@@ -885,7 +885,9 @@
       if (onBind) onBind();
     }
 
-    function closeModal() {
+       function closeModal() {
+      const searchBtn = document.getElementById("modalChatSearchToggleBtn");
+      if (searchBtn) searchBtn.remove();
       editModal.classList.remove("open");
     }
 
