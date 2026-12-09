@@ -411,8 +411,56 @@
         </div>
       </div>
 
+           <!-- 通知・予測設定 -->
+      <div class="card">
+        <div class="card-header collapsible-header" data-acc-target="secNotifyPredictBody">
+          <div class="card-title">
+            <span class="triangle-icon">▶</span>
+            <span>通知・予測設定</span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);" id="lineStatusBadge">LINE未連携</span>
+        </div>
+        <div class="collapsible-body" id="secNotifyPredictBody" style="display: none;">
+          <div class="form-row" style="padding: 10px 0;">
+            <span class="form-row-label">LINE通知を有効にする</span>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleLineNotify" />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+          <div id="lineConfigFields" style="display: none; padding: 8px 0 4px;">
+            <div class="field-group">
+              <label>LINE チャネルアクセストークン</label>
+              <input type="password" id="lineChannelTokenInput" class="std-input" placeholder="長い英数字のトークンを貼り付け" />
+            </div>
+            <div class="field-group">
+              <label>あなたの LINE ユーザーID（Uから始まる33桁）</label>
+              <input type="text" id="lineUserIdInput" class="std-input" placeholder="例: U1234567890abcdef1234567890abcdef" />
+            </div>
+            <div class="btn-row" style="margin-top: 6px; margin-bottom: 10px;">
+              <button type="button" class="btn-secondary" id="testLineNotifyBtn" style="font-size: 0.82rem;">テスト送信</button>
+              <button type="button" class="btn-save" id="saveLineConfigBtn" style="font-size: 0.82rem;">LINE設定を保存</button>
+            </div>
+          </div>
+          <div class="form-row" style="padding: 10px 0;">
+            <span class="form-row-label">支出予測の集計期間</span>
+            <select id="forecastPeriodSelect" class="std-input" style="width: auto; padding: 6px 10px; font-size: 0.88rem;">
+              <option value="3">直近3ヶ月</option>
+              <option value="6">直近6ヶ月</option>
+              <option value="12">直近12ヶ月</option>
+              <option value="all">全期間</option>
+            </select>
+          </div>
+          <div class="form-row no-bottom-border" style="padding: 10px 0;">
+            <span class="form-row-label">AI月次まとめレポート</span>
+            <button type="button" class="mini-edit-btn" id="openAiReportsBtn" style="color: var(--primary);">履歴・作成 ▶</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 2. 銀行口座カテゴリ設定 -->
       <div class="card">
+        
         <div class="card-header collapsible-header" data-acc-target="secBankBody">
           <div class="card-title">
             <span class="triangle-icon">▶</span>
