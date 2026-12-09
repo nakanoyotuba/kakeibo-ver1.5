@@ -1821,13 +1821,15 @@
                document.getElementById("mSave").onclick = async () => {
           const val = Math.max(0, Math.round(Number(document.getElementById("mMonthPlanInc").value || 0)));
           meta.annualPlans[yearStr].months[String(monthNum)].plannedIncome = val;
+            meta.annualPlans[yearStr].months[String(monthNum)].categories = mData.categories;
           saveMetaLocalAndCloud();
           closeModal();
           renderAnnualPlan();
-          showToast(`${monthNum}月の予定収入を保存しました`);
+          showToast(`${monthNum}月のイベントを保存しました`);
         };
       });
     }
+
 
     // 月別の支出予定カテゴリを追加・編集・削除するモーダル
     // 月別のイベント（支出予定）を追加・編集・削除するモーダル
