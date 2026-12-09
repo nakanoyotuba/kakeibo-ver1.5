@@ -216,14 +216,23 @@
       assetHistory: (saved.assetHistory && typeof saved.assetHistory === "object") ? saved.assetHistory : {},
       assetChangeLogs: Array.isArray(saved.assetChangeLogs) ? saved.assetChangeLogs : [],
       annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {},
-          assetSettings: {
+              assetSettings: {
         deductDebtFromTotal: Boolean(saved.assetSettings?.deductDebtFromTotal),
         includeDebtInBudgetChart: Boolean(saved.assetSettings?.includeDebtInBudgetChart),
-        includeDebtInAnnualPlan: Boolean(saved.assetSettings?.includeDebtInAnnualPlan),
-        closeAnnualMonthsOnCollapse: saved.assetSettings?.closeAnnualMonthsOnCollapse !== false
-      }
+        includeDebtInAnnualPlan: Boolean(saved.assetSettings?.includeDebtInAnnualPlan)
+      },
+      notifyPredictSettings: {
+        lineEnabled: Boolean(saved.notifyPredictSettings?.lineEnabled),
+        lineChannelToken: String(saved.notifyPredictSettings?.lineChannelToken || ""),
+        lineUserId: String(saved.notifyPredictSettings?.lineUserId || ""),
+        forecastMonths: String(saved.notifyPredictSettings?.forecastMonths || "3")
+      },
+      notifications: Array.isArray(saved.notifications) ? saved.notifications : [],
+      notifiedBudgetFlags: (saved.notifiedBudgetFlags && typeof saved.notifiedBudgetFlags === "object") ? saved.notifiedBudgetFlags : {},
+      monthlyReports: Array.isArray(saved.monthlyReports) ? saved.monthlyReports : []
     };
   }
+
 
   // iOS風トグルスイッチCSS注入＆ヘルパー関数
   (function injectIosToggleStyle() {
