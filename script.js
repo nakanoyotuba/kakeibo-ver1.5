@@ -3069,76 +3069,159 @@
       showToast("新しい相談を開始しました");
     });
 
-    document.getElementById("chatHistoryMenuBtn").addEventListener("click", () => {
-      let listHtml = "";
-      if (chatSessions.length === 0) {
-        listHtml = `<div class="empty-box">まだ相談履歴がありません</div>`;
-      } else {
-        listHtml = chatSessions.map(s => {
-          const isCurrent = s.id === currentChatSessionId;
-          const dateLabel = s.updatedAt ? s.updatedAt.slice(0, 10) : "";
-          return `
-            <div class="swipe-content ${isCurrent ? 'active-account-card' : ''}" data-chat-id="${s.id}" style="margin-bottom: 8px;">
-              <div class="item-left">
-                <span class="color-dot" style="background: ${isCurrent ? 'var(--primary)' : '#9ca3af'};"></span>
-                <div>
-                  <div class="item-name">${escapeHtml(s.title)}</div>
-                  <div class="item-sub">${dateLabel} ・ ${s.messages.length}件のメッセージ</div>
-                </div>
-              </div>
-                          <div class="item-right" style="gap:6px;">
-                <button type="button" class="mini-edit-btn chat-rename-btn" data-rename-chat="${s.id}">名前編集</button>
-                <button type="button" class="mini-edit-btn chat-del-btn" data-del-chat="${s.id}" style="color:var(--expense);">削除</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
+    function openChatHistoryModal(initialSearch = "", showSearchInput = false) {
       openModal("相談履歴", `
-        <div>${listHtml}</div>
-        <button type="button" class="add-row-btn" id="modalNewChatBtn">＋ 新しい相談を始める</button>
+        <div id="chatSearchBoxWrap" style="display:${showSearchInput ? "block" : "none"}; margin-bottom:10px;">
+          <input type="search" id="chatHistorySearchInput" class="std-input" value="${escapeHtml(initialSearch)}" placeholder="履歴のタイトルで検索..." />
+        </div>
+        <div id="chatHistoryListContainer"></div>
+        <button type="button" class="add-row-btn" id="modalNewChatBtn" style="margin-top:8px;">＋ 新しい相談を始める</button>
       `, () => {
-        document.querySelectorAll("#modalBody .swipe-content[data-chat-id]").forEach(el => {
-          el.addEventListener("click", () => {
-            currentChatSessionId = el.dataset.chatId;
-            closeModal();
-            renderGeminiChat();
-          });
+        // モーダルタイトル「相談履歴」の横に虫眼鏡アイコンを追加
+        const existingSearchBtn = document.getElementById("modalChatSearchToggleBtn");
+        if (existingSearchBtn) existingSearchBtn.remove();
+
+        const searchBtn = document.createElement("button");
+        searchBtn.type = "button";
+        searchBtn.id = "modalChatSearchToggleBtn";
+        searchBtn.className = "icon-btn";
+        searchBtn.title = "相談履歴を検索";
+        searchBtn.style.cssText = "width:30px; height:30px; margin-left:8px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;";
+        searchBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px; height:15px;">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        `;
+        modalTitle.appendChild(searchBtn);
+
+        const searchWrap = document.getElementById("chatSearchBoxWrap");
+        const searchInput = document.getElementById("chatHistorySearchInput");
+        const listContainer = document.getElementById("chatHistoryListContainer");
+
+        searchBtn.addEventListener("click", () => {
+          const willOpen = searchWrap.style.display === "none";
+          searchWrap.style.display = willOpen ? "block" : "none";
+          if (willOpen) {
+            searchInput.focus();
+          } else {
+            searchInput.value = "";
+            renderFilteredChatList("");
+          }
         });
-        document.querySelectorAll("#modalBody .chat-rename-btn").forEach(btn => {
-          btn.addEventListener("click", e => {
-            e.stopPropagation();
-            const targetSession = chatSessions.find(s => s.id === btn.dataset.renameChat);
-            if (!targetSession) return;
-            const newTitle = prompt("相談履歴のタイトルを入力してください", targetSession.title || "");
-            if (newTitle !== null && newTitle.trim() !== "") {
-              targetSession.title = newTitle.trim();
+
+        function renderFilteredChatList(keyword) {
+          const q = (keyword || "").trim().toLowerCase();
+          const sorted = [...chatSessions].sort((a, b) => {
+            const pinA = a.pinned ? 1 : 0;
+            const pinB = b.pinned ? 1 : 0;
+            if (pinA !== pinB) return pinB - pinA;
+            return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+          });
+          const filtered = q
+            ? sorted.filter(s => (s.title || "").toLowerCase().includes(q))
+            : sorted;
+
+          listContainer.innerHTML = "";
+          if (filtered.length === 0) {
+            listContainer.innerHTML = `<div class="empty-box">${q ? "一致する履歴が見つかりません" : "まだ相談履歴がありません"}</div>`;
+            return;
+          }
+
+          filtered.forEach(s => {
+            const isCurrent = s.id === currentChatSessionId;
+            const dateLabel = s.updatedAt ? s.updatedAt.slice(0, 10) : "";
+            const row = createSwipeItem({
+              extraClass: isCurrent ? "active-account-card" : "",
+              innerHtml: `
+                <div class="item-left" style="min-width:0;">
+                  <span class="color-dot" style="background: ${isCurrent ? 'var(--primary)' : (s.pinned ? '#f59e0b' : '#9ca3af')};"></span>
+                  <div style="min-width:0;">
+                    <div class="item-name" style="display:flex; align-items:center; gap:4px;">
+                      ${s.pinned ? '<span style="font-size:0.78rem;" title="ピン留め中">📌</span>' : ''}
+                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.title)}</span>
+                    </div>
+                    <div class="item-sub">${dateLabel} ・ ${s.messages.length}件のメッセージ</div>
+                  </div>
+                </div>
+                <div class="item-right" style="gap:6px;">
+                  <button type="button" class="icon-btn chat-pin-btn" title="${s.pinned ? 'ピン留め解除' : 'ピン留め'}" style="width:30px; height:30px; color:${s.pinned ? '#f59e0b' : 'var(--muted)'}; border-color:${s.pinned ? '#fde68a' : 'var(--border)'}; background:${s.pinned ? '#fffbeb' : '#fff'};">
+                    <svg viewBox="0 0 24 24" fill="${s.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" style="width:14px; height:14px;">
+                      <path d="M12 17v5"/>
+                      <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn chat-rename-btn" title="名前を編集" style="width:30px; height:30px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px; height:14px;">
+                      <path d="M12 20h9"/>
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                  </button>
+                </div>
+              `,
+              onTap: () => {
+                currentChatSessionId = s.id;
+                const cleanBtn = document.getElementById("modalChatSearchToggleBtn");
+                if (cleanBtn) cleanBtn.remove();
+                closeModal();
+                renderGeminiChat();
+              },
+              onDelete: () => {
+                chatSessions = chatSessions.filter(item => item.id !== s.id);
+                if (currentChatSessionId === s.id) {
+                  currentChatSessionId = chatSessions[0]?.id || null;
+                }
+                saveChatsLocal();
+                renderGeminiChat();
+                renderFilteredChatList(searchInput.value);
+                showToast("相談履歴を削除しました");
+              }
+            });
+
+            row.style.marginBottom = "8px";
+
+            row.querySelector(".chat-pin-btn").addEventListener("click", e => {
+              e.stopPropagation();
+              s.pinned = !s.pinned;
               saveChatsLocal();
-              document.getElementById("chatHistoryMenuBtn").click();
-              showToast("タイトルを変更しました");
-            }
+              renderFilteredChatList(searchInput.value);
+              showToast(s.pinned ? "ピン留めしました" : "ピン留めを解除しました");
+            });
+
+            row.querySelector(".chat-rename-btn").addEventListener("click", e => {
+              e.stopPropagation();
+              const newTitle = prompt("相談履歴のタイトルを入力してください", s.title || "");
+              if (newTitle !== null && newTitle.trim() !== "") {
+                s.title = newTitle.trim();
+                saveChatsLocal();
+                renderFilteredChatList(searchInput.value);
+                showToast("タイトルを変更しました");
+              }
+            });
+
+            listContainer.appendChild(row);
           });
+        }
+
+        searchInput.addEventListener("input", () => {
+          renderFilteredChatList(searchInput.value);
         });
-        document.querySelectorAll("#modalBody .chat-del-btn").forEach(btn => {
-          btn.addEventListener("click", e => {
-            e.stopPropagation();
-            const delId = btn.dataset.delChat;
-            chatSessions = chatSessions.filter(s => s.id !== delId);
-            if (currentChatSessionId === delId) {
-              currentChatSessionId = chatSessions[0]?.id || null;
-            }
-            saveChatsLocal();
-            closeModal();
-            renderGeminiChat();
-          });
-        });
+
+        renderFilteredChatList(initialSearch);
+
         document.getElementById("modalNewChatBtn").addEventListener("click", () => {
+          const cleanBtn = document.getElementById("modalChatSearchToggleBtn");
+          if (cleanBtn) cleanBtn.remove();
           closeModal();
           document.getElementById("newChatBtn").click();
         });
       });
+    }
+
+    document.getElementById("chatHistoryMenuBtn").addEventListener("click", () => {
+      openChatHistoryModal("", false);
     });
+
 
       function buildHouseContextForGemini() {
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
