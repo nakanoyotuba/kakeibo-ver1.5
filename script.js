@@ -4185,15 +4185,91 @@
           renderHome();
         };
       }
-        const includeDebtChartEl = document.getElementById("toggleIncludeDebtChart");
-      if (includeDebtChartEl) {
-        includeDebtChartEl.checked = Boolean(assetCfg.includeDebtInBudgetChart);
-        includeDebtChartEl.onchange = e => {
-          getAssetSettings().includeDebtInBudgetChart = e.target.checked;
+             const includeDebtAnnualEl = document.getElementById("toggleIncludeDebtAnnual");
+      if (includeDebtAnnualEl) {
+        includeDebtAnnualEl.checked = Boolean(assetCfg.includeDebtInAnnualPlan);
+        includeDebtAnnualEl.onchange = e => {
+          getAssetSettings().includeDebtInAnnualPlan = e.target.checked;
           saveMetaLocalAndCloud();
           renderHome();
         };
       }
+
+      const npCfg = getNotifyPredictSettings();
+      const lineBadge = document.getElementById("lineStatusBadge");
+      if (lineBadge) {
+        lineBadge.textContent = (npCfg.lineEnabled && npCfg.lineChannelToken && npCfg.lineUserId) ? "LINE連携中" : "LINE未連携";
+        lineBadge.style.color = (npCfg.lineEnabled && npCfg.lineChannelToken && npCfg.lineUserId) ? "var(--income)" : "var(--muted)";
+      }
+      const lineToggleEl = document.getElementById("toggleLineNotify");
+      const lineFieldsEl = document.getElementById("lineConfigFields");
+      if (lineToggleEl && lineFieldsEl) {
+        lineToggleEl.checked = Boolean(npCfg.lineEnabled);
+        lineFieldsEl.style.display = npCfg.lineEnabled ? "block" : "none";
+        lineToggleEl.onchange = e => {
+          getNotifyPredictSettings().lineEnabled = e.target.checked;
+          lineFieldsEl.style.display = e.target.checked ? "block" : "none";
+          saveMetaLocalAndCloud();
+          renderSettings();
+        };
+      }
+      const lineTokenInput = document.getElementById("lineChannelTokenInput");
+      if (lineTokenInput && document.activeElement !== lineTokenInput) {
+        lineTokenInput.value = npCfg.lineChannelToken || "";
+      }
+      const lineUserInput = document.getElementById("lineUserIdInput");
+      if (lineUserInput && document.activeElement !== lineUserInput) {
+        lineUserInput.value = npCfg.lineUserId || "";
+      }
+      const saveLineBtn = document.getElementById("saveLineConfigBtn");
+      if (saveLineBtn) {
+        saveLineBtn.onclick = () => {
+          const cfg = getNotifyPredictSettings();
+          cfg.lineChannelToken = (document.getElementById("lineChannelTokenInput")?.value || "").trim();
+          cfg.lineUserId = (document.getElementById("lineUserIdInput")?.value || "").trim();
+          saveMetaLocalAndCloud();
+          renderSettings();
+          showToast("LINE設定を保存しました");
+        };
+      }
+      const testLineBtn = document.getElementById("testLineNotifyBtn");
+      if (testLineBtn) {
+        testLineBtn.onclick = async () => {
+          const token = (document.getElementById("lineChannelTokenInput")?.value || "").trim();
+          const userId = (document.getElementById("lineUserIdInput")?.value || "").trim();
+          if (!token || !userId) return showToast("トークンとユーザーIDを入力してください");
+          try {
+            await postToGas({
+              action: "send_line_test",
+              lineChannelToken: token,
+              lineUserId: userId
+            });
+            showToast("LINEにテスト通知を送信しました");
+          } catch (err) {
+            showToast("送信失敗（ステップ2のGAS更新後に利用できます）");
+          }
+        };
+      }
+      const forecastSel = document.getElementById("forecastPeriodSelect");
+      if (forecastSel) {
+        forecastSel.value = npCfg.forecastMonths || "3";
+        forecastSel.onchange = e => {
+          getNotifyPredictSettings().forecastMonths = e.target.value;
+          saveMetaLocalAndCloud();
+          renderAnnualPlan();
+          showToast("支出予測の集計期間を変更しました");
+        };
+      }
+      const openReportsBtn = document.getElementById("openAiReportsBtn");
+      if (openReportsBtn) {
+        openReportsBtn.onclick = () => {
+          if (typeof openMonthlyReportsModal === "function") openMonthlyReportsModal();
+          else showToast("AI月次レポート機能はステップ4で有効になります");
+        };
+      }
+
+      const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
+
       const includeDebtAnnualEl = document.getElementById("toggleIncludeDebtAnnual");
       if (includeDebtAnnualEl) {
         includeDebtAnnualEl.checked = Boolean(assetCfg.includeDebtInAnnualPlan);
