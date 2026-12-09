@@ -4434,9 +4434,11 @@
       renderSettings();
     }
 
-    // 初期化
+        // 初期化（デフォルトは現在の年月）
+    selectedMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
     updateDateDisplay();
     syncInputModeUI();
     processScheduledUpdates();
     setMonth(selectedMonth);
     fetchFromGas(true);
+
