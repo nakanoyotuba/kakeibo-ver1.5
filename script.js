@@ -1818,11 +1818,13 @@
         </div>
       `, () => {
         document.getElementById("mCancel").onclick = closeModal;
-        document.getElementById("mSave").onclick = () => {
-          mData.plannedIncome = Math.max(0, Math.round(Number(document.getElementById("mMonthPlanInc").value || 0)));
+               document.getElementById("mSave").onclick = async () => {
+          const val = Math.max(0, Math.round(Number(document.getElementById("mMonthPlanInc").value || 0)));
+          meta.annualPlans[yearStr].months[String(monthNum)].plannedIncome = val;
           saveMetaLocalAndCloud();
           closeModal();
           renderAnnualPlan();
+          showToast(`${monthNum}月の予定収入を保存しました`);
         };
       });
     }
