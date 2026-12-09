@@ -60,13 +60,22 @@
     assetHistory: {},
     assetChangeLogs: [],
     annualPlans: {},
-        assetSettings: {
+          assetSettings: {
       deductDebtFromTotal: false,
       includeDebtInBudgetChart: false,
-      includeDebtInAnnualPlan: false,
-      closeAnnualMonthsOnCollapse: true
-    }
+      includeDebtInAnnualPlan: false
+    },
+    notifyPredictSettings: {
+      lineEnabled: false,
+      lineChannelToken: "",
+      lineUserId: "",
+      forecastMonths: "3"
+    },
+    notifications: [],
+    notifiedBudgetFlags: {},
+    monthlyReports: []
   };
+
 
 
     // 日付文字列生成
