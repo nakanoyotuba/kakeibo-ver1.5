@@ -250,7 +250,7 @@
     document.head.appendChild(st);
   })();
 
-  function getAssetSettings() {
+    function getAssetSettings() {
     if (!meta.assetSettings || typeof meta.assetSettings !== "object") {
       meta.assetSettings = {
         deductDebtFromTotal: false,
@@ -259,6 +259,18 @@
       };
     }
     return meta.assetSettings;
+  }
+
+  function getNotifyPredictSettings() {
+    if (!meta.notifyPredictSettings || typeof meta.notifyPredictSettings !== "object") {
+      meta.notifyPredictSettings = {
+        lineEnabled: false,
+        lineChannelToken: "",
+        lineUserId: "",
+        forecastMonths: "3"
+      };
+    }
+    return meta.notifyPredictSettings;
   }
 
   function getMonthlyDebtTotal() {
