@@ -4268,18 +4268,6 @@
         };
       }
 
-      const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
-
-      const includeDebtAnnualEl = document.getElementById("toggleIncludeDebtAnnual");
-      if (includeDebtAnnualEl) {
-        includeDebtAnnualEl.checked = Boolean(assetCfg.includeDebtInAnnualPlan);
-        includeDebtAnnualEl.onchange = e => {
-          getAssetSettings().includeDebtInAnnualPlan = e.target.checked;
-          saveMetaLocalAndCloud();
-          renderHome();
-        };
-      }
-
 
       const fixedTotal = meta.fixedCosts.reduce((s, f) => s + Number(f.amount || 0), 0);
 
