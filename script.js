@@ -4814,6 +4814,146 @@
 
     document.getElementById("notifyBtn").addEventListener("click", openNotificationCenterModal);
 
+    // ========== AI月次まとめレポート（履歴閲覧＆手動生成モーダル） ==========
+    function buildMonthContextForAiReport(targetYm) {
+      const monthTxs = transactions.filter(t => t.date.startsWith(targetYm));
+      const validExpTxs = monthTxs.filter(t => t.type === "expense" && t.includeInCalc !== false);
+      const validIncTxs = monthTxs.filter(t => t.type === "income" && t.includeInCalc !== false);
+
+      const catMap = {};
+      validExpTxs.forEach(t => {
+        catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount || 0);
+      });
+      const fixedTotal = getFixedCostTotalForMonth(targetYm);
+      if (fixedTotal > 0) catMap["固定費"] = fixedTotal;
+
+      const debtMonthly = getAssetSettings().includeDebtInBudgetChart ? getMonthlyDebtTotal() : 0;
+      if (debtMonthly > 0) catMap["負債"] = debtMonthly;
+
+      const totalExpense = Object.values(catMap).reduce((s, v) => s + v, 0);
+      const totalIncome = validIncTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      return {
+        targetMonth: targetYm,
+        monthlyIncomeTotal: totalIncome,
+        monthlyExpenseTotal: totalExpense,
+        monthlyFixedCostTotal: fixedTotal,
+        monthlyBalance: totalIncome - totalExpense,
+        categorySpending: catMap,
+        budgets: meta.budgets || [],
+        otherBudget: Number(meta.otherBudget || 0),
+        totalBudgetLimit: Number(meta.totalBudgetLimit || 0),
+        grossAssetsTotal: getGrossAssetsTotal(),
+        debts: (meta.debts || []).map(d => ({
+          name: d.name,
+          remainingTotal: d.totalAmount,
+          monthlyPayment: d.monthlyAmount
+        })),
+        recentTransactions: monthTxs.slice(0, 120).map(t => ({
+          date: t.date,
+          type: t.type === "income" ? "収入" : "支出",
+          category: t.category,
+          payment: t.payment || "",
+          amount: Number(t.amount || 0),
+          memo: t.memo || "",
+          includeInCalc: t.includeInCalc !== false
+        }))
+      };
+    }
+
+    function openMonthlyReportsModal() {
+      const reports = Array.isArray(meta.monthlyReports) ? meta.monthlyReports : [];
+      const defaultYm = selectedMonth || `${yyyy}-${mm}`;
+
+      const listHtml = reports.length === 0
+        ? `<div class="empty-box">まだ月次レポートはありません<br><span style="font-size:0.75rem;">毎月末日に自動作成されるほか、上のボタンからいつでも作成できます</span></div>`
+        : `<div style="display:grid; gap:10px; max-height:52vh; overflow-y:auto;">` +
+          reports.map(r => {
+            const scoreColor = r.score >= 80 ? "var(--income)" : (r.score >= 60 ? "var(--primary)" : "var(--expense)");
+            const goodHtml = Array.isArray(r.goodPoints) && r.goodPoints.length > 0
+              ? `<div style="margin-top:6px; font-size:0.77rem;"><strong style="color:var(--income);">✓ 良かった点</strong><br>${r.goodPoints.map(g => `・${escapeHtml(g)}`).join("<br>")}</div>`
+              : "";
+            const advHtml = Array.isArray(r.advice) && r.advice.length > 0
+              ? `<div style="margin-top:6px; font-size:0.77rem;"><strong style="color:var(--primary);">💡 改善アドバイス</strong><br>${r.advice.map(a => `・${escapeHtml(a)}`).join("<br>")}</div>`
+              : "";
+            return `
+              <div style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <div>
+                    <span style="font-weight:800; font-size:0.92rem;">${escapeHtml(r.month)} のまとめ</span>
+                    <div style="font-size:0.7rem; color:var(--muted);">作成: ${escapeHtml(r.createdAt || "")}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <span style="font-size:1.25rem; font-weight:900; color:${scoreColor};">${Number(r.score || 0)}</span>
+                    <span style="font-size:0.75rem; color:var(--muted); font-weight:700;"> / 100点</span>
+                  </div>
+                </div>
+                <div style="font-size:0.84rem; font-weight:800; color:var(--text); margin-bottom:4px;">「${escapeHtml(r.headline || "")}」</div>
+                <div style="font-size:0.78rem; color:var(--muted); line-height:1.45;">${escapeHtml(r.summary || "")}</div>
+                ${goodHtml}
+                ${advHtml}
+              </div>
+            `;
+          }).join("") + `</div>`;
+
+      openModal("AI月次まとめレポート", `
+        <div class="summary-box" style="margin-bottom:12px;">
+          <div style="font-size:0.78rem; font-weight:700; margin-bottom:6px;">対象月を選んで今すぐAIまとめを作成</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="month" id="mReportTargetMonth" class="std-input" value="${defaultYm}" style="flex:1;" />
+            <button type="button" class="btn-save" id="mRunAiReportBtn" style="white-space:nowrap; padding:10px 14px;">✨ 作成する</button>
+          </div>
+        </div>
+        ${listHtml}
+      `, () => {
+        const runBtn = document.getElementById("mRunAiReportBtn");
+        if (runBtn) {
+          runBtn.onclick = async () => {
+            const targetYm = document.getElementById("mReportTargetMonth").value;
+            if (!targetYm) return showToast("対象月を選択してください");
+            const acc = getActiveAccount();
+            if (!acc || !acc.url || !acc.token) {
+              return showToast("先にGAS連携を設定してください");
+            }
+
+            runBtn.disabled = true;
+            runBtn.textContent = "分析中...";
+            try {
+              const res = await postToGas({
+                action: "generate_monthly_report",
+                targetYm,
+                context: buildMonthContextForAiReport(targetYm)
+              });
+              const rep = res.report;
+              if (!rep) throw new Error("レポート生成に失敗しました");
+
+              if (!Array.isArray(meta.monthlyReports)) meta.monthlyReports = [];
+              meta.monthlyReports = meta.monthlyReports.filter(r => r.month !== targetYm);
+              meta.monthlyReports.unshift(rep);
+              if (meta.monthlyReports.length > 24) {
+                meta.monthlyReports = meta.monthlyReports.slice(0, 24);
+              }
+
+              pushAppNotification({
+                title: `📊 ${targetYm} のAI月次レポート（${rep.score}点）`,
+                body: `${rep.headline}\n${rep.summary}`,
+                level: "info",
+                sendLine: true
+              });
+
+              saveMetaLocalAndCloud();
+              openMonthlyReportsModal();
+            } catch (err) {
+              runBtn.disabled = false;
+              runBtn.textContent = "✨ 作成する";
+              showToast("作成エラー: " + err.message);
+            }
+          };
+        }
+      });
+    }
+
+
 
     async function fetchFromGas(silent = false) {
       const acc = getActiveAccount();
