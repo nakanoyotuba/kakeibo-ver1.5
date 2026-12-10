@@ -1948,115 +1948,275 @@
       });
     }
 
-    // 年間予定の円グラフモーダル（予定収入に対する支出内訳と残りのお金）
-    function openAnnualPlanDonutModal(yearStr) {
-      const plan = getOrCreateAnnualYearData(yearStr);
-      let annualPlannedIncome = 0;
-      let annualFixedTotal = 0;
+      // 過去データからカテゴリー別の月平均変動費を算出する
+    function calculateHistoricalCategoryAverages() {
+      const periodSetting = String(getNotifyPredictSettings().forecastMonths || "3");
+      const currentYm = `${yyyy}-${mm}`;
+
+      // 対象とする過去の年月リストを抽出（当月は途中のため除外し、確定済みの過去月を優先。過去月が0件なら当月も対象）
+      const validTxs = transactions.filter(
+        t => t.type === "expense" && t.includeInCalc !== false && !BANK_DEDUCT_CATEGORIES.has(t.category)
+      );
+      const pastMonthsSet = new Set(
+        validTxs.map(t => t.date.slice(0, 7)).filter(ym => ym < currentYm)
+      );
+      let targetMonths = Array.from(pastMonthsSet).sort();
+
+      if (targetMonths.length === 0) {
+        const allMonthsSet = new Set(validTxs.map(t => t.date.slice(0, 7)));
+        targetMonths = Array.from(allMonthsSet).sort();
+      } else if (periodSetting !== "all") {
+        const limitN = Math.max(1, Number(periodSetting) || 3);
+        targetMonths = targetMonths.slice(-limitN);
+      }
+
+      const monthCount = targetMonths.length;
+      if (monthCount === 0) {
+        return {
+          periodLabel: periodSetting === "all" ? "全期間" : `直近${periodSetting}ヶ月`,
+          monthCount: 0,
+          targetMonths: [],
+          categoryAverages: [],
+          monthlyVariableAverageTotal: 0
+        };
+      }
+
+      const targetMonthSet = new Set(targetMonths);
       const catSumMap = {};
+      validTxs.forEach(t => {
+        const ym = t.date.slice(0, 7);
+        if (!targetMonthSet.has(ym)) return;
+        catSumMap[t.category] = (catSumMap[t.category] || 0) + Number(t.amount || 0);
+      });
 
-      for (let m = 1; m <= 12; m++) {
-        const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
-        const mData = plan.months[String(m)];
-        annualPlannedIncome += Number(mData.plannedIncome || 0);
-        annualFixedTotal += getFixedCostTotalForMonth(ym);
-
-        (mData.categories || []).forEach(ev => {
-          const amt = Number(ev.amount || 0);
-          if (amt <= 0) return;
-          const catKey = ev.categoryName || "その他支出";
-          catSumMap[catKey] = (catSumMap[catKey] || 0) + amt;
-        });
-      }
-
-      if (annualPlannedIncome === 0 && plan.bars.income.manualMax > 0) {
-        annualPlannedIncome = Number(plan.bars.income.manualMax);
-      }
-
-      const categoryEntries = Object.entries(catSumMap)
-        .map(([catName, amount]) => {
-          const catObj = (meta.expenseCategories || []).find(c => c.name === catName);
+      const categoryAverages = Object.entries(catSumMap)
+        .map(([category, sum]) => {
+          const catObj = (meta.expenseCategories || []).find(c => c.name === category);
+          const avg = Math.round(sum / monthCount);
           return {
-            name: catName,
-            amount,
+            category,
+            totalInPeriod: sum,
+            monthlyAvg: avg,
             color: catObj ? catObj.color : "#64748b"
           };
         })
-        .sort((a, b) => b.amount - a.amount);
+        .filter(item => item.monthlyAvg > 0)
+        .sort((a, b) => b.monthlyAvg - a.monthlyAvg);
 
-            const annualDebtTotal = getAssetSettings().includeDebtInAnnualPlan ? getMonthlyDebtTotal() * 12 : 0;
-      const totalPlannedExpense = annualFixedTotal + annualDebtTotal + categoryEntries.reduce((s, c) => s + c.amount, 0);
-      const remaining = annualPlannedIncome - totalPlannedExpense;
-      const surplus = Math.max(0, remaining);
-      const deficit = Math.max(0, -remaining);
+      const monthlyVariableAverageTotal = categoryAverages.reduce((s, c) => s + c.monthlyAvg, 0);
+      const periodLabel = periodSetting === "all"
+        ? `全期間（${monthCount}ヶ月分）`
+        : `直近${periodSetting}ヶ月（実績${monthCount}ヶ月分）`;
 
-      const chartItems = [];
-      if (annualFixedTotal > 0) {
-        chartItems.push({
-          name: "固定費",
-          amount: annualFixedTotal,
-          color: plan.bars.fixed.color || "#6366f1"
-        });
-      }
-      if (annualDebtTotal > 0) {
-        chartItems.push({
-          name: "負債返済",
-          amount: annualDebtTotal,
-          color: "#f43f5e"
-        });
-      }
-      categoryEntries.forEach(item => chartItems.push(item));
+      return {
+        periodLabel,
+        monthCount,
+        targetMonths,
+        categoryAverages,
+        monthlyVariableAverageTotal
+      };
+    }
 
-      if (surplus > 0) {
-        chartItems.push({
-          name: "残りのお金",
-          amount: surplus,
-          color: "#34d399"
-        });
-      }
-
-      const baseTotal = Math.max(annualPlannedIncome, totalPlannedExpense);
-      let listHtml = "";
-      if (baseTotal === 0) {
-        listHtml = `<div class="empty-box">${yearStr}年の予定収入やイベントがまだ入力されていません</div>`;
-      } else {
-        listHtml = `<div class="breakdown-modal-list">` + chartItems.map(item => {
-          const pct = Math.round((item.amount / baseTotal) * 1000) / 10;
-          return `
-            <div class="breakdown-modal-row">
-              <div class="breakdown-modal-top">
-                <div class="item-left">
-                  <span class="color-dot" style="background: ${item.color};"></span>
-                  <span class="item-name">${escapeHtml(item.name)}</span>
+    // カテゴリー別の月平均内訳＆月別支出予測モーダル
+    function openForecastDetailModal(yearStr, forecastStats, monthlyRows, annualMinExpense, annualForecastExpense) {
+      const catListHtml = forecastStats.categoryAverages.length === 0
+        ? `<div class="empty-box">過去の支出データがまだ少ないため、変動費平均は ¥0 で計算されています</div>`
+        : `<div class="breakdown-modal-list" style="margin-bottom:14px;">` + forecastStats.categoryAverages.map(item => {
+            const pct = forecastStats.monthlyVariableAverageTotal > 0
+              ? Math.round((item.monthlyAvg / forecastStats.monthlyVariableAverageTotal) * 1000) / 10
+              : 0;
+            return `
+              <div class="breakdown-modal-row" style="cursor:default;">
+                <div class="breakdown-modal-top">
+                  <div class="item-left">
+                    <span class="color-dot" style="background:${item.color};"></span>
+                    <span class="item-name">${escapeHtml(item.category)}</span>
+                  </div>
+                  <div class="item-right">
+                    <span>月平均 ${formatYen(item.monthlyAvg)}</span>
+                    <span class="pct-pill">${pct}%</span>
+                  </div>
                 </div>
-                <div class="item-right">
-                  <span>${formatYen(item.amount)}</span>
-                  <span class="pct-pill">${pct}%</span>
+                <div class="budget-bar-track">
+                  <div class="budget-bar-fill" style="width:${Math.min(100, pct)}%; background:${item.color};"></div>
                 </div>
               </div>
-              <div class="budget-bar-track">
-                <div class="budget-bar-fill" style="width: ${Math.min(100, pct)}%; background: ${item.color};"></div>
-              </div>
+            `;
+          }).join("") + `</div>`;
+
+      const monthTableHtml = `<div style="display:grid; gap:6px; max-height:220px; overflow-y:auto;">` +
+        monthlyRows.map(r => `
+          <div class="card-breakdown-row" style="background:#f8fafc;">
+            <div class="item-left">
+              <span class="item-name">${r.month}月</span>
+              <span class="badge-off">${r.isPast ? "確定・実績" : "予測込"}</span>
             </div>
-          `;
-        }).join("") + `</div>`;
-      }
+            <div class="item-right" style="font-size:0.78rem;">
+              <span style="color:var(--muted);">最低 ${formatYen(r.minExpense)}</span>
+              <span style="margin:0 4px; color:var(--muted);">/</span>
+              <span style="color:var(--text);">予測 ${formatYen(r.forecastExpense)}</span>
+            </div>
+          </div>
+        `).join("") + `</div>`;
 
-      const diffNote = deficit > 0
-        ? `<div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:#fef2f2; color:var(--expense); font-size:0.8rem; font-weight:700;">※年間支出予定が予定収入を ${formatYen(deficit)} 上回っています</div>`
-        : "";
-
-      openModal(`${yearStr}年 年間収支予定バランス`, `
-        <div style="text-align:center; padding:8px 10px; margin-bottom:6px; border-radius:12px; background:#f8fafc; border:1px solid var(--border);">
-          <div style="font-size:0.74rem; color:var(--muted); font-weight:700;">残りのお金 / 年間の予定収入</div>
-          <div style="font-size:1.08rem; font-weight:800; color:${remaining < 0 ? "var(--expense)" : "var(--text)"}; font-variant-numeric:tabular-nums; margin-top:2px;">
-            ${formatYen(remaining)} <span style="color:var(--muted); font-weight:700;">/ ${formatYen(annualPlannedIncome)}</span>
+      openModal(`${yearStr}年 支出予測・カテゴリー平均内訳`, `
+        <div class="summary-box" style="margin-bottom:10px;">
+          <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">集計基準: ${escapeHtml(forecastStats.periodLabel)}</div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <span style="color:var(--muted);">年間最低支出（固定費＋負債＋イベント）</span>
+            <strong>${formatYen(annualMinExpense)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <span style="color:var(--muted);">変動費の月平均合計（通常支出）</span>
+            <strong>+${formatYen(forecastStats.monthlyVariableAverageTotal)} / 月</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.92rem; padding-top:6px; border-top:1px dashed var(--border);">
+            <span style="font-weight:800; color:var(--primary);">年間支出予測トータル</span>
+            <strong style="color:var(--primary);">${formatYen(annualForecastExpense)}</strong>
           </div>
         </div>
-        <div class="donut-wrap large" id="modalAnnualPlanDonut"></div>
-        ${diffNote}
-        ${listHtml}
-      `, () => {
+        <div style="font-size:0.8rem; font-weight:800; margin-bottom:6px;">カテゴリー別の月平均変動費</div>
+        ${catListHtml}
+        <div style="font-size:0.8rem; font-weight:800; margin-bottom:6px;">${yearStr}年 月別の最低支出 / 予測支出</div>
+        ${monthTableHtml}
+      `);
+    }
+
+    // 年間予定の円グラフモーダル（予定収入に対する支出内訳と残りのお金）
+    function openAnnualPlanDonutModal(yearStr) {
+      let includeVarForecast = true;
+
+      function renderModalBody() {
+        const plan = getOrCreateAnnualYearData(yearStr);
+        const yearNum = Number(yearStr);
+        const curYearNum = today.getFullYear();
+        const curMonthNum = today.getMonth() + 1;
+        const forecastStats = calculateHistoricalCategoryAverages();
+
+        let annualPlannedIncome = 0;
+        let annualFixedTotal = 0;
+        let futureMonthCount = 0;
+        const catSumMap = {};
+
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
+          const mData = plan.months[String(m)];
+          annualPlannedIncome += Number(mData.plannedIncome || 0);
+          annualFixedTotal += getFixedCostTotalForMonth(ym);
+
+          const isFutureOrCurrent = yearNum > curYearNum || (yearNum === curYearNum && m >= curMonthNum);
+          if (isFutureOrCurrent) futureMonthCount++;
+
+          (mData.categories || []).forEach(ev => {
+            const amt = Number(ev.amount || 0);
+            if (amt <= 0) return;
+            const catKey = ev.categoryName || "その他支出";
+            catSumMap[catKey] = (catSumMap[catKey] || 0) + amt;
+          });
+        }
+
+        if (annualPlannedIncome === 0 && plan.bars.income.manualMax > 0) {
+          annualPlannedIncome = Number(plan.bars.income.manualMax);
+        }
+
+        if (includeVarForecast && futureMonthCount > 0) {
+          forecastStats.categoryAverages.forEach(avgItem => {
+            catSumMap[avgItem.category] = (catSumMap[avgItem.category] || 0) + (avgItem.monthlyAvg * futureMonthCount);
+          });
+        }
+
+        const categoryEntries = Object.entries(catSumMap)
+          .map(([catName, amount]) => {
+            const catObj = (meta.expenseCategories || []).find(c => c.name === catName);
+            return {
+              name: catName,
+              amount,
+              color: catObj ? catObj.color : "#64748b"
+            };
+          })
+          .sort((a, b) => b.amount - a.amount);
+
+        const annualDebtTotal = getAssetSettings().includeDebtInAnnualPlan ? getMonthlyDebtTotal() * 12 : 0;
+        const totalPlannedExpense = annualFixedTotal + annualDebtTotal + categoryEntries.reduce((s, c) => s + c.amount, 0);
+        const remaining = annualPlannedIncome - totalPlannedExpense;
+        const surplus = Math.max(0, remaining);
+        const deficit = Math.max(0, -remaining);
+
+        const chartItems = [];
+        if (annualFixedTotal > 0) {
+          chartItems.push({
+            name: "固定費",
+            amount: annualFixedTotal,
+            color: plan.bars.fixed.color || "#6366f1"
+          });
+        }
+        if (annualDebtTotal > 0) {
+          chartItems.push({
+            name: "負債返済",
+            amount: annualDebtTotal,
+            color: "#f43f5e"
+          });
+        }
+        categoryEntries.forEach(item => chartItems.push(item));
+
+        if (surplus > 0) {
+          chartItems.push({
+            name: "残りのお金",
+            amount: surplus,
+            color: "#34d399"
+          });
+        }
+
+        const baseTotal = Math.max(annualPlannedIncome, totalPlannedExpense);
+        let listHtml = "";
+        if (baseTotal === 0) {
+          listHtml = `<div class="empty-box">${yearStr}年の予定収入やイベントがまだ入力されていません</div>`;
+        } else {
+          listHtml = `<div class="breakdown-modal-list">` + chartItems.map(item => {
+            const pct = Math.round((item.amount / baseTotal) * 1000) / 10;
+            return `
+              <div class="breakdown-modal-row">
+                <div class="breakdown-modal-top">
+                  <div class="item-left">
+                    <span class="color-dot" style="background: ${item.color};"></span>
+                    <span class="item-name">${escapeHtml(item.name)}</span>
+                  </div>
+                  <div class="item-right">
+                    <span>${formatYen(item.amount)}</span>
+                    <span class="pct-pill">${pct}%</span>
+                  </div>
+                </div>
+                <div class="budget-bar-track">
+                  <div class="budget-bar-fill" style="width: ${Math.min(100, pct)}%; background: ${item.color};"></div>
+                </div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+        }
+
+        const diffNote = deficit > 0
+          ? `<div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:#fef2f2; color:var(--expense); font-size:0.8rem; font-weight:700;">※年間支出予定が予定収入を ${formatYen(deficit)} 上回っています</div>`
+          : "";
+
+        modalBody.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:8px; border-radius:10px; background:#f8fafc; border:1px solid var(--border);">
+            <span style="font-size:0.78rem; font-weight:700;">過去平均（変動費予測）を含める</span>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleDonutVarForecast" ${includeVarForecast ? "checked" : ""} />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+          <div style="text-align:center; padding:8px 10px; margin-bottom:6px; border-radius:12px; background:#f8fafc; border:1px solid var(--border);">
+            <div style="font-size:0.74rem; color:var(--muted); font-weight:700;">残りのお金 / 年間の予定収入</div>
+            <div style="font-size:1.08rem; font-weight:800; color:${remaining < 0 ? "var(--expense)" : "var(--text)"}; font-variant-numeric:tabular-nums; margin-top:2px;">
+              ${formatYen(remaining)} <span style="color:var(--muted); font-weight:700;">/ ${formatYen(annualPlannedIncome)}</span>
+            </div>
+          </div>
+          <div class="donut-wrap large" id="modalAnnualPlanDonut"></div>
+          ${diffNote}
+          ${listHtml}
+        `;
+
         renderDonutChart("modalAnnualPlanDonut", chartItems, "残り / 予定収入", 256, 30);
         const centerValEl = document.querySelector("#modalAnnualPlanDonut .donut-center-value");
         if (centerValEl) {
@@ -2064,8 +2224,19 @@
           centerValEl.style.lineHeight = "1.25";
           centerValEl.innerHTML = `${formatYen(remaining)}<br><span style="font-size:0.76rem; color:var(--muted); font-weight:700;">/ ${formatYen(annualPlannedIncome)}</span>`;
         }
-      });
+
+        const toggleEl = document.getElementById("toggleDonutVarForecast");
+        if (toggleEl) {
+          toggleEl.onchange = e => {
+            includeVarForecast = e.target.checked;
+            renderModalBody();
+          };
+        }
+      }
+
+      openModal(`${yearStr}年 年間収支予定バランス`, "", renderModalBody);
     }
+
 
     // 月別円グラフモーダル（予定収入を全体枠とし、内訳に固定費・追加イベント・余剰を表示）
     function openMonthPlanDonutModal(yearStr, monthNum) {
