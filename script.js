@@ -4711,13 +4711,15 @@
       reader.readAsText(file);
     });
 
-    function renderAll() {
+        function renderAll() {
       renderHome();
       renderInputSelectors();
       renderHistory();
       renderGeminiChat();
       renderAssets();
       renderSettings();
+      updateNotifyBadgeUI();
+      evaluateBudgetNotifications();
     }
 
         // 初期化（デフォルトは現在の年月）
