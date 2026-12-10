@@ -4396,9 +4396,201 @@
       }
     }
 
-    document.getElementById("notifyBtn").addEventListener("click", () => {
-      showToast("新しい通知はありません");
-    });
+       function updateNotifyBadgeUI() {
+      const btn = document.getElementById("notifyBtn");
+      if (!btn) return;
+      btn.style.position = "relative";
+      let badge = document.getElementById("notifyUnreadBadge");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.id = "notifyUnreadBadge";
+        badge.style.cssText = "position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#ef4444; color:#fff; font-size:0.65rem; font-weight:800; display:none; align-items:center; justify-content:center; line-height:1; pointer-events:none;";
+        btn.appendChild(badge);
+      }
+      const unreadCount = (meta.notifications || []).filter(n => !n.read).length;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+        badge.style.display = "flex";
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function pushAppNotification({ title, body, level = "info", sendLine = true }) {
+      if (!Array.isArray(meta.notifications)) meta.notifications = [];
+      const item = {
+        id: "ntf_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        date: todayStr,
+        time: new Date().toTimeString().slice(0, 5),
+        title,
+        body,
+        level,
+        read: false
+      };
+      meta.notifications.unshift(item);
+      if (meta.notifications.length > 50) {
+        meta.notifications = meta.notifications.slice(0, 50);
+      }
+      updateNotifyBadgeUI();
+      showToast(title);
+
+      if (sendLine) {
+        const npCfg = getNotifyPredictSettings();
+        if (npCfg.lineEnabled && npCfg.lineChannelToken && npCfg.lineUserId) {
+          postToGas({
+            action: "send_line_alert",
+            lineChannelToken: npCfg.lineChannelToken,
+            lineUserId: npCfg.lineUserId,
+            message: `【家計簿アラート】\n${title}\n${body}`
+          }).catch(() => {});
+        }
+      }
+    }
+
+    function evaluateBudgetNotifications() {
+      const currentYm = `${yyyy}-${mm}`;
+      if (!meta.notifiedBudgetFlags || typeof meta.notifiedBudgetFlags !== "object") {
+        meta.notifiedBudgetFlags = {};
+      }
+
+      // 今月（現在の年月）の支出のみ判定対象にする
+      const monthTxs = transactions.filter(
+        t => t.date.startsWith(currentYm) && t.type === "expense" && t.includeInCalc !== false
+      );
+      const catSpentMap = {};
+      monthTxs.forEach(t => {
+        catSpentMap[t.category] = (catSpentMap[t.category] || 0) + Number(t.amount || 0);
+      });
+      const fixedTotal = getFixedCostTotalForMonth(currentYm);
+      const debtMonthlyTotal = getAssetSettings().includeDebtInBudgetChart ? getMonthlyDebtTotal() : 0;
+      const totalMonthExpense = Object.values(catSpentMap).reduce((s, v) => s + v, 0) + fixedTotal + debtMonthlyTotal;
+
+      let flagUpdated = false;
+      const budgetedSet = new Set();
+      let autoBudgetSum = 0;
+
+      // 1. カテゴリー別予算の80% / 100%判定
+      (meta.budgets || []).forEach(b => {
+        budgetedSet.add(b.categoryName);
+        const limit = Number(b.amount || 0);
+        autoBudgetSum += limit;
+        if (limit <= 0) return;
+
+        const spent = catSpentMap[b.categoryName] || 0;
+        const rate = spent / limit;
+        const pct = Math.round(rate * 100);
+        const key80 = `${currentYm}_cat_${b.categoryName}_80`;
+        const key100 = `${currentYm}_cat_${b.categoryName}_100`;
+
+        if (rate > 1 && !meta.notifiedBudgetFlags[key100]) {
+          meta.notifiedBudgetFlags[key100] = true;
+          meta.notifiedBudgetFlags[key80] = true;
+          flagUpdated = true;
+          pushAppNotification({
+            title: `⚠️「${b.categoryName}」が予算オーバーしました（${pct}%）`,
+            body: `現在の支出 ${formatYen(spent)} / 予算 ${formatYen(limit)}（${formatYen(spent - limit)} 超過）`,
+            level: "danger"
+          });
+        } else if (rate >= 0.8 && rate <= 1 && !meta.notifiedBudgetFlags[key80]) {
+          meta.notifiedBudgetFlags[key80] = true;
+          flagUpdated = true;
+          pushAppNotification({
+            title: `🔔「${b.categoryName}」が予算の8割に達しました（${pct}%）`,
+            body: `現在の支出 ${formatYen(spent)} / 予算 ${formatYen(limit)}（残り ${formatYen(limit - spent)}）`,
+            level: "warn"
+          });
+        }
+      });
+
+      // 「その他（未設定カテゴリー）」の合算も全体予算計算用に集計
+      autoBudgetSum += Number(meta.otherBudget || 0);
+
+      // 2. 全体予算上限の80% / 100%判定
+      const manualLimit = Number(meta.totalBudgetLimit || 0);
+      const effectiveTotalLimit = manualLimit > 0 ? manualLimit : autoBudgetSum;
+      if (effectiveTotalLimit > 0) {
+        const totalRate = totalMonthExpense / effectiveTotalLimit;
+        const totalPct = Math.round(totalRate * 100);
+        const keyTot80 = `${currentYm}_total_80`;
+        const keyTot100 = `${currentYm}_total_100`;
+
+        if (totalRate > 1 && !meta.notifiedBudgetFlags[keyTot100]) {
+          meta.notifiedBudgetFlags[keyTot100] = true;
+          meta.notifiedBudgetFlags[keyTot80] = true;
+          flagUpdated = true;
+          pushAppNotification({
+            title: `🚨 全体の月間予算をオーバーしました（${totalPct}%）`,
+            body: `今月の総支出 ${formatYen(totalMonthExpense)} / 全体上限 ${formatYen(effectiveTotalLimit)}（${formatYen(totalMonthExpense - effectiveTotalLimit)} 超過）`,
+            level: "danger"
+          });
+        } else if (totalRate >= 0.8 && totalRate <= 1 && !meta.notifiedBudgetFlags[keyTot80]) {
+          meta.notifiedBudgetFlags[keyTot80] = true;
+          flagUpdated = true;
+          pushAppNotification({
+            title: `📢 全体の月間予算が8割に達しました（${totalPct}%）`,
+            body: `今月の総支出 ${formatYen(totalMonthExpense)} / 全体上限 ${formatYen(effectiveTotalLimit)}（残り ${formatYen(effectiveTotalLimit - totalMonthExpense)}）`,
+            level: "warn"
+          });
+        }
+      }
+
+      if (flagUpdated) {
+        saveMetaLocalAndCloud();
+      }
+    }
+
+    function openNotificationCenterModal() {
+      const list = meta.notifications || [];
+      let changed = false;
+      list.forEach(n => {
+        if (!n.read) {
+          n.read = true;
+          changed = true;
+        }
+      });
+      if (changed) {
+        updateNotifyBadgeUI();
+        saveMetaLocalAndCloud();
+      }
+
+      let bodyHtml = "";
+      if (list.length === 0) {
+        bodyHtml = `<div class="empty-box">通知履歴はまだありません<br><span style="font-size:0.75rem;">予算の8割到達・超過や月末AIレポートがここに届きます</span></div>`;
+      } else {
+        bodyHtml = `<div style="display:grid; gap:8px; max-height:55vh; overflow-y:auto;">` +
+          list.map(n => {
+            const borderCol = n.level === "danger" ? "#fecaca" : (n.level === "warn" ? "#fde68a" : "var(--border)");
+            const bgCol = n.level === "danger" ? "#fef2f2" : (n.level === "warn" ? "#fffbeb" : "#f8fafc");
+            return `
+              <div style="padding:10px 12px; border-radius:12px; border:1px solid ${borderCol}; background:${bgCol};">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="font-size:0.72rem; color:var(--muted);">${escapeHtml(n.date || "")} ${escapeHtml(n.time || "")}</span>
+                </div>
+                <div style="font-size:0.86rem; font-weight:800; color:var(--text); margin-bottom:3px;">${escapeHtml(n.title || "")}</div>
+                <div style="font-size:0.78rem; color:var(--muted); line-height:1.45; white-space:pre-wrap;">${escapeHtml(n.body || "")}</div>
+              </div>
+            `;
+          }).join("") +
+          `</div>
+          <button type="button" class="btn-secondary" id="clearAllNotifyBtn" style="width:100%; margin-top:10px; font-size:0.8rem;">通知履歴をすべて削除</button>`;
+      }
+
+      openModal("通知センター", bodyHtml, () => {
+        const clearBtn = document.getElementById("clearAllNotifyBtn");
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            meta.notifications = [];
+            saveMetaLocalAndCloud();
+            updateNotifyBadgeUI();
+            closeModal();
+            showToast("通知履歴を削除しました");
+          };
+        }
+      });
+    }
+
+    document.getElementById("notifyBtn").addEventListener("click", openNotificationCenterModal);
+
 
     async function fetchFromGas(silent = false) {
       const acc = getActiveAccount();
