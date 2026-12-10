@@ -2336,8 +2336,9 @@
       const curMonthNum = today.getMonth() + 1;
 
       const plan = getOrCreateAnnualYearData(yearStr);
+      const forecastStats = calculateHistoricalCategoryAverages();
 
-            const includeDebtAnnual = Boolean(getAssetSettings().includeDebtInAnnualPlan);
+      const includeDebtAnnual = Boolean(getAssetSettings().includeDebtInAnnualPlan);
       const monthlyDebtAmt = includeDebtAnnual ? getMonthlyDebtTotal() : 0;
 
       let annualPlannedIncome = 0;
@@ -2346,25 +2347,48 @@
       let annualPlannedCatsTotal = 0;
       let annualDebtTotal = 0;
       let elapsedDebtTotal = 0;
+      let annualForecastExpenseTotal = 0;
+
+      const monthlyRows = [];
 
       for (let m = 1; m <= 12; m++) {
         const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
         const mData = plan.months[String(m)];
         const mFixed = getFixedCostTotalForMonth(ym);
         const mCats = (mData.categories || []).reduce((s, c) => s + Number(c.amount || 0), 0);
+        const mMinExpense = mFixed + monthlyDebtAmt + mCats;
+
+        const isElapsedMonth = yearNum < curYearNum || (yearNum === curYearNum && m < curMonthNum);
+        const mActualVarExpense = transactions
+          .filter(t => t.date.startsWith(ym) && t.type === "expense" && t.includeInCalc !== false)
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+        const mForecastExpense = isElapsedMonth
+          ? (mFixed + monthlyDebtAmt + mActualVarExpense)
+          : (mMinExpense + forecastStats.monthlyVariableAverageTotal);
 
         annualPlannedIncome += Number(mData.plannedIncome || 0);
         annualFixedTotal += mFixed;
         annualPlannedCatsTotal += mCats;
         annualDebtTotal += monthlyDebtAmt;
+        annualForecastExpenseTotal += mForecastExpense;
 
         if (yearNum < curYearNum || (yearNum === curYearNum && m <= curMonthNum)) {
           elapsedFixedTotal += mFixed;
           elapsedDebtTotal += monthlyDebtAmt;
         }
+
+        monthlyRows.push({
+          month: m,
+          ym,
+          isPast: isElapsedMonth,
+          minExpense: mMinExpense,
+          forecastExpense: mForecastExpense
+        });
       }
 
-      const annualPlannedExpenseTotal = annualFixedTotal + annualPlannedCatsTotal + annualDebtTotal;
+      // 確定・最低支出（固定費＋負債＋イベント）
+      const annualMinExpenseTotal = annualFixedTotal + annualPlannedCatsTotal + annualDebtTotal;
 
       const yearTxs = transactions.filter(t => t.date.startsWith(yearStr) && t.includeInCalc !== false);
       const actualYearIncome = yearTxs
@@ -2373,11 +2397,11 @@
       const actualYearTxExpense = yearTxs
         .filter(t => t.type === "expense")
         .reduce((s, t) => s + Number(t.amount || 0), 0);
-           const actualYearExpense = actualYearTxExpense + elapsedFixedTotal + elapsedDebtTotal;
+      const actualYearExpense = actualYearTxExpense + elapsedFixedTotal + elapsedDebtTotal;
 
       const incDenom = plan.bars.income.manualMax > 0 ? plan.bars.income.manualMax : annualPlannedIncome;
       const fixDenom = plan.bars.fixed.manualMax > 0 ? plan.bars.fixed.manualMax : annualFixedTotal;
-      const expDenom = plan.bars.expense.manualMax > 0 ? plan.bars.expense.manualMax : annualPlannedExpenseTotal;
+      const expDenom = plan.bars.expense.manualMax > 0 ? plan.bars.expense.manualMax : annualForecastExpenseTotal;
 
       const incPct = incDenom > 0 ? Math.min(100, Math.round((actualYearIncome / incDenom) * 100)) : 0;
       const fixPct = fixDenom > 0 ? Math.min(100, Math.round((elapsedFixedTotal / fixDenom) * 100)) : 0;
@@ -2398,6 +2422,7 @@
           const ym = `${yearStr}-${String(m).padStart(2, "0")}`;
           const mFixed = getFixedCostTotalForMonth(ym);
           const cats = mData.categories || [];
+          const rowInfo = monthlyRows[m - 1];
 
           const catRowsHtml = cats.map(c => {
             const catBadge = c.categoryName ? `<span class="badge-off">${escapeHtml(c.categoryName)}</span>` : "";
@@ -2424,9 +2449,10 @@
                   <span>${m}月</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="font-size:0.76rem; color:var(--muted); font-variant-numeric:tabular-nums;">
-                    収入 ${formatYen(mData.plannedIncome)} / 支出 ${formatYen(mFixed + monthlyDebtAmt + cats.reduce((s, c) => s + Number(c.amount || 0), 0))}
-                  </span>
+                  <div style="text-align:right; font-size:0.74rem; color:var(--muted); font-variant-numeric:tabular-nums; line-height:1.3;">
+                    <div>収入 ${formatYen(mData.plannedIncome)} / 最低 ${formatYen(rowInfo.minExpense)}</div>
+                    <div style="color:var(--text); font-weight:700;">予測支出 ${formatYen(rowInfo.forecastExpense)}</div>
+                  </div>
                   <button type="button" class="icon-btn" data-plan-donut-month="${m}" title="円グラフを表示" style="width:30px; height:30px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px; height:16px;">
                       <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
@@ -2449,7 +2475,7 @@
                     </div>
                   </div>
 
-                                   <div class="card-breakdown-row" style="background:#ffffff;">
+                  <div class="card-breakdown-row" style="background:#ffffff;">
                     <div class="item-left">
                       <span class="color-dot" style="background: ${plan.bars.fixed.color};"></span>
                       <span class="item-name">固定費</span>
@@ -2466,6 +2492,16 @@
                         <span style="font-size:0.68rem; color:var(--muted);">（設定連動）</span>
                       </div>
                       <div class="item-right">${formatYen(monthlyDebtAmt)}</div>
+                    </div>
+                  ` : ""}
+
+                  ${!rowInfo.isPast && forecastStats.monthlyVariableAverageTotal > 0 ? `
+                    <div class="card-breakdown-row" style="background:#f8fafc;">
+                      <div class="item-left">
+                        <span class="color-dot" style="background: #f59e0b;"></span>
+                        <span class="item-name">通常変動費（過去平均予測）</span>
+                      </div>
+                      <div class="item-right" style="color:var(--muted);">${formatYen(forecastStats.monthlyVariableAverageTotal)}</div>
                     </div>
                   ` : ""}
 
@@ -2505,6 +2541,17 @@
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
               </svg>
             </button>
+          </div>
+        </div>
+
+        <div class="summary-box" id="openForecastDetailBox" style="margin-bottom: 12px; cursor: pointer;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; margin-bottom:4px;">
+            <span style="color:var(--muted);">年間最低支出（確定ベース）</span>
+            <strong style="font-variant-numeric:tabular-nums;">${formatYen(annualMinExpenseTotal)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
+            <span style="color:var(--primary); font-weight:700;">過去平均込み 年間支出予測 <span style="font-size:0.72rem;">▶</span></span>
+            <strong style="color:var(--primary); font-variant-numeric:tabular-nums;">${formatYen(annualForecastExpenseTotal)}</strong>
           </div>
         </div>
 
@@ -2549,14 +2596,18 @@
         ${monthsHtml}
       `;
 
-          document.getElementById("toggleAnnualPlanHeader").addEventListener("click", () => {
+      document.getElementById("openForecastDetailBox").addEventListener("click", () => {
+        openForecastDetailModal(yearStr, forecastStats, monthlyRows, annualMinExpenseTotal, annualForecastExpenseTotal);
+      });
+
+      document.getElementById("toggleAnnualPlanHeader").addEventListener("click", () => {
         isAnnualPlanOpen = !isAnnualPlanOpen;
         if (!isAnnualPlanOpen && getAssetSettings().closeAnnualMonthsOnCollapse !== false) {
           openPlanMonths = {};
         }
         renderAnnualPlan();
       });
-        
+
       document.getElementById("openAnnualPlanDonutBtn").addEventListener("click", () => {
         openAnnualPlanDonutModal(yearStr);
       });
@@ -2570,7 +2621,7 @@
         openAnnualPlanEditModal(yearStr, {
           income: annualPlannedIncome,
           fixed: annualFixedTotal,
-          expense: annualPlannedExpenseTotal
+          expense: annualForecastExpenseTotal
         });
       });
 
@@ -2610,6 +2661,7 @@
         });
       });
     }
+
 
 
     // ========== 2. 入力描画・操作 ==========
