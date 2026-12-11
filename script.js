@@ -196,9 +196,10 @@
           : [{ effectiveMonth: "2000-01", amount: Number(f.amount || 0) }]
       }));
 
-      const debts = (Array.isArray(saved.debts) ? saved.debts : []).map(d => ({
+          const debts = (Array.isArray(saved.debts) ? saved.debts : []).map(d => ({
         ...d,
         repaymentDay: d.repaymentDay !== undefined ? Number(d.repaymentDay) : 27,
+        paymentBankId: d.paymentBankId || "",
         lastProcessedMonth: d.lastProcessedMonth || "",
         repaymentHistory: Array.isArray(d.repaymentHistory) ? d.repaymentHistory : []
       }));
