@@ -4039,12 +4039,16 @@
             item.endMonth = endMonth;
             item.color = getColor();
           }
-          processScheduledUpdates();
+                   processScheduledUpdates();
           saveMetaLocalAndCloud();
           closeModal();
           renderAll();
         };
       });
+    }
+
+       function renderAssets() {
+
 
        function renderAssets() {
       const listEl = document.getElementById("assetDebtList");
