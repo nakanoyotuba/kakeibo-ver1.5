@@ -3975,10 +3975,21 @@
           <label>月々の返済額（円）※変更時は当月から反映</label>
           <input type="number" inputmode="numeric" id="mDebtMonthly" class="std-input" value="${item ? item.monthlyAmount : ""}" placeholder="例: 15000" />
         </div>
-        <div class="field-group">
+             <div class="field-group">
           <label>毎月の返済日</label>
           <select id="mDebtRepDay" class="std-input">
             ${buildDayOptionsHtml(curRepDay, "末日")}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>引き落とし口座（返済日に自動減算）</label>
+          <select id="mDebtBank" class="std-input">
+            <option value="">（口座と連動しない）</option>
+            ${(meta.bankBalances || []).map(b => `
+              <option value="${b.id}" ${b.id === (item?.paymentBankId || "") ? "selected" : ""}>
+                ${escapeHtml(b.name)} (${formatYen(b.amount)})
+              </option>
+            `).join("")}
           </select>
         </div>
         <div class="field-group">
@@ -4009,6 +4020,7 @@
           let totalAmount = Number(document.getElementById("mDebtTotal").value || 0);
           const monthlyAmount = Number(document.getElementById("mDebtMonthly").value || 0);
           const repaymentDay = Number(document.getElementById("mDebtRepDay").value);
+          const paymentBankId = document.getElementById("mDebtBank").value || "";
           const endMonth = document.getElementById("mDebtEnd").value || "";
           if (!name) return alert("カテゴリー名を入力してください");
 
@@ -4021,6 +4033,7 @@
               totalAmount,
               monthlyAmount,
               repaymentDay,
+              paymentBankId,
               endMonth,
               lastProcessedMonth: "",
               repaymentHistory: []
@@ -4031,6 +4044,9 @@
               if (curHist) {
                 const diff = monthlyAmount - Number(curHist.amount);
                 totalAmount = Math.max(0, totalAmount - diff);
+                if (curHist.bankId) {
+                  adjustBankBalanceById(curHist.bankId, -diff, `負債「${name}」の返済額変更調整`);
+                }
                 curHist.amount = monthlyAmount;
               }
             }
@@ -4038,16 +4054,16 @@
             item.totalAmount = totalAmount;
             item.monthlyAmount = monthlyAmount;
             item.repaymentDay = repaymentDay;
+            item.paymentBankId = paymentBankId;
             item.endMonth = endMonth;
             item.color = getColor();
           }
           processScheduledUpdates();
           saveMetaLocalAndCloud();
           closeModal();
-          renderAssets();
+          renderAll();
         };
       });
-    }
 
        function renderAssets() {
       const listEl = document.getElementById("assetDebtList");
