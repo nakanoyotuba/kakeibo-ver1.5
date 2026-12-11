@@ -1,4 +1,34 @@
+    const APP_CHANGELOG = [
+      {
+        version: "v2.0.0",
+        date: "2026.12.11",
+        changes: [
+          "設定画面に「通知・予測設定」タブを追加",
+          "予算の8割到達・100%超過時のアプリ内通知＆LINE自動通知を実装",
+          "過去データからのカテゴリー別月平均＆年間支出予測を実装",
+          "毎月末のAI自動まとめ＆100点満点採点レポート機能を追加",
+          "クレジットカード・負債の引き落とし日における銀行口座残高の自動減算に対応"
+        ]
+      },
+      {
+        version: "v1.5.0",
+        date: "2026.12.09",
+        changes: [
+          "日別の資産スナップショット履歴（assetHistory）と資産変動ログを追加",
+          "口座間移動（チャージ・引き出し・送金）で前日比がズレないよう計算ロジックを改善"
+        ]
+      },
+      {
+        version: "v1.0.0",
+        date: "2026.12.01",
+        changes: [
+          "家計簿Webアプリ初期リリース（スプレッドシート連携・予算管理・Gemini AI相談・レシート読み取り）"
+        ]
+      }
+    ];
+
     const LEGACY_CONFIG_KEY = "kakeibo_gas_config_v1";
+
     const LEGACY_CACHE_KEY = "kakeibo_gas_cache_v1";
     const LEGACY_META_KEY = "kakeibo_app_meta_v2";
 
