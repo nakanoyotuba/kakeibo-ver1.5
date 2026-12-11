@@ -4302,7 +4302,7 @@
       return opts;
     }
 
-    function openCreditCardModal(card) {
+     function openCreditCardModal(card) {
       const isNew = !card;
       const defColor = card?.color || "#3b82f6";
       const curClosing = card?.closingDay !== undefined ? Number(card.closingDay) : 0;
@@ -4310,8 +4310,19 @@
       const curPayDay = card?.paymentDay !== undefined ? Number(card.paymentDay) : 27;
 
       openModal(isNew ? "クレジットカードを追加" : "クレジットカードを編集", `
-               <div class="field-group">
+        <div class="field-group">
+          <label>クレジットカード名</label>
+          <input type="text" id="mCardName" class="std-input" value="${escapeHtml(card?.name || "")}" placeholder="例: 楽天カード、三井住友カード" />
+        </div>
+        <div class="field-group">
+          <label>締め日</label>
+          <select id="mCardClosing" class="std-input">
+            ${buildDayOptionsHtml(curClosing, "末日締め")}
+          </select>
+        </div>
+        <div class="field-group">
           <label>引き落とし日</label>
+
           <div class="grid-2col">
             <select id="mCardPayOffset" class="std-input">
               <option value="1" ${curOffset === 1 ? 'selected' : ''}>翌月</option>
