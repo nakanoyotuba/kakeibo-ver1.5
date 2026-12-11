@@ -521,13 +521,21 @@
             <button type="button" class="btn-secondary" id="exportJsonBtn" style="font-size: 0.82rem;">JSON保存</button>
             <label class="btn-secondary" style="text-align: center; font-size: 0.82rem; cursor: pointer;">
               JSON復元
-              <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
-            </label>
+                        <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" />
           </div>
         </div>
       </div>
-    </div>
-  </section>
+
+      <!-- バージョン情報・更新履歴 -->
+      <div id="appVersionFooter" style="margin: 14px 4px 8px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.75); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+        <span style="font-size: 0.78rem; color: var(--muted); font-weight: 700;">アプリバージョン</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span id="appVersionText" style="font-size: 0.8rem; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums;">v2.0.0</span>
+          <span style="font-size: 0.72rem; color: var(--muted);">▶</span>
+        </div>
+      </div>
+    </section>
+
 
   <!-- ========== Gemini チャット入力バー ========== -->
   <div class="chat-input-bar" id="chatInputBar">
