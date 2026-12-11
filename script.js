@@ -4047,9 +4047,7 @@
       });
     }
 
-       function renderAssets() {
-
-
+       
        function renderAssets() {
       const listEl = document.getElementById("assetDebtList");
       listEl.innerHTML = "";
