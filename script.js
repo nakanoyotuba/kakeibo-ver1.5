@@ -4327,17 +4327,7 @@
       const curPayDay = card?.paymentDay !== undefined ? Number(card.paymentDay) : 27;
 
       openModal(isNew ? "クレジットカードを追加" : "クレジットカードを編集", `
-        <div class="field-group">
-          <label>クレジットカード名</label>
-          <input type="text" id="mCardName" class="std-input" value="${escapeHtml(card?.name || "")}" placeholder="例: 楽天カード、三井住友カード" />
-        </div>
-        <div class="field-group">
-          <label>締め日</label>
-          <select id="mCardClosing" class="std-input">
-            ${buildDayOptionsHtml(curClosing, "末日締め")}
-          </select>
-        </div>
-        <div class="field-group">
+               <div class="field-group">
           <label>引き落とし日</label>
           <div class="grid-2col">
             <select id="mCardPayOffset" class="std-input">
@@ -4348,6 +4338,17 @@
               ${buildDayOptionsHtml(curPayDay, "末日")}
             </select>
           </div>
+        </div>
+        <div class="field-group">
+          <label>引き落とし口座（支払日に自動減算）</label>
+          <select id="mCardBank" class="std-input">
+            <option value="">（口座と連動しない）</option>
+            ${(meta.bankBalances || []).map(b => `
+              <option value="${b.id}" ${b.id === (card?.paymentBankId || "") ? "selected" : ""}>
+                ${escapeHtml(b.name)} (${formatYen(b.amount)})
+              </option>
+            `).join("")}
+          </select>
         </div>
         <div class="field-group">
           <label>カードの色</label>
@@ -4365,6 +4366,7 @@
           const closingDay = Number(document.getElementById("mCardClosing").value);
           const paymentMonthOffset = Number(document.getElementById("mCardPayOffset").value);
           const paymentDay = Number(document.getElementById("mCardPayDay").value);
+          const paymentBankId = document.getElementById("mCardBank").value || "";
           if (!name) return alert("クレジットカード名を入力してください");
 
           if (isNew) {
@@ -4374,7 +4376,9 @@
               color: getColor(),
               closingDay,
               paymentMonthOffset,
-              paymentDay
+              paymentDay,
+              paymentBankId,
+              lastDeductedMonth: ""
             });
           } else {
             const oldName = card.name;
@@ -4383,17 +4387,18 @@
             card.closingDay = closingDay;
             card.paymentMonthOffset = paymentMonthOffset;
             card.paymentDay = paymentDay;
+            card.paymentBankId = paymentBankId;
             if (selectedPaymentName === oldName) selectedPaymentName = name;
             meta.fixedCosts.forEach(fc => {
               if (fc.payment === oldName) fc.payment = name;
             });
           }
+          processScheduledUpdates();
           saveMetaLocalAndCloud();
           closeModal();
           renderAll();
         };
       });
-    }
 
     function openAccountFormModal(accObj) {
       const isNew = !accObj;
