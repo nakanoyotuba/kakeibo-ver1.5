@@ -494,7 +494,7 @@
       return tx.payment === "現金" || tx.category === "現金引き出し" || tx.category === "送金";
     }
 
-    function processScheduledUpdates() {
+        function processScheduledUpdates() {
       let metaChanged = false;
       let txChanged = false;
       const currentYm = `${yyyy}-${mm}`;
@@ -503,7 +503,7 @@
 
       transactions.forEach(tx => {
         if (tx.type === "income" && tx.targetBankId && tx.appliedToBank === false && tx.date <= todayStr) {
-          adjustBankBalanceById(tx.targetBankId, Number(tx.amount || 0));
+          adjustBankBalanceById(tx.targetBankId, Number(tx.amount || 0), `${tx.category}の自動入金`);
           tx.appliedToBank = true;
           metaChanged = true;
           txChanged = true;
@@ -513,6 +513,65 @@
           }
         }
       });
+
+      // 1. 負債の毎月返済日自動処理（残高減算 ＋ 指定銀行口座からの自動引き落とし）
+      (meta.debts || []).forEach(d => {
+        if (Number(d.totalAmount) <= 0 || Number(d.monthlyAmount) <= 0) return;
+        const repDay = Number(d.repaymentDay || 0);
+        const targetDay = repDay === 0 ? lastDayOfCurMonth : Math.min(repDay, lastDayOfCurMonth);
+        if (d.endMonth && currentYm > d.endMonth) return;
+
+        if (d.lastProcessedMonth !== currentYm && currentDay >= targetDay) {
+          const payAmt = Math.min(Number(d.totalAmount), Number(d.monthlyAmount));
+          d.totalAmount = Math.max(0, Number(d.totalAmount) - payAmt);
+          d.lastProcessedMonth = currentYm;
+          if (!Array.isArray(d.repaymentHistory)) d.repaymentHistory = [];
+          d.repaymentHistory.push({
+            month: currentYm,
+            amount: payAmt,
+            date: todayStr,
+            bankId: d.paymentBankId || ""
+          });
+          if (d.paymentBankId) {
+            adjustBankBalanceById(d.paymentBankId, -payAmt, `負債「${d.name}」の自動返済引き落とし`);
+          }
+          metaChanged = true;
+        }
+      });
+
+      // 2. クレジットカードの引き落とし日自動処理（指定銀行口座からの自動引き落とし）
+      (meta.creditCards || []).forEach(c => {
+        if (!c.paymentBankId) return;
+        const payDay = Number(c.paymentDay || 0);
+        const targetDay = payDay === 0 ? lastDayOfCurMonth : Math.min(payDay, lastDayOfCurMonth);
+
+        if (c.lastDeductedMonth !== currentYm && currentDay >= targetDay) {
+          const range = getCardBillingRangeForPayMonth(c, currentYm);
+          const autoAmount = transactions
+            .filter(t =>
+              t.type === "expense" &&
+              t.includeInCalc !== false &&
+              t.payment === c.name &&
+              t.date >= range.start &&
+              t.date <= range.end
+            )
+            .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+          const overrideKey = `${currentYm}_${c.id}`;
+          const hasOverride = meta.prevCardOverrides && meta.prevCardOverrides[overrideKey] !== undefined;
+          const payAmt = hasOverride ? Number(meta.prevCardOverrides[overrideKey]) : autoAmount;
+
+          c.lastDeductedMonth = currentYm;
+          if (payAmt > 0) {
+            adjustBankBalanceById(c.paymentBankId, -payAmt, `クレカ「${c.name}」の自動引き落とし`);
+          }
+          metaChanged = true;
+        }
+      });
+
+      if (txChanged) saveTransactionsLocal();
+      if (metaChanged) saveMetaLocalAndCloud();
+    }
 
       (meta.debts || []).forEach(d => {
         if (Number(d.totalAmount) <= 0 || Number(d.monthlyAmount) <= 0) return;
