@@ -569,31 +569,12 @@
         }
       });
 
-      if (txChanged) saveTransactionsLocal();
-      if (metaChanged) saveMetaLocalAndCloud();
-    }
-
-      (meta.debts || []).forEach(d => {
-        if (Number(d.totalAmount) <= 0 || Number(d.monthlyAmount) <= 0) return;
-        const repDay = Number(d.repaymentDay || 0);
-        const targetDay = repDay === 0 ? lastDayOfCurMonth : Math.min(repDay, lastDayOfCurMonth);
-        if (d.endMonth && currentYm > d.endMonth) return;
-
-        if (d.lastProcessedMonth !== currentYm && currentDay >= targetDay) {
-          const payAmt = Math.min(Number(d.totalAmount), Number(d.monthlyAmount));
-          d.totalAmount = Math.max(0, Number(d.totalAmount) - payAmt);
-          d.lastProcessedMonth = currentYm;
-          if (!Array.isArray(d.repaymentHistory)) d.repaymentHistory = [];
-          d.repaymentHistory.push({ month: currentYm, amount: payAmt, date: todayStr });
-          metaChanged = true;
-        }
-      });
-
-      if (txChanged) saveTransactionsLocal();
+           if (txChanged) saveTransactionsLocal();
       if (metaChanged) saveMetaLocalAndCloud();
     }
 
     // タブ切り替え & FAB・チャット入力バー表示制御
+
     const fabInputBtn = document.getElementById("fabInputBtn");
     const chatInputBar = document.getElementById("chatInputBar");
 
