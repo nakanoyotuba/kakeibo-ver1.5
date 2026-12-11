@@ -4557,8 +4557,46 @@
       showToast("アカウントを削除しました");
     }
 
-         function renderSettings() {
+          function openChangelogModal() {
+      const listHtml = APP_CHANGELOG.map((entry, idx) => {
+        const isLatest = idx === 0;
+        const itemsHtml = (entry.changes || [])
+          .map(c => `<div style="font-size: 0.78rem; color: var(--text); line-height: 1.5;">・${escapeHtml(c)}</div>`)
+          .join("");
+        return `
+          <div style="padding: 12px; border-radius: 12px; border: 1px solid ${isLatest ? '#bfdbfe' : 'var(--border)'}; background: ${isLatest ? '#f8fafc' : '#ffffff'};">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 800; font-size: 0.92rem; color: var(--primary); font-variant-numeric: tabular-nums;">${escapeHtml(entry.version)}</span>
+                ${isLatest ? '<span class="active-badge">最新</span>' : ''}
+              </div>
+              <span style="font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums;">${escapeHtml(entry.date)}</span>
+            </div>
+            <div style="display: grid; gap: 3px;">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      openModal("更新履歴（リリースノート）", `
+        <div style="display: grid; gap: 10px; max-height: 60vh; overflow-y: auto;">
+          ${listHtml}
+        </div>
+      `);
+    }
+
+    function renderSettings() {
+      const latestVer = APP_CHANGELOG[0];
+      const verTextEl = document.getElementById("appVersionText");
+      if (verTextEl && latestVer) {
+        verTextEl.textContent = `${latestVer.version} (${latestVer.date})`;
+      }
+      const verFooterEl = document.getElementById("appVersionFooter");
+      if (verFooterEl) {
+        verFooterEl.onclick = openChangelogModal;
+      }
+
       const assetCfg = getAssetSettings();
+
       const deductDebtEl = document.getElementById("toggleDeductDebt");
       if (deductDebtEl) {
         deductDebtEl.checked = Boolean(assetCfg.deductDebtFromTotal);
