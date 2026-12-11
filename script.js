@@ -178,13 +178,15 @@
         ? saved.incomeCategories
         : JSON.parse(JSON.stringify(DEFAULT_META.incomeCategories));
 
-      const creditCards = (Array.isArray(saved.creditCards) ? saved.creditCards : []).map(c => ({
+           const creditCards = (Array.isArray(saved.creditCards) ? saved.creditCards : []).map(c => ({
         id: c.id,
         name: c.name,
         color: c.color || "#3b82f6",
         closingDay: c.closingDay !== undefined ? Number(c.closingDay) : 0,
         paymentMonthOffset: c.paymentMonthOffset !== undefined ? Number(c.paymentMonthOffset) : 1,
-        paymentDay: c.paymentDay !== undefined ? Number(c.paymentDay) : 27
+        paymentDay: c.paymentDay !== undefined ? Number(c.paymentDay) : 27,
+        paymentBankId: c.paymentBankId || "",
+        lastDeductedMonth: c.lastDeductedMonth || ""
       }));
 
       const fixedCosts = (Array.isArray(saved.fixedCosts) ? saved.fixedCosts : DEFAULT_META.fixedCosts).map(f => ({
