@@ -494,12 +494,13 @@
       return tx.payment === "現金" || tx.category === "現金引き出し" || tx.category === "送金";
     }
 
-        function processScheduledUpdates() {
+     function processScheduledUpdates() {
       let metaChanged = false;
       let txChanged = false;
       const currentYm = `${yyyy}-${mm}`;
       const currentDay = today.getDate();
       const lastDayOfCurMonth = new Date(yyyy, today.getMonth() + 1, 0).getDate();
+      const acc = getActiveAccount();
 
       transactions.forEach(tx => {
         if (tx.type === "income" && tx.targetBankId && tx.appliedToBank === false && tx.date <= todayStr) {
@@ -507,14 +508,13 @@
           tx.appliedToBank = true;
           metaChanged = true;
           txChanged = true;
-          const acc = getActiveAccount();
           if (acc && acc.url && acc.token) {
             postToGas({ action: "update", tx }).catch(() => {});
           }
         }
       });
 
-      // 1. 負債の毎月返済日自動処理（残高減算 ＋ 指定銀行口座からの自動引き落とし）
+      // 1. 負債の毎月返済日自動処理（残高減算 ＋ 指定銀行口座からの自動引き落とし ＋ 履歴追加）
       (meta.debts || []).forEach(d => {
         if (Number(d.totalAmount) <= 0 || Number(d.monthlyAmount) <= 0) return;
         const repDay = Number(d.repaymentDay || 0);
@@ -523,23 +523,48 @@
 
         if (d.lastProcessedMonth !== currentYm && currentDay >= targetDay) {
           const payAmt = Math.min(Number(d.totalAmount), Number(d.monthlyAmount));
+          const execDate = `${currentYm}-${String(targetDay).padStart(2, "0")}`;
+          const targetBank = (meta.bankBalances || []).find(b => b.id === d.paymentBankId);
+
           d.totalAmount = Math.max(0, Number(d.totalAmount) - payAmt);
           d.lastProcessedMonth = currentYm;
           if (!Array.isArray(d.repaymentHistory)) d.repaymentHistory = [];
           d.repaymentHistory.push({
             month: currentYm,
             amount: payAmt,
-            date: todayStr,
+            date: execDate,
             bankId: d.paymentBankId || ""
           });
+
           if (d.paymentBankId) {
             adjustBankBalanceById(d.paymentBankId, -payAmt, `負債「${d.name}」の自動返済引き落とし`);
+          }
+
+          if (payAmt > 0) {
+            const autoTx = {
+              id: `debt_auto_${d.id}_${currentYm}_${Date.now()}`,
+              type: "expense",
+              date: execDate,
+              category: "その他支出",
+              payment: targetBank ? targetBank.name : "口座引き落とし",
+              amount: payAmt,
+              memo: `【自動返済】${d.name}${targetBank ? `（出金: ${targetBank.name}）` : ""}`,
+              includeInCalc: false,
+              sourceBankId: d.paymentBankId || "",
+              targetBankId: "",
+              appliedToBank: true
+            };
+            transactions.push(autoTx);
+            txChanged = true;
+            if (acc && acc.url && acc.token) {
+              postToGas({ action: "add", tx: autoTx }).catch(() => {});
+            }
           }
           metaChanged = true;
         }
       });
 
-      // 2. クレジットカードの引き落とし日自動処理（指定銀行口座からの自動引き落とし）
+      // 2. クレジットカードの引き落とし日自動処理（指定銀行口座からの自動引き落とし ＋ 履歴追加）
       (meta.creditCards || []).forEach(c => {
         if (!c.paymentBankId) return;
         const payDay = Number(c.paymentDay || 0);
@@ -560,13 +585,39 @@
           const overrideKey = `${currentYm}_${c.id}`;
           const hasOverride = meta.prevCardOverrides && meta.prevCardOverrides[overrideKey] !== undefined;
           const payAmt = hasOverride ? Number(meta.prevCardOverrides[overrideKey]) : autoAmount;
+          const execDate = `${currentYm}-${String(targetDay).padStart(2, "0")}`;
+          const targetBank = (meta.bankBalances || []).find(b => b.id === c.paymentBankId);
 
           c.lastDeductedMonth = currentYm;
           if (payAmt > 0) {
             adjustBankBalanceById(c.paymentBankId, -payAmt, `クレカ「${c.name}」の自動引き落とし`);
+            const autoTx = {
+              id: `card_auto_${c.id}_${currentYm}_${Date.now()}`,
+              type: "expense",
+              date: execDate,
+              category: "その他支出",
+              payment: targetBank ? targetBank.name : c.name,
+              amount: payAmt,
+              memo: `【カード引き落とし】${c.name}${targetBank ? `（出金: ${targetBank.name}）` : ""}`,
+              includeInCalc: false,
+              sourceBankId: c.paymentBankId,
+              targetBankId: "",
+              appliedToBank: true
+            };
+            transactions.push(autoTx);
+            txChanged = true;
+            if (acc && acc.url && acc.token) {
+              postToGas({ action: "add", tx: autoTx }).catch(() => {});
+            }
           }
           metaChanged = true;
         }
+      });
+
+      if (txChanged) saveTransactionsLocal();
+      if (metaChanged) saveMetaLocalAndCloud();
+    }
+
       });
 
            if (txChanged) saveTransactionsLocal();
