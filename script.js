@@ -644,12 +644,6 @@
         }
       });
 
-      if (txChanged) saveTransactionsLocal();
-      if (metaChanged) saveMetaLocalAndCloud();
-    }
-
-      });
-
            if (txChanged) saveTransactionsLocal();
       if (metaChanged) saveMetaLocalAndCloud();
     }
