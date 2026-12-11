@@ -4378,14 +4378,16 @@
               if (fc.payment === oldName) fc.payment = name;
             });
           }
-          processScheduledUpdates();
+                  processScheduledUpdates();
           saveMetaLocalAndCloud();
           closeModal();
           renderAll();
         };
       });
+    }
 
     function openAccountFormModal(accObj) {
+
       const isNew = !accObj;
       if (isNew && accounts.length >= 3) {
         return showToast("最大3つまで登録できます");
