@@ -1284,7 +1284,7 @@
       });
     }
 
-    (function injectHomeHistoryButton() {
+       (function injectHomeHistoryButton() {
       const pickerEl = document.getElementById("homeMonthPicker");
       if (!pickerEl) return;
       const monthTrigger = pickerEl.closest("label, .icon-btn, button") || pickerEl.parentElement;
@@ -1296,7 +1296,7 @@
       histBtn.id = "homeOpenHistoryBtn";
       histBtn.className = "icon-btn";
       histBtn.title = "この月の履歴を表示";
-      histBtn.style.cssText = "width:34px; height:34px; margin-right:6px; display:inline-flex; align-items:center; justify-content:center;";
+      histBtn.style.cssText = "width:34px; height:34px; border-radius:50%; margin:0; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;";
       histBtn.innerHTML = `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:17px; height:17px;">
           <line x1="4" y1="7" x2="20" y2="7"></line>
