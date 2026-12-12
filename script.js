@@ -4463,16 +4463,15 @@
             </select>
           </div>
         </div>
-        <div class="field-group">
-          <label>引き落とし口座（支払日に自動減算）</label>
-          <select id="mCardBank" class="std-input">
-            <option value="">（口座と連動しない）</option>
-            ${(meta.bankBalances || []).map(b => `
-              <option value="${b.id}" ${b.id === (card?.paymentBankId || "") ? "selected" : ""}>
-                ${escapeHtml(b.name)} (${formatYen(b.amount)})
-              </option>
-            `).join("")}
-          </select>
+             <div class="field-group" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <label style="margin:0;">分割払い設定を有効にする</label>
+            <div style="font-size:0.72rem; color:var(--muted);">オンにすると入力時に支払い回数を選べます</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="mCardInstallments" ${card?.allowInstallments ? "checked" : ""} />
+            <span class="ios-slider"></span>
+          </label>
         </div>
         <div class="field-group">
           <label>カードの色</label>
@@ -4491,6 +4490,7 @@
           const paymentMonthOffset = Number(document.getElementById("mCardPayOffset").value);
           const paymentDay = Number(document.getElementById("mCardPayDay").value);
           const paymentBankId = document.getElementById("mCardBank").value || "";
+          const allowInstallments = document.getElementById("mCardInstallments").checked;
           if (!name) return alert("クレジットカード名を入力してください");
 
           if (isNew) {
@@ -4502,7 +4502,8 @@
               paymentMonthOffset,
               paymentDay,
               paymentBankId,
-              lastDeductedMonth: ""
+              lastDeductedMonth: "",
+              allowInstallments
             });
           } else {
             const oldName = card.name;
@@ -4512,6 +4513,7 @@
             card.paymentMonthOffset = paymentMonthOffset;
             card.paymentDay = paymentDay;
             card.paymentBankId = paymentBankId;
+            card.allowInstallments = allowInstallments;
             if (selectedPaymentName === oldName) selectedPaymentName = name;
             meta.fixedCosts.forEach(fc => {
               if (fc.payment === oldName) fc.payment = name;
