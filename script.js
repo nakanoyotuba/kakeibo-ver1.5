@@ -1691,12 +1691,15 @@
         cardBreakdownEl.innerHTML = rowsHtml;
       }
 
-      // --- 2. 前月分のカード別支払い額合計 ---
+           // --- 2. 前月分のカード別支払い額合計 ---
       const prevCardBreakdownEl = document.getElementById("prevCardExpenseBreakdownList");
       prevCardBreakdownEl.innerHTML = "";
       let totalPrevCardPayment = 0;
 
-                  registeredCards.forEach(c => {
+      if (registeredCards.length === 0) {
+        prevCardBreakdownEl.innerHTML = `<div class="card-breakdown-row" style="justify-content:center; color:var(--muted);">クレジットカードが未登録です</div>`;
+      } else {
+        registeredCards.forEach(c => {
           const range = getCardBillingRangeForPayMonth(c, selectedMonth);
           const autoAmount = getCardAutoBillAmountForPayMonth(c, selectedMonth);
 
