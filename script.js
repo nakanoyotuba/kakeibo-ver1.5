@@ -1128,8 +1128,129 @@
       renderAll();
     }
 
-    document.getElementById("homeMonthPicker").addEventListener("change", e => setMonth(e.target.value));
-    document.getElementById("historyMonthPicker").addEventListener("change", e => setMonth(e.target.value));
+      document.getElementById("homeMonthPicker").addEventListener("change", e => setMonth(e.target.value));
+    document.getElementById("historyMonthPicker")?.addEventListener("change", e => setMonth(e.target.value));
+
+    function openMonthHistoryModal() {
+      const [y, m] = selectedMonth.split("-").map(Number);
+      const monthTxs = transactions
+        .filter(t => t.date.startsWith(selectedMonth))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+      openModal(`${y}年${m}月の履歴（${monthTxs.length}件）`, `
+        <div id="modalMonthHistoryContainer" style="max-height: 64vh; overflow-y: auto;"></div>
+      `, () => {
+        const container = document.getElementById("modalMonthHistoryContainer");
+        if (!container) return;
+        if (monthTxs.length === 0) {
+          container.innerHTML = `<div class="empty-box">この月の記録はまだありません</div>`;
+          return;
+        }
+
+        const groups = {};
+        monthTxs.forEach(tx => {
+          if (!groups[tx.date]) groups[tx.date] = [];
+          groups[tx.date].push(tx);
+        });
+
+        Object.entries(groups).forEach(([dateStr, list]) => {
+          const dayTotal = list
+            .filter(t => t.type === "expense" && t.includeInCalc !== false)
+            .reduce((s, t) => s + Number(t.amount), 0);
+
+          const groupCard = document.createElement("div");
+          groupCard.className = "history-group";
+          groupCard.style.marginBottom = "10px";
+
+          const band = document.createElement("div");
+          band.className = "history-date-band";
+          band.innerHTML = `
+            <span>${formatDateJa(dateStr)}</span>
+            <span>${dayTotal > 0 ? "-" + formatYen(dayTotal) : ""}</span>
+          `;
+          groupCard.appendChild(band);
+
+          list.forEach(tx => {
+            const color = getCategoryColor(tx.category, tx.type);
+            const offBadge = tx.includeInCalc === false ? `<span class="badge-off">対象外</span>` : "";
+            const pendingBadge = (tx.type === "income" && tx.targetBankId && tx.appliedToBank === false) ? `<span class="badge-bank">入金予定</span>` : "";
+            const subText = [tx.payment, tx.memo].filter(Boolean).join(" ・ ");
+
+            const row = createSwipeItem({
+              innerHtml: `
+                <div class="item-left">
+                  <span class="color-dot" style="background: ${color};"></span>
+                  <div style="min-width:0;">
+                    <div class="item-name">${escapeHtml(tx.category)} ${offBadge} ${pendingBadge}</div>
+                    ${subText ? `<div class="item-sub">${escapeHtml(subText)}</div>` : ""}
+                  </div>
+                </div>
+                <div class="item-right" style="color: ${tx.type === 'expense' ? 'var(--text)' : 'var(--income)'};">
+                  ${tx.type === "expense" ? "" : "+"}${formatYen(tx.amount)}
+                </div>
+              `,
+              onTap: () => {
+                closeModal();
+                openTxEditModal(tx);
+              },
+              onDelete: async () => {
+                let metaChanged = false;
+                if (tx.type === "expense" && BANK_DEDUCT_CATEGORIES.has(tx.category) && tx.sourceBankId) {
+                  adjustBankBalanceById(tx.sourceBankId, Number(tx.amount || 0));
+                  metaChanged = true;
+                }
+                if (shouldDeductCashAsset(tx)) {
+                  adjustCashAsset(Number(tx.amount || 0));
+                  metaChanged = true;
+                }
+                if (tx.type === "income" && tx.targetBankId && tx.appliedToBank !== false) {
+                  adjustBankBalanceById(tx.targetBankId, -Number(tx.amount || 0));
+                  metaChanged = true;
+                }
+                if (metaChanged) saveMetaLocalAndCloud();
+
+                transactions = transactions.filter(x => x.id !== tx.id);
+                saveTransactionsLocal();
+                renderAll();
+                openMonthHistoryModal();
+                const acc = getActiveAccount();
+                if (acc && acc.url && acc.token) {
+                  postToGas({ action: "delete", id: tx.id }).catch(() => {});
+                }
+                showToast("削除しました");
+              }
+            });
+            groupCard.appendChild(row);
+          });
+
+          container.appendChild(groupCard);
+        });
+      });
+    }
+
+    (function injectHomeHistoryButton() {
+      const pickerEl = document.getElementById("homeMonthPicker");
+      if (!pickerEl) return;
+      const monthTrigger = pickerEl.closest("label, .icon-btn, button") || pickerEl.parentElement;
+      if (!monthTrigger || !monthTrigger.parentElement) return;
+      if (document.getElementById("homeOpenHistoryBtn")) return;
+
+      const histBtn = document.createElement("button");
+      histBtn.type = "button";
+      histBtn.id = "homeOpenHistoryBtn";
+      histBtn.className = "icon-btn";
+      histBtn.title = "この月の履歴を表示";
+      histBtn.style.cssText = "width:34px; height:34px; margin-right:6px; display:inline-flex; align-items:center; justify-content:center;";
+      histBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:17px; height:17px;">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="14" y2="17"></line>
+        </svg>
+      `;
+      histBtn.addEventListener("click", openMonthHistoryModal);
+      monthTrigger.parentElement.insertBefore(histBtn, monthTrigger);
+    })();
 
     // スワイプ削除コンポーネント生成
     function createSwipeItem({ innerHtml, onTap, onDelete, extraClass = "" }) {
