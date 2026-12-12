@@ -1967,13 +1967,24 @@
            const dayDiff = computeAssetsDayDiff(netAssets);
       recordDailyAssetSnapshot(grossAssets, netAssets, totalDebtBalance, dayDiff);
 
-      const diffEl = document.getElementById("homeAssetsDiff");
+            const diffEl = document.getElementById("homeAssetsDiff");
       if (isDeductDebt) {
         diffEl.textContent = "前日比 -";
         diffEl.style.color = "var(--muted)";
+        diffEl.style.cursor = "default";
+        diffEl.onclick = null;
       } else {
         diffEl.textContent = `前日比 ${formatSignedYen(dayDiff)}`;
         diffEl.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--muted)");
+        diffEl.style.cursor = "pointer";
+        diffEl.style.display = "inline-block";
+        diffEl.style.padding = "2px 8px";
+        diffEl.style.borderRadius = "999px";
+        diffEl.style.background = "rgba(15, 23, 42, 0.04)";
+        diffEl.onclick = e => {
+          e.stopPropagation();
+          openDayDiffBreakdownModal(dayDiff);
+        };
       }
 
       // 収入ドロワー描画
