@@ -5699,10 +5699,379 @@
     }
 
         // 初期化（デフォルトは現在の年月）
+       // ========== 7. アプリ起動時ロック（パスワード＆Face ID / WebAuthn） ==========
+    const APP_LOCK_STORAGE_KEY = "kakeibo_security_lock_v1";
+    let lockBackgroundTimestamp = 0;
+
+    function getAppLockConfig() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(APP_LOCK_STORAGE_KEY) || "null");
+        if (raw && typeof raw === "object") {
+          return {
+            enabled: Boolean(raw.enabled),
+            pinHash: String(raw.pinHash || ""),
+            webauthnCredId: String(raw.webauthnCredId || ""),
+            autoLockMinutes: raw.autoLockMinutes !== undefined ? Number(raw.autoLockMinutes) : 1
+          };
+        }
+      } catch (e) {}
+      return { enabled: false, pinHash: "", webauthnCredId: "", autoLockMinutes: 1 };
+    }
+
+    function saveAppLockConfig(cfg) {
+      localStorage.setItem(APP_LOCK_STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    async function hashPinString(pin) {
+      const data = new TextEncoder().encode("kakeibo_salt_" + String(pin));
+      const hashBuf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function bufferToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let str = "";
+      bytes.forEach(b => { str += String.fromCharCode(b); });
+      return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function base64UrlToBuffer(b64url) {
+      const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function registerFaceIdPasskey() {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        throw new Error("このブラウザはFace ID / Touch ID（パスキー）に対応していません");
+      }
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16);
+      crypto.getRandomValues(userId);
+
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "家計簿アプリ" },
+          user: {
+            id: userId,
+            name: "kakeibo_owner",
+            displayName: "家計簿オーナー"
+          },
+          pubKeyCredParams: [
+            { type: "public-key", alg: -7 },
+            { type: "public-key", alg: -257 }
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required"
+          },
+          timeout: 60000
+        }
+      });
+
+      if (!cred || !cred.rawId) throw new Error("生体認証の登録がキャンセルされました");
+      const cfg = getAppLockConfig();
+      cfg.webauthnCredId = bufferToBase64Url(cred.rawId);
+      saveAppLockConfig(cfg);
+    }
+
+    async function verifyFaceIdPasskey() {
+      const cfg = getAppLockConfig();
+      if (!cfg.webauthnCredId) throw new Error("Face IDが未登録です");
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{
+            type: "public-key",
+            id: base64UrlToBuffer(cfg.webauthnCredId)
+          }],
+          userVerification: "required",
+          timeout: 60000
+        }
+      });
+      return Boolean(assertion);
+    }
+
+    function showAppLockOverlay(autoTriggerFaceId = true) {
+      const cfg = getAppLockConfig();
+      if (!cfg.enabled || !cfg.pinHash) return;
+
+      let overlay = document.getElementById("appLockScreen");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "appLockScreen";
+        document.body.appendChild(overlay);
+      }
+
+      const hasFaceId = Boolean(cfg.webauthnCredId && window.PublicKeyCredential);
+      overlay.style.cssText = `
+        position: fixed; inset: 0; z-index: 99999;
+        background: rgba(248, 250, 252, 0.96);
+        backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 24px;
+      `;
+
+      overlay.innerHTML = `
+        <div style="width: 100%; max-width: 340px; background: #ffffff; border: 1px solid var(--border); border-radius: 22px; padding: 24px 20px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12); text-align: center;">
+          <div style="width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div style="font-size: 1.05rem; font-weight: 800; color: var(--text); margin-bottom: 4px;">家計簿はロックされています</div>
+          <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 16px;">パスワードを入力してロックを解除</div>
+
+          <input type="password" inputmode="numeric" id="lockPinInput" class="std-input" placeholder="パスワード（数字）" style="text-align: center; font-size: 1.2rem; letter-spacing: 0.25em; margin-bottom: 8px;" />
+          <div id="lockErrorMsg" style="font-size: 0.76rem; color: var(--expense); font-weight: 700; min-height: 18px; margin-bottom: 8px;"></div>
+
+          <button type="button" id="unlockByPinBtn" class="btn-save" style="width: 100%; padding: 12px; font-size: 0.92rem;">ロック解除</button>
+
+          ${hasFaceId ? `
+            <button type="button" id="unlockByFaceIdBtn" class="btn-secondary" style="width: 100%; margin-top: 10px; padding: 11px; font-size: 0.86rem; color: var(--primary); border-color: #bfdbfe; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                <circle cx="9" cy="10" r="1"></circle>
+                <circle cx="15" cy="10" r="1"></circle>
+                <path d="M9.5 15a3.5 3.5 0 0 0 5 0"></path>
+              </svg>
+              <span>Face ID / Touch ID で解除</span>
+            </button>
+          ` : ""}
+        </div>
+      `;
+
+      const pinInput = document.getElementById("lockPinInput");
+      const errEl = document.getElementById("lockErrorMsg");
+
+      function unlockSuccess() {
+        overlay.style.display = "none";
+        overlay.innerHTML = "";
+      }
+
+      async function tryPinUnlock() {
+        const val = pinInput.value.trim();
+        if (!val) {
+          errEl.textContent = "パスワードを入力してください";
+          return;
+        }
+        const hashed = await hashPinString(val);
+        if (hashed === cfg.pinHash) {
+          unlockSuccess();
+        } else {
+          errEl.textContent = "パスワードが違います";
+          pinInput.value = "";
+          pinInput.focus();
+        }
+      }
+
+      document.getElementById("unlockByPinBtn").onclick = tryPinUnlock;
+      pinInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryPinUnlock();
+        }
+      });
+
+      const faceBtn = document.getElementById("unlockByFaceIdBtn");
+      if (faceBtn) {
+        const triggerBio = async () => {
+          errEl.textContent = "";
+          try {
+            const ok = await verifyFaceIdPasskey();
+            if (ok) unlockSuccess();
+          } catch (e) {
+            errEl.textContent = "生体認証がキャンセルされました（パスワードで解除できます）";
+          }
+        };
+        faceBtn.onclick = triggerBio;
+        if (autoTriggerFaceId) {
+          setTimeout(triggerBio, 250);
+        }
+      } else {
+        setTimeout(() => pinInput.focus(), 150);
+      }
+    }
+
+    function injectSecuritySettingsCard() {
+      const settingsView = document.getElementById("view-settings");
+      if (!settingsView) return;
+      let card = document.getElementById("securityLockSettingsCard");
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "securityLockSettingsCard";
+        card.className = "card";
+        const verFooter = document.getElementById("appVersionFooter");
+        if (verFooter) settingsView.insertBefore(card, verFooter);
+        else settingsView.appendChild(card);
+      }
+
+      const cfg = getAppLockConfig();
+      const statusLabel = cfg.enabled ? (cfg.webauthnCredId ? "PIN + Face ID有効" : "PINロック有効") : "オフ";
+
+      card.innerHTML = `
+        <div class="card-header" style="margin-bottom: 10px;">
+          <div class="card-title"><span>🔒 アプリロック（パスワード・Face ID）</span></div>
+          <span style="font-size: 0.76rem; font-weight: 700; color: ${cfg.enabled ? 'var(--income)' : 'var(--muted)'};">${statusLabel}</span>
+        </div>
+
+        <div style="display: grid; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 0.84rem; font-weight: 700;">起動時ロックを有効にする</div>
+              <div style="font-size: 0.72rem; color: var(--muted);">アプリを開いたときに認証を求めます</div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleAppLockEnabled" ${cfg.enabled ? "checked" : ""} />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-secondary" id="setupLockPinBtn" style="flex: 1; font-size: 0.8rem;">
+              🔑 ${cfg.pinHash ? "パスワード変更" : "パスワード設定"}
+            </button>
+            <button type="button" class="btn-secondary" id="setupFaceIdBtn" style="flex: 1; font-size: 0.8rem; color: var(--primary);">
+              👤 ${cfg.webauthnCredId ? "Face ID再登録" : "Face IDを登録"}
+            </button>
+          </div>
+
+          ${cfg.webauthnCredId ? `
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted);">
+              <span>✓ この端末にFace ID / Touch IDが登録されています</span>
+              <button type="button" id="removeFaceIdBtn" style="border: none; background: none; color: var(--expense); font-size: 0.75rem; font-weight: 700; cursor: pointer;">解除</button>
+            </div>
+          ` : ""}
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px dashed var(--border);">
+            <span style="font-size: 0.8rem; font-weight: 700;">バックグラウンド復帰時の再ロック</span>
+            <select id="autoLockMinutesSelect" class="std-input" style="width: auto; padding: 6px 10px; font-size: 0.8rem;">
+              <option value="0" ${cfg.autoLockMinutes === 0 ? "selected" : ""}>すぐにロック</option>
+              <option value="1" ${cfg.autoLockMinutes === 1 ? "selected" : ""}>1分後</option>
+              <option value="5" ${cfg.autoLockMinutes === 5 ? "selected" : ""}>5分後</option>
+              <option value="-1" ${cfg.autoLockMinutes === -1 ? "selected" : ""}>しない</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("setupLockPinBtn").onclick = () => {
+        openModal(cfg.pinHash ? "ロック用パスワードの変更" : "ロック用パスワードの設定", `
+          <div class="field-group">
+            <label>新しいパスワード（4桁以上の数字推奨）</label>
+            <input type="password" inputmode="numeric" id="mNewPin1" class="std-input" placeholder="例: 1234" />
+          </div>
+          <div class="field-group">
+            <label>確認のためもう一度入力</label>
+            <input type="password" inputmode="numeric" id="mNewPin2" class="std-input" placeholder="同じパスワードを入力" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+            <button type="button" class="btn-save" id="mSave">保存して有効化</button>
+          </div>
+        `, () => {
+          document.getElementById("mCancel").onclick = closeModal;
+          document.getElementById("mSave").onclick = async () => {
+            const p1 = document.getElementById("mNewPin1").value.trim();
+            const p2 = document.getElementById("mNewPin2").value.trim();
+            if (p1.length < 4) return alert("4文字以上のパスワードを設定してください");
+            if (p1 !== p2) return alert("確認用パスワードが一致しません");
+            const latest = getAppLockConfig();
+            latest.pinHash = await hashPinString(p1);
+            latest.enabled = true;
+            saveAppLockConfig(latest);
+            closeModal();
+            injectSecuritySettingsCard();
+            showToast("起動時パスワードロックを有効にしました");
+          };
+        });
+      };
+
+      document.getElementById("toggleAppLockEnabled").onchange = e => {
+        const latest = getAppLockConfig();
+        if (e.target.checked && !latest.pinHash) {
+          e.target.checked = false;
+          document.getElementById("setupLockPinBtn").click();
+          return;
+        }
+        latest.enabled = e.target.checked;
+        saveAppLockConfig(latest);
+        injectSecuritySettingsCard();
+        showToast(latest.enabled ? "アプリロックをオンにしました" : "アプリロックをオフにしました");
+      };
+
+      document.getElementById("setupFaceIdBtn").onclick = async () => {
+        const latest = getAppLockConfig();
+        if (!latest.pinHash) {
+          showToast("先にバックアップ用のパスワードを設定してください");
+          document.getElementById("setupLockPinBtn").click();
+          return;
+        }
+        try {
+          await registerFaceIdPasskey();
+          const updated = getAppLockConfig();
+          updated.enabled = true;
+          saveAppLockConfig(updated);
+          injectSecuritySettingsCard();
+          showToast("Face ID / Touch ID を登録しました");
+        } catch (err) {
+          showToast("登録失敗: " + err.message);
+        }
+      };
+
+      const remFaceBtn = document.getElementById("removeFaceIdBtn");
+      if (remFaceBtn) {
+        remFaceBtn.onclick = () => {
+          const latest = getAppLockConfig();
+          latest.webauthnCredId = "";
+          saveAppLockConfig(latest);
+          injectSecuritySettingsCard();
+          showToast("Face IDの登録を解除しました");
+        };
+      }
+
+      document.getElementById("autoLockMinutesSelect").onchange = e => {
+        const latest = getAppLockConfig();
+        latest.autoLockMinutes = Number(e.target.value);
+        saveAppLockConfig(latest);
+        showToast("自動再ロック設定を保存しました");
+      };
+    }
+
+    const _origRenderSettings = renderSettings;
+    renderSettings = function() {
+      _origRenderSettings();
+      injectSecuritySettingsCard();
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      const cfg = getAppLockConfig();
+      if (!cfg.enabled || !cfg.pinHash || cfg.autoLockMinutes < 0) return;
+      if (document.hidden) {
+        lockBackgroundTimestamp = Date.now();
+      } else if (lockBackgroundTimestamp > 0) {
+        const elapsedMin = (Date.now() - lockBackgroundTimestamp) / 60000;
+        if (elapsedMin >= cfg.autoLockMinutes) {
+          showAppLockOverlay(true);
+        }
+        lockBackgroundTimestamp = 0;
+      }
+    });
+
     selectedMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
     updateDateDisplay();
     syncInputModeUI();
     processScheduledUpdates();
     setMonth(selectedMonth);
+    showAppLockOverlay(true);
     fetchFromGas(true);
 
