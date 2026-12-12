@@ -1151,16 +1151,36 @@
       }
     });
 
-    // 月同期
+      // 月同期
     function setMonth(newMonth) {
       if (!newMonth) return;
       selectedMonth = newMonth;
-      document.getElementById("homeMonthPicker").value = selectedMonth;
-      document.getElementById("historyMonthPicker").value = selectedMonth;
+      const homePicker = document.getElementById("homeMonthPicker");
+      const histPicker = document.getElementById("historyMonthPicker");
+      if (homePicker) homePicker.value = selectedMonth;
+      if (histPicker) histPicker.value = selectedMonth;
+
       const [y, m] = selectedMonth.split("-").map(Number);
-      const label = (y === today.getFullYear()) ? `${m}月` : `${y}年${m}月`;
-      document.getElementById("homeMonthLabel").textContent = label;
-      document.getElementById("historyMonthLabel").textContent = label;
+      const shortMonthLabel = String(m);
+      const homeLabelEl = document.getElementById("homeMonthLabel");
+      if (homeLabelEl) {
+        homeLabelEl.textContent = shortMonthLabel;
+        const circleTrigger = homeLabelEl.closest("label, .icon-btn, button") || homeLabelEl.parentElement;
+        if (circleTrigger) {
+          circleTrigger.title = `${y}年${m}月（タップして月を変更）`;
+          circleTrigger.style.cssText = "width:34px; height:34px; border-radius:50%; position:relative; display:inline-flex; align-items:center; justify-content:center; font-size:0.86rem; font-weight:800; color:var(--primary); background:var(--primary-soft); border:1px solid #bfdbfe; cursor:pointer; flex-shrink:0; padding:0;";
+          const rightGroup = circleTrigger.parentElement;
+          if (rightGroup) {
+            rightGroup.style.display = "inline-flex";
+            rightGroup.style.alignItems = "center";
+            rightGroup.style.gap = "6px";
+          }
+        }
+      }
+      const histLabelEl = document.getElementById("historyMonthLabel");
+      if (histLabelEl) {
+        histLabelEl.textContent = (y === today.getFullYear()) ? `${m}月` : `${y}年${m}月`;
+      }
       renderAll();
     }
 
