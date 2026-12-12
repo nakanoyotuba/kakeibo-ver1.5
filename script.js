@@ -271,7 +271,9 @@
             dailyBaseHistory: (saved.dailyBaseHistory && typeof saved.dailyBaseHistory === "object") ? saved.dailyBaseHistory : {},
       assetHistory: (saved.assetHistory && typeof saved.assetHistory === "object") ? saved.assetHistory : {},
       assetChangeLogs: Array.isArray(saved.assetChangeLogs) ? saved.assetChangeLogs : [],
+        assetChangeLogs: Array.isArray(saved.assetChangeLogs) ? saved.assetChangeLogs : [],
       annualPlans: (saved.annualPlans && typeof saved.annualPlans === "object") ? saved.annualPlans : {},
+      savingGoals: Array.isArray(saved.savingGoals) ? saved.savingGoals : [],
               assetSettings: {
         deductDebtFromTotal: Boolean(saved.assetSettings?.deductDebtFromTotal),
         includeDebtInBudgetChart: Boolean(saved.assetSettings?.includeDebtInBudgetChart),
