@@ -5223,12 +5223,16 @@
         accListEl.appendChild(row);
       });
 
-      const addArea = document.getElementById("accountAddArea");
+           const addArea = document.getElementById("accountAddArea");
       if (accounts.length >= 3) {
         addArea.innerHTML = `<div style="margin-top: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); font-weight: 600;">最大3つまで登録できます</div>`;
       } else {
         addArea.innerHTML = `<button type="button" class="add-row-btn" id="addAccountBtn">＋ アカウントを追加</button>`;
         document.getElementById("addAccountBtn").addEventListener("click", () => openAccountFormModal(null));
+      }
+
+      if (typeof injectSecuritySettingsCard === "function") {
+        injectSecuritySettingsCard();
       }
     }
 
