@@ -6217,8 +6217,9 @@
        selectedMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
     updateDateDisplay();
     syncInputModeUI();
-    processScheduledUpdates();
+     processScheduledUpdates();
     setMonth(selectedMonth);
+    splitNotifyAndPredictCards();
     injectSecuritySettingsCard();
     showAppLockOverlay(true);
     fetchFromGas(true);
