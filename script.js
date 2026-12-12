@@ -1565,9 +1565,19 @@
       });
     }
 
-    function renderHome() {
+       function renderHome() {
       const currentAcc = getActiveAccount();
-      document.getElementById("headerAccountName").textContent = currentAcc ? currentAcc.name : "個人用";
+      const accSwitchBtn = document.getElementById("headerAccountSwitchBtn");
+      if (accSwitchBtn) {
+        const accLabel = currentAcc ? currentAcc.name : "個人用";
+        accSwitchBtn.title = `アカウント切替（現在: ${accLabel}）`;
+        accSwitchBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        `;
+      }
 
       const monthTxs = transactions.filter(t => t.date.startsWith(selectedMonth));
 
