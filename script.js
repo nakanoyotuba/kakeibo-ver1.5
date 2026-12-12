@@ -3880,7 +3880,51 @@
       renderAll();
     }
 
-    async function sendGeminiMessage(customText = null) {
+      let geminiAbortController = null;
+    let isGeminiThinking = false;
+    let defaultSendBtnHtml = "";
+
+    // チャット入力欄を改行可能なtextareaへアップグレード
+    (function upgradeChatInputToTextarea() {
+      const oldInput = document.getElementById("chatInputField");
+      if (!oldInput || oldInput.tagName === "TEXTAREA") return;
+      const ta = document.createElement("textarea");
+      ta.id = "chatInputField";
+      ta.rows = 1;
+      ta.placeholder = oldInput.placeholder || "Geminiに相談・入力...";
+      ta.className = oldInput.className;
+      ta.style.cssText = "flex:1; border:none; outline:none; background:transparent; resize:none; font:inherit; font-size:0.92rem; line-height:1.4; max-height:110px; overflow-y:auto; padding:6px 4px;";
+      oldInput.parentNode.replaceChild(ta, oldInput);
+
+      ta.addEventListener("input", () => {
+        ta.style.height = "auto";
+        ta.style.height = Math.min(110, ta.scrollHeight) + "px";
+      });
+    })();
+
+    function setChatSendButtonThinkingState(thinking) {
+      isGeminiThinking = thinking;
+      const sendBtn = document.getElementById("chatSendBtn");
+      if (!sendBtn) return;
+      if (!defaultSendBtnHtml) {
+        defaultSendBtnHtml = sendBtn.innerHTML;
+      }
+      if (thinking) {
+        sendBtn.disabled = false;
+        sendBtn.title = "生成を停止";
+        sendBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px;">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          </svg>
+        `;
+      } else {
+        sendBtn.disabled = false;
+        sendBtn.title = "送信";
+        sendBtn.innerHTML = defaultSendBtnHtml;
+      }
+    }
+
+    async function sendGeminiMessage(customText = null, skipPushUserMsg = false) {
       const inputEl = document.getElementById("chatInputField");
       const text = (customText !== null ? customText : inputEl.value).trim();
       if (!text) return;
@@ -3896,15 +3940,20 @@
         session.title = text.slice(0, 18) + (text.length > 18 ? "..." : "");
       }
 
-      session.messages.push({ role: "user", text });
+      if (!skipPushUserMsg) {
+        session.messages.push({ role: "user", text });
+      }
       session.updatedAt = new Date().toISOString();
       saveChatsLocal();
-      if (customText === null) inputEl.value = "";
+      if (customText === null) {
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+      }
       renderGeminiChat();
       scrollChatToBottom();
 
-      const sendBtn = document.getElementById("chatSendBtn");
-      sendBtn.disabled = true;
+      geminiAbortController = new AbortController();
+      setChatSendButtonThinkingState(true);
 
       const area = document.getElementById("chatMessagesArea");
       const typingDiv = document.createElement("div");
@@ -3922,6 +3971,7 @@
         const res = await fetch(acc.url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: geminiAbortController.signal,
           body: JSON.stringify({
             action: "gemini_chat",
             token: acc.token,
@@ -3945,27 +3995,71 @@
         session.updatedAt = new Date().toISOString();
         saveChatsLocal();
       } catch (err) {
-        session.messages.push({
-          role: "ai",
-          text: "エラーが発生しました: " + err.message,
-          actions: [],
-          applied: false
-        });
-        saveChatsLocal();
+        if (err.name === "AbortError") {
+          session.messages.push({
+            role: "ai",
+            text: "（生成を停止しました）",
+            actions: [],
+            applied: false
+          });
+          saveChatsLocal();
+        } else {
+          session.messages.push({
+            role: "ai",
+            text: "エラーが発生しました: " + err.message,
+            actions: [],
+            applied: false
+          });
+          saveChatsLocal();
+        }
       } finally {
-        sendBtn.disabled = false;
+        geminiAbortController = null;
+        setChatSendButtonThinkingState(false);
         renderGeminiChat();
         scrollChatToBottom();
       }
     }
 
-    document.getElementById("chatSendBtn").addEventListener("click", () => sendGeminiMessage(null));
-    document.getElementById("chatInputField").addEventListener("keydown", e => {
-      if (e.key === "Enter" && !e.isComposing) {
-        e.preventDefault();
-        sendGeminiMessage(null);
+    document.getElementById("chatSendBtn").addEventListener("click", () => {
+      if (isGeminiThinking) {
+        if (geminiAbortController) geminiAbortController.abort();
+        return;
       }
+      sendGeminiMessage(null);
     });
+
+    function openChatMessageEditModal(msgIndex) {
+      const session = getOrCreateCurrentChatSession();
+      const targetMsg = session.messages[msgIndex];
+      if (!targetMsg || targetMsg.role !== "user") return;
+
+      openModal("メッセージを編集して再送信", `
+        <div class="field-group">
+          <label>メッセージ内容（改行可）</label>
+          <textarea id="mEditChatText" class="std-input" rows="4" style="resize:vertical; line-height:1.45;">${escapeHtml(targetMsg.text)}</textarea>
+        </div>
+        <div style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;">
+          ※保存するとこのメッセージ以降の返信をやり直します。
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">再送信する</button>
+        </div>
+      `, () => {
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          const updatedText = document.getElementById("mEditChatText").value.trim();
+          if (!updatedText) return showToast("メッセージを入力してください");
+          session.messages = session.messages.slice(0, msgIndex + 1);
+          session.messages[msgIndex].text = updatedText;
+          if (msgIndex === 0) {
+            session.title = updatedText.slice(0, 18) + (updatedText.length > 18 ? "..." : "");
+          }
+          closeModal();
+          sendGeminiMessage(updatedText, true);
+        };
+      });
+    }
 
     function renderGeminiChat() {
       const area = document.getElementById("chatMessagesArea");
@@ -3992,6 +4086,76 @@
         area.appendChild(welcome);
         return;
       }
+
+      session.messages.forEach((msg, idx) => {
+        const row = document.createElement("div");
+        row.className = "chat-bubble-row " + (msg.role === "user" ? "user" : "ai");
+
+        const msgWrap = document.createElement("div");
+        msgWrap.className = "chat-msg-wrap " + (msg.role === "user" ? "user" : "ai");
+
+        if (msg.role === "user") {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "chat-edit-pencil";
+          editBtn.title = "メッセージを編集";
+          editBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px; height:12px;">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+          `;
+          editBtn.addEventListener("click", () => openChatMessageEditModal(idx));
+          msgWrap.appendChild(editBtn);
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble " + (msg.role === "user" ? "user" : "ai");
+        bubble.style.whiteSpace = "pre-wrap";
+        bubble.textContent = msg.text;
+        msgWrap.appendChild(bubble);
+        row.appendChild(msgWrap);
+
+        if (msg.role === "ai" && Array.isArray(msg.actions) && msg.actions.length > 0) {
+          const actionCard = document.createElement("div");
+          actionCard.className = "chat-action-card";
+
+          const itemsHtml = msg.actions.map(a => `<div>・${escapeHtml(a.label || a.categoryName || "家計簿データの更新")}</div>`).join("");
+          actionCard.innerHTML = `
+            <div class="chat-action-title">家計簿・予算への反映確認</div>
+            <div class="chat-action-list">${itemsHtml}</div>
+            <div class="chat-action-btns">
+              <button type="button" class="chat-confirm-btn" ${msg.applied ? "disabled" : ""}>
+                ${msg.applied ? "✓ 反映しました" : "確認して反映する"}
+              </button>
+            </div>
+          `;
+
+          const confirmBtn = actionCard.querySelector(".chat-confirm-btn");
+          if (!msg.applied) {
+            confirmBtn.addEventListener("click", async () => {
+              confirmBtn.disabled = true;
+              confirmBtn.textContent = "反映中...";
+              try {
+                await applyGeminiActions(msg.actions);
+                session.messages[idx].applied = true;
+                saveChatsLocal();
+                renderGeminiChat();
+                showToast("家計簿・予算に反映しました");
+              } catch (err) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "確認して反映する";
+                showToast("反映に失敗しました: " + err.message);
+              }
+            });
+          }
+
+          row.appendChild(actionCard);
+        }
+
+        area.appendChild(row);
+      });
+    }
 
       session.messages.forEach((msg, idx) => {
         const row = document.createElement("div");
