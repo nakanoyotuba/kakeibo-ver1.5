@@ -6192,10 +6192,11 @@
       };
     }
 
-    const _origRenderSettings = renderSettings;
-
+     const _origRenderSettings = renderSettings;
     renderSettings = function() {
+      splitNotifyAndPredictCards();
       _origRenderSettings();
+      splitNotifyAndPredictCards();
       injectSecuritySettingsCard();
     };
 
