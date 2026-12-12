@@ -1542,11 +1542,13 @@
       if (searchBtn) searchBtn.remove();
       editModal.classList.remove("open");
 
-      if (returnToMonthHistoryOnClose) {
+           if (returnToMonthHistoryOnClose) {
         returnToMonthHistoryOnClose = false;
-        setTimeout(() => {
-          openMonthHistoryModal();
-        }, 40);
+        editModal.classList.add("no-anim");
+        openMonthHistoryModal();
+        requestAnimationFrame(() => {
+          editModal.classList.remove("no-anim");
+        });
       }
     }
 
