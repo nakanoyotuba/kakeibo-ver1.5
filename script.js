@@ -4618,11 +4618,23 @@
             <select id="mCardPayDay" class="std-input">
               ${buildDayOptionsHtml(curPayDay, "末日")}
             </select>
-          </div>
+                   </div>
         </div>
-             <div class="field-group" style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="field-group">
+          <label>引き落とし口座（支払日に自動減算）</label>
+          <select id="mCardBank" class="std-input">
+            <option value="">（口座と連動しない）</option>
+            ${(meta.bankBalances || []).map(b => `
+              <option value="${b.id}" ${b.id === (card?.paymentBankId || "") ? "selected" : ""}>
+                ${escapeHtml(b.name)} (${formatYen(b.amount)})
+              </option>
+            `).join("")}
+          </select>
+        </div>
+        <div class="field-group" style="display:flex; justify-content:space-between; align-items:center;">
           <div>
             <label style="margin:0;">分割払い設定を有効にする</label>
+
             <div style="font-size:0.72rem; color:var(--muted);">オンにすると入力時に支払い回数を選べます</div>
           </div>
           <label class="ios-switch">
