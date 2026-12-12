@@ -2830,10 +2830,16 @@
       });
     }
 
-    // 年間支出予定カードのメイン描画
+    // 年間支出予定カードのメイン描画（予算管理タブ側へ移植・ドーナツ左＋バー右レイアウト）
     function renderAnnualPlan() {
       const cardEl = document.getElementById("annualPlanCard");
       if (!cardEl) return;
+
+      // ホーム画面から予算管理タブ（#view-history）内へ移動
+      const budgetView = document.getElementById("view-history");
+      if (budgetView && cardEl.parentElement !== budgetView) {
+        budgetView.appendChild(cardEl);
+      }
 
       const yearStr = selectedPlanYear;
       const yearShort = yearStr.slice(-2);
@@ -2854,6 +2860,8 @@
       let annualDebtTotal = 0;
       let elapsedDebtTotal = 0;
       let annualForecastExpenseTotal = 0;
+      let futureMonthCount = 0;
+      const catSumMap = {};
 
       const monthlyRows = [];
 
@@ -2865,6 +2873,15 @@
         const mMinExpense = mFixed + monthlyDebtAmt + mCats;
 
         const isElapsedMonth = yearNum < curYearNum || (yearNum === curYearNum && m < curMonthNum);
+        if (!isElapsedMonth) futureMonthCount++;
+
+        (mData.categories || []).forEach(ev => {
+          const amt = Number(ev.amount || 0);
+          if (amt <= 0) return;
+          const catKey = ev.categoryName || "その他支出";
+          catSumMap[catKey] = (catSumMap[catKey] || 0) + amt;
+        });
+
         const mActualVarExpense = transactions
           .filter(t => t.date.startsWith(ym) && t.type === "expense" && t.includeInCalc !== false)
           .reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2893,7 +2910,12 @@
         });
       }
 
-      // 確定・最低支出（固定費＋負債＋イベント）
+      if (futureMonthCount > 0) {
+        forecastStats.categoryAverages.forEach(avgItem => {
+          catSumMap[avgItem.category] = (catSumMap[avgItem.category] || 0) + (avgItem.monthlyAvg * futureMonthCount);
+        });
+      }
+
       const annualMinExpenseTotal = annualFixedTotal + annualPlannedCatsTotal + annualDebtTotal;
 
       const yearTxs = transactions.filter(t => t.date.startsWith(yearStr) && t.includeInCalc !== false);
@@ -2912,6 +2934,29 @@
       const incPct = incDenom > 0 ? Math.min(100, Math.round((actualYearIncome / incDenom) * 100)) : 0;
       const fixPct = fixDenom > 0 ? Math.min(100, Math.round((elapsedFixedTotal / fixDenom) * 100)) : 0;
       const expPct = expDenom > 0 ? Math.min(100, Math.round((actualYearExpense / expDenom) * 100)) : 0;
+
+      // 左側ドーナツグラフ用のデータ生成（予定収入に対する支出構成＋残りのお金）
+      const totalPlannedOut = annualFixedTotal + annualDebtTotal + Object.values(catSumMap).reduce((s, v) => s + v, 0);
+      const remainingPlanned = incDenom - totalPlannedOut;
+      const surplusPlanned = Math.max(0, remainingPlanned);
+
+      const annualDonutItems = [];
+      if (annualFixedTotal > 0) {
+        annualDonutItems.push({ name: "固定費", amount: annualFixedTotal, color: plan.bars.fixed.color || "#6366f1" });
+      }
+      if (annualDebtTotal > 0) {
+        annualDonutItems.push({ name: "負債返済", amount: annualDebtTotal, color: "#f43f5e" });
+      }
+      Object.entries(catSumMap)
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([catName, amount]) => {
+          if (amount <= 0) return;
+          const catObj = (meta.expenseCategories || []).find(c => c.name === catName);
+          annualDonutItems.push({ name: catName, amount, color: catObj ? catObj.color : "#64748b" });
+        });
+      if (surplusPlanned > 0) {
+        annualDonutItems.push({ name: "残りのお金", amount: surplusPlanned, color: "#34d399" });
+      }
 
       const yearOptions = [];
       for (let y = curYearNum - 2; y <= curYearNum + 5; y++) {
@@ -3029,12 +3074,6 @@
             <span class="triangle-icon ${isAnnualPlanOpen ? "open" : ""}">▶</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="icon-btn" id="openAnnualPlanDonutBtn" title="年間予定の円グラフを表示" style="width:34px; height:34px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:17px; height:17px;">
-                <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
-                <path d="M22 12A10 10 0 0 0 12 2v10z"/>
-              </svg>
-            </button>
             <label class="icon-btn" style="width:34px; height:34px; position:relative; font-size:0.84rem; font-weight:800; color:var(--primary); background:var(--primary-soft); border-color:#bfdbfe; cursor:pointer;" title="年を選択（${yearStr}年）">
               <span>${yearShort}</span>
               <select id="annualPlanYearSelect" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">
@@ -3050,51 +3089,44 @@
           </div>
         </div>
 
-        <div class="summary-box" id="openForecastDetailBox" style="margin-bottom: 12px; cursor: pointer;">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; margin-bottom:4px;">
-            <span style="color:var(--muted);">年間最低支出（確定ベース）</span>
-            <strong style="font-variant-numeric:tabular-nums;">${formatYen(annualMinExpenseTotal)}</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
-            <span style="color:var(--primary); font-weight:700;">過去平均込み 年間支出予測 <span style="font-size:0.72rem;">▶</span></span>
-            <strong style="color:var(--primary); font-variant-numeric:tabular-nums;">${formatYen(annualForecastExpenseTotal)}</strong>
-          </div>
-        </div>
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
+          <div id="annualPlanInlineDonut" style="position: relative; width: 132px; height: 132px; flex-shrink: 0; cursor: pointer;" title="タップして年間収支バランスの詳細を表示"></div>
 
-        <div style="display: grid; gap: 11px;">
-          <div>
-            <div class="budget-top">
-              <span class="item-name">${escapeHtml(plan.bars.income.name)}</span>
-              <span style="font-size:0.82rem; font-weight:700; font-variant-numeric:tabular-nums;">
-                ${formatYen(actualYearIncome)} <span style="color:var(--muted);">/ ${formatYen(incDenom)}</span>
-              </span>
+          <div style="flex: 1; min-width: 0; display: grid; gap: 10px;">
+            <div>
+              <div class="budget-top" style="margin-bottom: 3px;">
+                <span class="item-name" style="font-size: 0.78rem;">${escapeHtml(plan.bars.income.name)}</span>
+                <span style="font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums;">
+                  ${formatYen(actualYearIncome)} <span style="color:var(--muted);">/ ${formatYen(incDenom)}</span>
+                </span>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${incPct}%; background: ${plan.bars.income.color};"></div>
+              </div>
             </div>
-            <div class="budget-bar-track">
-              <div class="budget-bar-fill" style="width: ${incPct}%; background: ${plan.bars.income.color};"></div>
-            </div>
-          </div>
 
-          <div>
-            <div class="budget-top">
-              <span class="item-name">${escapeHtml(plan.bars.fixed.name)}</span>
-              <span style="font-size:0.82rem; font-weight:700; font-variant-numeric:tabular-nums;">
-                ${formatYen(elapsedFixedTotal)} <span style="color:var(--muted);">/ ${formatYen(fixDenom)}</span>
-              </span>
+            <div>
+              <div class="budget-top" style="margin-bottom: 3px;">
+                <span class="item-name" style="font-size: 0.78rem;">${escapeHtml(plan.bars.fixed.name)}</span>
+                <span style="font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums;">
+                  ${formatYen(elapsedFixedTotal)} <span style="color:var(--muted);">/ ${formatYen(fixDenom)}</span>
+                </span>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${fixPct}%; background: ${plan.bars.fixed.color};"></div>
+              </div>
             </div>
-            <div class="budget-bar-track">
-              <div class="budget-bar-fill" style="width: ${fixPct}%; background: ${plan.bars.fixed.color};"></div>
-            </div>
-          </div>
 
-          <div>
-            <div class="budget-top">
-              <span class="item-name">${escapeHtml(plan.bars.expense.name)}</span>
-              <span style="font-size:0.82rem; font-weight:700; font-variant-numeric:tabular-nums;">
-                ${formatYen(actualYearExpense)} <span style="color:var(--muted);">/ ${formatYen(expDenom)}</span>
-              </span>
-            </div>
-            <div class="budget-bar-track">
-              <div class="budget-bar-fill" style="width: ${expPct}%; background: ${plan.bars.expense.color};"></div>
+            <div id="openForecastDetailRow" style="cursor: pointer;" title="タップして支出予測の内訳を表示">
+              <div class="budget-top" style="margin-bottom: 3px;">
+                <span class="item-name" style="font-size: 0.78rem;">${escapeHtml(plan.bars.expense.name)} <span style="font-size: 0.68rem; color: var(--primary);">▶</span></span>
+                <span style="font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums;">
+                  ${formatYen(actualYearExpense)} <span style="color:var(--muted);">/ ${formatYen(expDenom)}</span>
+                </span>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${expPct}%; background: ${plan.bars.expense.color};"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -3102,7 +3134,25 @@
         ${monthsHtml}
       `;
 
-      document.getElementById("openForecastDetailBox").addEventListener("click", () => {
+      // 左側のドーナツグラフ描画（中央テキスト: 残り金額 / 予定収入）
+      renderDonutChart("annualPlanInlineDonut", annualDonutItems, "", 132, 16);
+      const inlineCenter = document.querySelector("#annualPlanInlineDonut .donut-center");
+      if (inlineCenter) {
+        inlineCenter.innerHTML = `
+          <div style="font-size: 0.78rem; font-weight: 800; color: ${remainingPlanned < 0 ? "var(--expense)" : "var(--text)"}; font-variant-numeric: tabular-nums; line-height: 1.2;">
+            ${formatYen(remainingPlanned)}
+          </div>
+          <div style="font-size: 0.66rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px;">
+            /${formatYen(incDenom)}
+          </div>
+        `;
+      }
+
+      document.getElementById("annualPlanInlineDonut").addEventListener("click", () => {
+        openAnnualPlanDonutModal(yearStr);
+      });
+
+      document.getElementById("openForecastDetailRow").addEventListener("click", () => {
         openForecastDetailModal(yearStr, forecastStats, monthlyRows, annualMinExpenseTotal, annualForecastExpenseTotal);
       });
 
@@ -3112,10 +3162,6 @@
           openPlanMonths = {};
         }
         renderAnnualPlan();
-      });
-
-      document.getElementById("openAnnualPlanDonutBtn").addEventListener("click", () => {
-        openAnnualPlanDonutModal(yearStr);
       });
 
       document.getElementById("annualPlanYearSelect").addEventListener("change", e => {
