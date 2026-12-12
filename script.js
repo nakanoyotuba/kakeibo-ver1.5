@@ -4607,8 +4607,14 @@
       }
     }
 
-    // ========== 6. 設定描画 ==========
-       document.querySelectorAll("#view-settings .collapsible-header").forEach(header => {
+     // ========== 6. 設定描画 ==========
+    document.querySelectorAll("#view-settings .collapsible-header").forEach(header => {
+      const titleEl = header.querySelector(".card-title") || header.firstElementChild;
+      const triEl = header.querySelector(".triangle-icon");
+      if (titleEl && triEl && titleEl.contains(triEl)) {
+        titleEl.appendChild(triEl);
+      }
+
       header.addEventListener("click", () => {
         const targetId = header.dataset.accTarget;
         const body = document.getElementById(targetId);
