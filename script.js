@@ -111,6 +111,7 @@
     assetHistory: {},
     assetChangeLogs: [],
     annualPlans: {},
+    savingGoals: [],
           assetSettings: {
       deductDebtFromTotal: false,
       includeDebtInBudgetChart: false,
