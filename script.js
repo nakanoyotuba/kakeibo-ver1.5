@@ -288,8 +288,17 @@
       .ios-slider { position: absolute; cursor: pointer; inset: 0; background-color: #e5e7eb; transition: .25s; border-radius: 999px; }
       .ios-slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 2px; bottom: 2px; background-color: #ffffff; transition: .25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.22); }
            .ios-switch input:checked + .ios-slider { background-color: #34c759; }
-      .ios-switch input:checked + .ios-slider:before { transform: translateX(20px); }
-      #headerAccountSwitchBtn { border-radius: 999px !important; }
+            .ios-switch input:checked + .ios-slider:before { transform: translateX(20px); }
+      #headerAccountSwitchBtn {
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0;
+      }
       .chat-msg-wrap { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
       .chat-msg-wrap.user { justify-content: flex-end; }
       .chat-msg-wrap.ai { justify-content: flex-start; }
