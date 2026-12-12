@@ -4153,57 +4153,7 @@
             });
           }
 
-          row.appendChild(actionCard);
-        }
-
-        area.appendChild(row);
-      });
-    }
-
-      session.messages.forEach((msg, idx) => {
-        const row = document.createElement("div");
-        row.className = "chat-bubble-row " + (msg.role === "user" ? "user" : "ai");
-
-        const bubble = document.createElement("div");
-        bubble.className = "chat-bubble " + (msg.role === "user" ? "user" : "ai");
-        bubble.textContent = msg.text;
-        row.appendChild(bubble);
-
-        if (msg.role === "ai" && Array.isArray(msg.actions) && msg.actions.length > 0) {
-          const actionCard = document.createElement("div");
-          actionCard.className = "chat-action-card";
-
-          const itemsHtml = msg.actions.map(a => `<div>・${escapeHtml(a.label || a.categoryName || "家計簿データの更新")}</div>`).join("");
-          actionCard.innerHTML = `
-            <div class="chat-action-title">家計簿・予算への反映確認</div>
-            <div class="chat-action-list">${itemsHtml}</div>
-            <div class="chat-action-btns">
-              <button type="button" class="chat-confirm-btn" ${msg.applied ? "disabled" : ""}>
-                ${msg.applied ? "✓ 反映しました" : "確認して反映する"}
-              </button>
-            </div>
-          `;
-
-          const confirmBtn = actionCard.querySelector(".chat-confirm-btn");
-          if (!msg.applied) {
-            confirmBtn.addEventListener("click", async () => {
-              confirmBtn.disabled = true;
-              confirmBtn.textContent = "反映中...";
-              try {
-                await applyGeminiActions(msg.actions);
-                session.messages[idx].applied = true;
-                saveChatsLocal();
-                renderGeminiChat();
-                showToast("家計簿・予算に反映しました");
-              } catch (err) {
-                confirmBtn.disabled = false;
-                confirmBtn.textContent = "確認して反映する";
-                showToast("反映に失敗しました: " + err.message);
-              }
-            });
-          }
-
-          row.appendChild(actionCard);
+                row.appendChild(actionCard);
         }
 
         area.appendChild(row);
@@ -4211,6 +4161,7 @@
     }
 
     // ========== 5. 資産・負債描画 ==========
+
     document.getElementById("segAssetMode").addEventListener("click", () => {
       assetMode = "asset";
       document.getElementById("segAssetMode").classList.add("active");
