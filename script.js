@@ -665,17 +665,8 @@
         const payDay = Number(c.paymentDay || 0);
         const targetDay = payDay === 0 ? lastDayOfCurMonth : Math.min(payDay, lastDayOfCurMonth);
 
-        if (c.lastDeductedMonth !== currentYm && currentDay >= targetDay) {
-          const range = getCardBillingRangeForPayMonth(c, currentYm);
-          const autoAmount = transactions
-            .filter(t =>
-              t.type === "expense" &&
-              t.includeInCalc !== false &&
-              t.payment === c.name &&
-              t.date >= range.start &&
-              t.date <= range.end
-            )
-            .reduce((s, t) => s + Number(t.amount || 0), 0);
+              if (c.lastDeductedMonth !== currentYm && currentDay >= targetDay) {
+          const autoAmount = getCardAutoBillAmountForPayMonth(c, currentYm);
 
           const overrideKey = `${currentYm}_${c.id}`;
           const hasOverride = meta.prevCardOverrides && meta.prevCardOverrides[overrideKey] !== undefined;
