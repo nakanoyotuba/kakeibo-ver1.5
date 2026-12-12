@@ -1721,3 +1721,36 @@
       white-space: nowrap;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+    /* 下の重複ピルを完全に非表示にし、上のガラスピル1つだけにする */
+    .bottom-nav .nav-item,
+    .bottom-nav .nav-item.active,
+    .bottom-nav .nav-item:hover,
+    .bottom-nav .nav-item:focus {
+      background: transparent !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    /* 上のガラスピルが重なったタブのアイコン＆文字の強調表示 */
+    .bottom-nav .nav-item.active,
+    .bottom-nav .nav-item.lens-hover {
+      color: var(--primary) !important;
+      transform: scale(1.07);
+    }
+
+    .bottom-nav .nav-item.active svg,
+    .bottom-nav .nav-item.lens-hover svg {
+      fill: rgba(37, 99, 235, 0.2) !important;
+      stroke-width: 2.3 !important;
+    }
+
+    .bottom-nav .nav-item.gemini-item.active,
+    .bottom-nav .nav-item.gemini-item.lens-hover {
+      color: #4f46e5 !important;
+    }
+
+    .bottom-nav .nav-item.gemini-item.active svg,
+    .bottom-nav .nav-item.gemini-item.lens-hover svg {
+      fill: rgba(99, 102, 241, 0.24) !important;
+    }
