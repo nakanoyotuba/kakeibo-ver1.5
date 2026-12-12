@@ -315,7 +315,7 @@
       .ios-slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 2px; bottom: 2px; background-color: #ffffff; transition: .25s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.22); }
            .ios-switch input:checked + .ios-slider { background-color: #34c759; }
             .ios-switch input:checked + .ios-slider:before { transform: translateX(20px); }
-      #headerAccountSwitchBtn {
+        #headerAccountSwitchBtn {
         width: 36px !important;
         height: 36px !important;
         padding: 0 !important;
@@ -324,6 +324,31 @@
         align-items: center !important;
         justify-content: center !important;
         flex-shrink: 0;
+      }
+      #fabInputBtn {
+        background: #dbeafe !important;
+        color: #2563eb !important;
+        border: 1px solid #bfdbfe !important;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.16) !important;
+      }
+      #fabInputBtn svg {
+        stroke: #2563eb !important;
+      }
+      .bottom-nav-wrap, .bottom-nav {
+        padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+      }
+      .bottom-nav-inner {
+        border-radius: 999px !important;
+        background: rgba(255, 255, 255, 0.86) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        border: 1px solid rgba(226, 232, 240, 0.95) !important;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+        padding: 4px !important;
+      }
+      #navGlassPill {
+        border-radius: 999px !important;
+        background: rgba(37, 99, 235, 0.12) !important;
       }
       .chat-msg-wrap { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
       .chat-msg-wrap.user { justify-content: flex-end; }
