@@ -5912,9 +5912,115 @@
       }
     }
 
-      let isSecurityAccordionOpen = false;
+          let isNotifyAccordionOpen = false;
+    let isPredictAccordionOpen = false;
 
-       function injectSecuritySettingsCard() {
+    function splitNotifyAndPredictCards() {
+      const settingsView = document.getElementById("view-settings");
+      if (!settingsView) return;
+
+      const lineToggleEl = document.getElementById("toggleLineNotify");
+      const forecastSel = document.getElementById("forecastPeriodSelect");
+      const openReportsBtn = document.getElementById("openAiReportsBtn");
+      if (!lineToggleEl || !forecastSel) return;
+
+      // すでに分割済みならステータス表示だけ最新化して終了
+      if (document.getElementById("splitNotifyCard") && document.getElementById("splitPredictCard")) {
+        const npCfg = getNotifyPredictSettings();
+        const lineBadge = document.getElementById("lineStatusBadge");
+        if (lineBadge) {
+          const isConnected = Boolean(npCfg.lineEnabled && npCfg.lineChannelToken && npCfg.lineUserId);
+          lineBadge.textContent = isConnected ? "LINE連携中" : "LINE未連携";
+          lineBadge.style.color = isConnected ? "var(--income)" : "var(--muted)";
+        }
+        const periodBadge = document.getElementById("predictPeriodBadge");
+        if (periodBadge) {
+          periodBadge.textContent = npCfg.forecastMonths === "all" ? "全期間" : `直近${npCfg.forecastMonths || "3"}ヶ月`;
+        }
+        return;
+      }
+
+      const origCard = lineToggleEl.closest(".card");
+      if (!origCard || !origCard.parentElement) return;
+      const parentEl = origCard.parentElement;
+      const cardClassName = origCard.className;
+
+      // 元のカード内にあるLINE関連要素と予測・AIレポート関連要素を取得
+      const lineToggleRow = lineToggleEl.closest("div[style*='justify-content']") || lineToggleEl.parentElement?.parentElement;
+      const lineFieldsEl = document.getElementById("lineConfigFields");
+      const forecastRow = forecastSel.closest("div[style*='justify-content']") || forecastSel.parentElement;
+      const reportRow = openReportsBtn ? (openReportsBtn.closest(".summary-box") || openReportsBtn.parentElement) : null;
+
+      // 1. 「通知」カードを作成
+      const notifyCard = document.createElement("div");
+      notifyCard.id = "splitNotifyCard";
+      notifyCard.className = cardClassName;
+      notifyCard.innerHTML = `
+        <div class="card-header collapsible-header" id="splitNotifyHeader" style="cursor: pointer; margin-bottom: 0;">
+          <div class="card-title">
+            <span>通知</span>
+            <span class="triangle-icon">▶</span>
+          </div>
+          <span id="lineStatusBadge" style="font-size: 0.8rem; font-weight: 700; color: var(--muted);">LINE未連携</span>
+        </div>
+        <div id="splitNotifyBody" style="display: none; margin-top: 12px;"></div>
+      `;
+      const notifyBody = notifyCard.querySelector("#splitNotifyBody");
+      if (lineToggleRow) notifyBody.appendChild(lineToggleRow);
+      if (lineFieldsEl) notifyBody.appendChild(lineFieldsEl);
+
+      // 2. 「予測設定」カードを作成
+      const predictCard = document.createElement("div");
+      predictCard.id = "splitPredictCard";
+      predictCard.className = cardClassName;
+      predictCard.innerHTML = `
+        <div class="card-header collapsible-header" id="splitPredictHeader" style="cursor: pointer; margin-bottom: 0;">
+          <div class="card-title">
+            <span>予測設定</span>
+            <span class="triangle-icon">▶</span>
+          </div>
+          <span id="predictPeriodBadge" style="font-size: 0.8rem; font-weight: 700; color: var(--muted);">直近3ヶ月</span>
+        </div>
+        <div id="splitPredictBody" style="display: none; margin-top: 12px; display: none;"></div>
+      `;
+      const predictBody = predictCard.querySelector("#splitPredictBody");
+      const predictInnerWrap = document.createElement("div");
+      predictInnerWrap.style.cssText = "display: grid; gap: 10px;";
+      if (forecastRow) predictInnerWrap.appendChild(forecastRow);
+      if (reportRow) predictInnerWrap.appendChild(reportRow);
+      predictBody.appendChild(predictInnerWrap);
+
+      // 元の「通知・予測設定」カードの場所に2枚のカードを挿入し、元カードを削除
+      parentEl.insertBefore(notifyCard, origCard);
+      parentEl.insertBefore(predictCard, origCard);
+      origCard.remove();
+
+      // 開閉イベント設定
+      const notifyHeader = notifyCard.querySelector("#splitNotifyHeader");
+      const notifyTri = notifyHeader.querySelector(".triangle-icon");
+      notifyHeader.addEventListener("click", () => {
+        isNotifyAccordionOpen = !isNotifyAccordionOpen;
+        notifyBody.style.display = isNotifyAccordionOpen ? "block" : "none";
+        notifyHeader.style.marginBottom = isNotifyAccordionOpen ? "12px" : "0";
+        notifyHeader.classList.toggle("open", isNotifyAccordionOpen);
+        notifyTri.classList.toggle("open", isNotifyAccordionOpen);
+      });
+
+      const predictHeader = predictCard.querySelector("#splitPredictHeader");
+      const predictTri = predictHeader.querySelector(".triangle-icon");
+      predictHeader.addEventListener("click", () => {
+        isPredictAccordionOpen = !isPredictAccordionOpen;
+        predictBody.style.display = isPredictAccordionOpen ? "block" : "none";
+        predictHeader.style.marginBottom = isPredictAccordionOpen ? "12px" : "0";
+        predictHeader.classList.toggle("open", isPredictAccordionOpen);
+        predictTri.classList.toggle("open", isPredictAccordionOpen);
+      });
+    }
+
+    let isSecurityAccordionOpen = false;
+
+    function injectSecuritySettingsCard() {
+
       const verFooter = document.getElementById("appVersionFooter");
       const exportBtn = document.getElementById("exportJsonBtn") || document.getElementById("exportCsvBtn");
       const settingsView =
