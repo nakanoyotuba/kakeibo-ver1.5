@@ -1339,8 +1339,20 @@
           <line x1="4" y1="17" x2="14" y2="17"></line>
         </svg>
       `;
-      histBtn.addEventListener("click", openMonthHistoryModal);
-      monthTrigger.parentElement.insertBefore(histBtn, monthTrigger);
+           histBtn.addEventListener("click", openMonthHistoryModal);
+      const rightGroup = monthTrigger.parentElement;
+      rightGroup.style.display = "inline-flex";
+      rightGroup.style.alignItems = "center";
+      rightGroup.style.gap = "6px";
+      rightGroup.style.marginLeft = "auto";
+      const cardHeader = rightGroup.closest(".card-header") || rightGroup.parentElement;
+      if (cardHeader) {
+        cardHeader.style.display = "flex";
+        cardHeader.style.alignItems = "center";
+        cardHeader.style.justifyContent = "space-between";
+        cardHeader.style.width = "100%";
+      }
+      rightGroup.insertBefore(histBtn, monthTrigger);
     })();
 
     // スワイプ削除コンポーネント生成
