@@ -3226,10 +3226,18 @@
         return showToast("出金元の銀行口座を選択してください");
       }
 
+         const instSel = document.getElementById("cardInstallmentSelect");
+      const matchedCard = (meta.creditCards || []).find(c => c.name === selectedPaymentName);
+      const installments = (isExpense && !isBankDeduct && matchedCard && matchedCard.allowInstallments && instSel)
+        ? Math.max(1, Number(instSel.value || 1))
+        : 1;
+
       const memoText = isExpense ? document.getElementById("memoInput").value.trim() : "";
+      const instSuffix = installments > 1 ? `【${installments}回分割】` : "";
+      const baseMemoWithInst = memoText ? `${memoText} ${instSuffix}`.trim() : instSuffix;
       const finalMemo = isBankDeduct && targetBank
-        ? (memoText ? `${memoText}（出金: ${targetBank.name}）` : `出金: ${targetBank.name}`)
-        : memoText;
+        ? (baseMemoWithInst ? `${baseMemoWithInst}（出金: ${targetBank.name}）` : `出金: ${targetBank.name}`)
+        : baseMemoWithInst;
 
       const newTx = {
         id: Date.now().toString(),
@@ -3237,6 +3245,7 @@
         date: txDate,
         category: selectedCategoryName,
         payment: (isExpense && !isBankDeduct) ? selectedPaymentName : "",
+        installments: installments,
         amount: amount,
         memo: finalMemo,
         includeInCalc: isExpense ? document.getElementById("includeCalcInput").checked : true,
