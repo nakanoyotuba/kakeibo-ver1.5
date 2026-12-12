@@ -325,23 +325,40 @@
         justify-content: center !important;
         flex-shrink: 0;
       }
-      #fabInputBtn {
+         #fabInputBtn {
+        position: fixed !important;
+        right: 16px !important;
+        bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+        width: 52px !important;
+        height: 52px !important;
+        border-radius: 50% !important;
         background: #dbeafe !important;
         color: #2563eb !important;
         border: 1px solid #bfdbfe !important;
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.16) !important;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
+        z-index: 45 !important;
       }
       #fabInputBtn svg {
         stroke: #2563eb !important;
       }
       .bottom-nav-wrap, .bottom-nav {
-        padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        padding: 6px 14px max(10px, env(safe-area-inset-bottom)) !important;
+        display: flex !important;
+        justify-content: center !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
       }
       .bottom-nav-inner {
+        width: 100% !important;
+        max-width: 520px !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.86) !important;
-        backdrop-filter: blur(18px) !important;
-        -webkit-backdrop-filter: blur(18px) !important;
+        background: rgba(255, 255, 255, 0.88) !important;
+        backdrop-filter: blur(20px) !important;
+        -webkit-backdrop-filter: blur(20px) !important;
         border: 1px solid rgba(226, 232, 240, 0.95) !important;
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
         padding: 4px !important;
@@ -350,6 +367,7 @@
         border-radius: 999px !important;
         background: rgba(37, 99, 235, 0.12) !important;
       }
+
       .chat-msg-wrap { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
       .chat-msg-wrap.user { justify-content: flex-end; }
       .chat-msg-wrap.ai { justify-content: flex-start; }
