@@ -1930,7 +1930,125 @@
       });
     }
 
-       function renderHome() {
+           function openDayDiffBreakdownModal(dayDiff) {
+      const yesterdaySnap = meta.assetHistory?.[yesterdayStr] || null;
+      const yesterdayBreakdown = yesterdaySnap?.breakdown || {};
+      const currentAssets = getCombinedAssetsList();
+
+      const todayIncomeTxs = transactions.filter(
+        t => t.date === todayStr && t.type === "income" && t.includeInCalc !== false
+      );
+      const todayExpenseTxs = transactions.filter(
+        t => t.date === todayStr && t.type === "expense" && t.includeInCalc !== false
+      );
+
+      const diffItems = [];
+      const chartItems = [];
+
+      // 1. 今日の支出（計算対象ON）
+      todayExpenseTxs.forEach(t => {
+        const amt = Number(t.amount || 0);
+        if (amt <= 0) return;
+        const catObj = (meta.expenseCategories || []).find(c => c.name === t.category);
+        const col = catObj ? catObj.color : "#ef4444";
+        diffItems.push({
+          label: `${t.category}${t.memo ? `（${t.memo}）` : ""}`,
+          signedAmount: -amt,
+          color: col,
+          tag: "本日の支出"
+        });
+        chartItems.push({ name: t.category, amount: amt, color: col });
+      });
+
+      // 2. 今日の収入（計算対象ON）
+      todayIncomeTxs.forEach(t => {
+        const amt = Number(t.amount || 0);
+        if (amt <= 0) return;
+        const catObj = (meta.incomeCategories || []).find(c => c.name === t.category);
+        const col = catObj ? catObj.color : "#10b981";
+        diffItems.push({
+          label: `${t.category}${t.memo ? `（${t.memo}）` : ""}`,
+          signedAmount: amt,
+          color: col,
+          tag: "本日の収入"
+        });
+        chartItems.push({ name: t.category, amount: amt, color: col });
+      });
+
+      // 3. 昨日スナップショットがある場合は口座・資産残高の直接増減も抽出
+      if (yesterdaySnap) {
+        currentAssets.forEach(asset => {
+          const prevAmt = Number(yesterdayBreakdown[asset.name] ?? asset.amount);
+          const delta = Number(asset.amount) - prevAmt;
+          if (delta !== 0 && diffItems.length === 0) {
+            diffItems.push({
+              label: asset.name,
+              signedAmount: delta,
+              color: asset.color || "#3b82f6",
+              tag: "残高変動"
+            });
+            chartItems.push({ name: asset.name, amount: Math.abs(delta), color: asset.color || "#3b82f6" });
+          }
+        });
+      }
+
+      // 端数・その他調整分がある場合は補完
+      const explainedSum = diffItems.reduce((s, i) => s + i.signedAmount, 0);
+      const residual = Math.round(dayDiff - explainedSum);
+      if (residual !== 0) {
+        diffItems.push({
+          label: "残高調整・その他変動",
+          signedAmount: residual,
+          color: "#64748b",
+          tag: "調整"
+        });
+        chartItems.push({ name: "残高調整・その他", amount: Math.abs(residual), color: "#64748b" });
+      }
+
+      const absTotal = chartItems.reduce((s, c) => s + Number(c.amount || 0), 0);
+
+      let listHtml = "";
+      if (diffItems.length === 0) {
+        listHtml = `<div class="empty-box">前日からの資産変動はありません（¥0）</div>`;
+      } else {
+        listHtml = `<div class="breakdown-modal-list">` + diffItems.map(item => {
+          const pct = absTotal > 0 ? Math.round((Math.abs(item.signedAmount) / absTotal) * 1000) / 10 : 0;
+          const valColor = item.signedAmount > 0 ? "var(--income)" : (item.signedAmount < 0 ? "var(--expense)" : "var(--text)");
+          return `
+            <div class="breakdown-modal-row" style="cursor: default;">
+              <div class="breakdown-modal-top">
+                <div class="item-left" style="min-width:0;">
+                  <span class="color-dot" style="background: ${item.color};"></span>
+                  <span class="item-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(item.label)}</span>
+                  <span class="badge-off">${escapeHtml(item.tag)}</span>
+                </div>
+                <div class="item-right">
+                  <span style="color: ${valColor};">${formatSignedYen(item.signedAmount)}</span>
+                  <span class="pct-pill">${pct}%</span>
+                </div>
+              </div>
+              <div class="budget-bar-track">
+                <div class="budget-bar-fill" style="width: ${Math.min(100, pct)}%; background: ${item.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      openModal("前日比の内訳", `
+        <div class="donut-wrap large" id="modalDayDiffDonut"></div>
+        ${listHtml}
+      `, () => {
+        renderDonutChart("modalDayDiffDonut", chartItems, "前日比", 256, 30);
+        const centerVal = document.querySelector("#modalDayDiffDonut .donut-center-value");
+        if (centerVal) {
+          centerVal.textContent = formatSignedYen(dayDiff);
+          centerVal.style.color = dayDiff > 0 ? "var(--income)" : (dayDiff < 0 ? "var(--expense)" : "var(--text)");
+        }
+      });
+    }
+
+    function renderHome() {
       const currentAcc = getActiveAccount();
       const accSwitchBtn = document.getElementById("headerAccountSwitchBtn");
       if (accSwitchBtn) {
