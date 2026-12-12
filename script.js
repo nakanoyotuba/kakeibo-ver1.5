@@ -1696,17 +1696,9 @@
       prevCardBreakdownEl.innerHTML = "";
       let totalPrevCardPayment = 0;
 
-             registeredCards.forEach(c => {
+                  registeredCards.forEach(c => {
           const range = getCardBillingRangeForPayMonth(c, selectedMonth);
-          const autoAmount = transactions
-            .filter(t =>
-              t.type === "expense" &&
-              t.includeInCalc !== false &&
-              t.payment === c.name &&
-              t.date >= range.start &&
-              t.date <= range.end
-            )
-            .reduce((s, t) => s + Number(t.amount), 0);
+          const autoAmount = getCardAutoBillAmountForPayMonth(c, selectedMonth);
 
           const overrideKey = `${selectedMonth}_${c.id}`;
 
