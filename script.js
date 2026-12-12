@@ -4084,10 +4084,15 @@
 
       const goals = Array.isArray(meta.savingGoals) ? meta.savingGoals : [];
 
+            const sampleHeader = document.querySelector("#view-gemini header, #view-settings header, #view-assets header, .app-header, .top-header");
+      const headerClass = sampleHeader ? sampleHeader.className : "app-header";
+
       root.innerHTML = `
-        <div style="text-align: center; font-size: 1.05rem; font-weight: 800; color: var(--text); padding: 4px 0 12px;">
-          予算管理
-        </div>
+        <header class="${headerClass}" style="position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; min-height: 52px; margin: -12px -14px 14px; padding: 10px 16px; background: rgba(248, 250, 252, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);">
+          <div style="font-size: 1.02rem; font-weight: 800; color: var(--text); letter-spacing: 0.02em;">
+            予算管理
+          </div>
+        </header>
 
         <div class="card" style="margin-bottom: 14px;">
           <div class="card-header" style="margin-bottom: 10px;">
