@@ -725,8 +725,10 @@
       const targetBtn = navTabButtons.find(b => b.dataset.tab === tabName) || navTabButtons[0];
       if (!targetBtn) return;
 
-      const x = targetBtn.offsetLeft;
-      const w = targetBtn.offsetWidth;
+      const innerRect = navInnerEl.getBoundingClientRect();
+      const btnRect = targetBtn.getBoundingClientRect();
+      const x = btnRect.left - innerRect.left;
+      const w = btnRect.width;
       if (w <= 0) return;
 
       if (instant) {
@@ -745,18 +747,23 @@
         activeMainTab = target;
       }
       const highlightTab = target === "input" ? activeMainTab : target;
-      navTabButtons.forEach(b => {
-        b.classList.remove("lens-hover");
-        b.classList.toggle("active", b.dataset.tab === highlightTab);
-      });
-      updateNavGlassPillToTab(highlightTab, false);
 
+      // 先に画面と＋ボタンの表示状態を切り替えてタブバーの最終幅を確定させる
       document.querySelectorAll(".tab-view").forEach(v => {
         v.classList.toggle("active", v.id === `view-${target}`);
       });
 
       fabInputBtn.classList.toggle("hidden", target === "input" || target === "gemini");
       chatInputBar.classList.toggle("visible", target === "gemini");
+
+      navTabButtons.forEach(b => {
+        b.classList.remove("lens-hover");
+        b.classList.toggle("active", b.dataset.tab === highlightTab);
+      });
+
+      // レイアウト確定直後にピルを正しい位置へ移動（Geminiタブ切替時の横幅変化に対応）
+      updateNavGlassPillToTab(highlightTab, false);
+      requestAnimationFrame(() => updateNavGlassPillToTab(highlightTab, false));
 
       renderAll();
       if (target === "gemini") {
@@ -770,18 +777,20 @@
 
       let isTouching = false;
       let hasDragged = false;
+      let ignoreNextClick = false;
       let startX = 0;
       let lastX = 0;
       let lastTime = 0;
       let velocityX = 0;
       let currentHoverTab = activeMainTab;
 
-      function getClosestTabByCenter(centerX) {
+      function getClosestTabByClientX(clientX) {
         let bestBtn = navTabButtons[0];
         let minDist = Infinity;
         navTabButtons.forEach(btn => {
-          const btnCenter = btn.offsetLeft + btn.offsetWidth / 2;
-          const dist = Math.abs(centerX - btnCenter);
+          const r = btn.getBoundingClientRect();
+          const btnCenter = r.left + r.width / 2;
+          const dist = Math.abs(clientX - btnCenter);
           if (dist < minDist) {
             minDist = dist;
             bestBtn = btn;
@@ -791,30 +800,28 @@
       }
 
       function moveGlassToPointer(clientX, stretchAmount = 0) {
-        const rect = navInnerEl.getBoundingClientRect();
-        const sampleBtn = navTabButtons[0];
-        const baseW = sampleBtn ? sampleBtn.offsetWidth : (rect.width / 5);
-        const relX = clientX - rect.left;
+        const innerRect = navInnerEl.getBoundingClientRect();
+        const hoveredBtn = getClosestTabByClientX(clientX);
+        const baseW = hoveredBtn ? hoveredBtn.getBoundingClientRect().width : (innerRect.width / 5);
+        const relX = clientX - innerRect.left;
 
         // 端からはみ出さないようにラバーバンド制限
         const minLeft = 0;
-        const maxLeft = Math.max(0, rect.width - baseW);
+        const maxLeft = Math.max(0, innerRect.width - baseW);
         let targetLeft = relX - baseW / 2;
         if (targetLeft < minLeft) {
-          targetLeft = minLeft + (targetLeft - minLeft) * 0.25;
+          targetLeft = minLeft + (targetLeft - minLeft) * 0.22;
         } else if (targetLeft > maxLeft) {
-          targetLeft = maxLeft + (targetLeft - maxLeft) * 0.25;
+          targetLeft = maxLeft + (targetLeft - maxLeft) * 0.22;
         }
 
-        // 指を乗せた瞬間に少し大きく膨らみ、速く動かすほど液体のように横へ伸びる
+        // 指を乗せた瞬間に少し膨らみ、速く動かすほど液体のように横へ伸びる
         const stretchX = 1.13 + Math.min(0.18, Math.abs(stretchAmount) * 0.09);
         const squashY = 1.11 - Math.min(0.06, Math.abs(stretchAmount) * 0.03);
 
         navGlassPill.style.width = `${baseW}px`;
         navGlassPill.style.transform = `translate3d(${targetLeft}px, 0, 0) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)})`;
 
-        // レンズの下にあるタブをリアルタイムに拡大・ハイライト
-        const hoveredBtn = getClosestTabByCenter(targetLeft + baseW / 2);
         if (hoveredBtn) {
           const nextTab = hoveredBtn.dataset.tab;
           if (nextTab !== currentHoverTab) {
@@ -838,7 +845,8 @@
         lastX = clientX;
         lastTime = performance.now();
         velocityX = 0;
-        currentHoverTab = activeMainTab;
+        const hitBtn = getClosestTabByClientX(clientX);
+        currentHoverTab = hitBtn ? hitBtn.dataset.tab : activeMainTab;
         navGlassPill.classList.add("dragging");
         moveGlassToPointer(clientX, 0);
       }
@@ -860,13 +868,21 @@
       function onPointerEnd() {
         if (!isTouching) return;
         isTouching = false;
+        ignoreNextClick = true;
+        setTimeout(() => { ignoreNextClick = false; }, 350);
+
         navGlassPill.classList.remove("dragging");
         navTabButtons.forEach(b => b.classList.remove("lens-hover"));
 
         const targetTab = currentHoverTab || activeMainTab;
-        if (targetTab !== activeMainTab || document.getElementById("view-input")?.classList.contains("active")) {
+        const isInputOpen = document.getElementById("view-input")?.classList.contains("active");
+
+        if (targetTab !== activeMainTab || isInputOpen) {
           switchTab(targetTab);
         } else {
+          navTabButtons.forEach(b => {
+            b.classList.toggle("active", b.dataset.tab === targetTab);
+          });
           updateNavGlassPillToTab(targetTab, false);
         }
       }
@@ -884,7 +900,7 @@
       navInnerEl.addEventListener("touchend", () => onPointerEnd());
       navInnerEl.addEventListener("touchcancel", () => onPointerEnd());
 
-      // PCブラウザでのマウスドラッグ確認にも対応
+      // PCブラウザでのマウス操作にも対応
       navInnerEl.addEventListener("mousedown", e => {
         if (e.button === 0) onPointerStart(e.clientX);
       });
@@ -895,9 +911,10 @@
         if (isTouching) onPointerEnd();
       });
 
+      // キーボード操作やタッチ以外のクリック用フォールバック
       navTabButtons.forEach(btn => {
         btn.addEventListener("click", () => {
-          if (hasDragged) return;
+          if (hasDragged || ignoreNextClick) return;
           switchTab(btn.dataset.tab);
         });
       });
