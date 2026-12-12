@@ -1447,6 +1447,8 @@
     const modalTitle = document.getElementById("modalTitle");
     const modalBody = document.getElementById("modalBody");
 
+        let returnToMonthHistoryOnClose = false;
+
     function openModal(title, html, onBind) {
       modalTitle.textContent = title;
       modalBody.innerHTML = html;
@@ -1454,10 +1456,17 @@
       if (onBind) onBind();
     }
 
-       function closeModal() {
+    function closeModal() {
       const searchBtn = document.getElementById("modalChatSearchToggleBtn");
       if (searchBtn) searchBtn.remove();
       editModal.classList.remove("open");
+
+      if (returnToMonthHistoryOnClose) {
+        returnToMonthHistoryOnClose = false;
+        setTimeout(() => {
+          openMonthHistoryModal();
+        }, 40);
+      }
     }
 
     document.getElementById("closeModalBtn").addEventListener("click", closeModal);
