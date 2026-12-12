@@ -1186,7 +1186,7 @@
 
       const [y, m] = selectedMonth.split("-").map(Number);
       const shortMonthLabel = String(m);
-      const homeLabelEl = document.getElementById("homeMonthLabel");
+          const homeLabelEl = document.getElementById("homeMonthLabel");
       if (homeLabelEl) {
         homeLabelEl.textContent = shortMonthLabel;
         const circleTrigger = homeLabelEl.closest("label, .icon-btn, button") || homeLabelEl.parentElement;
@@ -1198,9 +1198,18 @@
             rightGroup.style.display = "inline-flex";
             rightGroup.style.alignItems = "center";
             rightGroup.style.gap = "6px";
+            rightGroup.style.marginLeft = "auto";
+            const cardHeader = rightGroup.closest(".card-header") || rightGroup.parentElement;
+            if (cardHeader) {
+              cardHeader.style.display = "flex";
+              cardHeader.style.alignItems = "center";
+              cardHeader.style.justifyContent = "space-between";
+              cardHeader.style.width = "100%";
+            }
           }
         }
       }
+
       const histLabelEl = document.getElementById("historyMonthLabel");
       if (histLabelEl) {
         histLabelEl.textContent = (y === today.getFullYear()) ? `${m}月` : `${y}年${m}月`;
