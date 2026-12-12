@@ -486,7 +486,7 @@
           start: `${cy}-${String(cm).padStart(2, "0")}-01`,
           end: `${cy}-${String(cm).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`
         };
-      } else {
+          } else {
         const prevDate = new Date(cy, cm - 2, closingDay + 1);
         const startStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}-${String(prevDate.getDate()).padStart(2, "0")}`;
         const maxDayInCloseMonth = new Date(cy, cm, 0).getDate();
@@ -494,6 +494,50 @@
         const endStr = `${cy}-${String(cm).padStart(2, "0")}-${String(actualCloseDay).padStart(2, "0")}`;
         return { start: startStr, end: endStr };
       }
+    }
+
+    function addMonthsToYm(ym, addMonths) {
+      const [y, m] = ym.split("-").map(Number);
+      const d = new Date(y, (m - 1) + addMonths, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getTxFirstPayMonth(card, txDateStr) {
+      const [ty, tm, td] = txDateStr.split("-").map(Number);
+      const closingDay = Number(card.closingDay || 0);
+      const offset = Number(card.paymentMonthOffset) === 2 ? 2 : 1;
+      let closeYm = `${ty}-${String(tm).padStart(2, "0")}`;
+      if (closingDay > 0 && td > closingDay) {
+        closeYm = addMonthsToYm(closeYm, 1);
+      }
+      return addMonthsToYm(closeYm, offset);
+    }
+
+    function getCardAutoBillAmountForPayMonth(card, payMonthStr) {
+      const range = getCardBillingRangeForPayMonth(card, payMonthStr);
+      let sum = 0;
+
+      transactions.forEach(t => {
+        if (t.type !== "expense" || t.includeInCalc === false || t.payment !== card.name) return;
+        const count = Math.max(1, Number(t.installments || 1));
+        const totalAmt = Number(t.amount || 0);
+
+        if (count === 1) {
+          if (t.date >= range.start && t.date <= range.end) {
+            sum += totalAmt;
+          }
+        } else {
+          const firstPayYm = getTxFirstPayMonth(card, t.date);
+          const lastPayYm = addMonthsToYm(firstPayYm, count - 1);
+          if (payMonthStr >= firstPayYm && payMonthStr <= lastPayYm) {
+            const perMonth = Math.floor(totalAmt / count);
+            const remainder = totalAmt - perMonth * count;
+            sum += (payMonthStr === firstPayYm) ? (perMonth + remainder) : perMonth;
+          }
+        }
+      });
+
+      return sum;
     }
 
             function adjustBankBalanceById(bankId, deltaAmount, reason = "取引による自動変動") {
