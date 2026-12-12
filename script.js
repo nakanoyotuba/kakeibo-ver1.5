@@ -3793,93 +3793,160 @@
       });
     }
 
+       function openSavingGoalModal(goalObj) {
+      const isNew = !goalObj;
+      const defColor = goalObj?.color || "#3b82f6";
+
+      openModal(isNew ? "目標を追加" : "目標を編集", `
+        <div class="field-group">
+          <label>目標の項目名</label>
+          <input type="text" id="mGoalName" class="std-input" value="${escapeHtml(goalObj?.name || "")}" placeholder="例: 海外旅行資金、貯金、パソコン購入" />
+        </div>
+        <div class="field-group">
+          <label>目標金額（円）</label>
+          <input type="number" inputmode="numeric" id="mGoalAmount" class="std-input" value="${goalObj ? goalObj.amount : ""}" placeholder="例: 300000" />
+        </div>
+        <div class="field-group">
+          <label>色</label>
+          ${buildColorPickerHtml(defColor)}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
+          <button type="button" class="btn-save" id="mSave">保存</button>
+        </div>
+      `, () => {
+        const getColor = bindColorPicker(defColor);
+        document.getElementById("mCancel").onclick = closeModal;
+        document.getElementById("mSave").onclick = () => {
+          const name = document.getElementById("mGoalName").value.trim();
+          const amount = Math.max(0, Math.round(Number(document.getElementById("mGoalAmount").value || 0)));
+          if (!name) return alert("目標の項目名を入力してください");
+          if (amount <= 0) return alert("目標金額を入力してください");
+
+          if (!Array.isArray(meta.savingGoals)) meta.savingGoals = [];
+          if (isNew) {
+            meta.savingGoals.push({
+              id: "goal_" + Date.now(),
+              name,
+              amount,
+              color: getColor()
+            });
+          } else {
+            goalObj.name = name;
+            goalObj.amount = amount;
+            goalObj.color = getColor();
+          }
+          saveMetaLocalAndCloud();
+          closeModal();
+          renderHistory();
+          showToast(isNew ? "目標を追加しました" : "目標を更新しました");
+        };
+      });
+    }
+
     function renderHistory() {
-      const monthTxs = transactions
-        .filter(t => t.date.startsWith(selectedMonth))
-        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-
-      document.getElementById("historyCountBadge").textContent = `${monthTxs.length}件`;
-      const container = document.getElementById("historyContainer");
-      container.innerHTML = "";
-
-      if (monthTxs.length === 0) {
-        container.innerHTML = `<div class="card empty-box">この月の記録はまだありません</div>`;
-        return;
+      // タブバーの「履歴」ボタンの表示を「予算管理」へ更新
+      const budgetNavBtn = document.querySelector('.nav-item[data-tab="history"]');
+      if (budgetNavBtn && !budgetNavBtn.dataset.budgetRenamed) {
+        budgetNavBtn.dataset.budgetRenamed = "1";
+        const svgEl = budgetNavBtn.querySelector("svg");
+        if (svgEl) {
+          svgEl.innerHTML = `
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+          `;
+        }
+        const labelEl = budgetNavBtn.querySelector("span, .nav-label") || Array.from(budgetNavBtn.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
+        if (labelEl) {
+          if (labelEl.nodeType === 3) labelEl.textContent = "予算管理";
+          else labelEl.textContent = "予算管理";
+        }
       }
 
-      const groups = {};
-      monthTxs.forEach(tx => {
-        if (!groups[tx.date]) groups[tx.date] = [];
-        groups[tx.date].push(tx);
+      const viewEl = document.getElementById("view-history");
+      if (!viewEl) return;
+
+      // 既存の履歴用要素を隠す（年間支出予定カードは残す）
+      const annualCard = document.getElementById("annualPlanCard");
+      Array.from(viewEl.children).forEach(ch => {
+        if (ch.id !== "budgetManageRoot" && ch.id !== "annualPlanCard") {
+          ch.style.display = "none";
+        }
       });
 
-      Object.entries(groups).forEach(([dateStr, list]) => {
-        const dayTotal = list
-          .filter(t => t.type === "expense" && t.includeInCalc !== false)
-          .reduce((s, t) => s + Number(t.amount), 0);
+      let root = document.getElementById("budgetManageRoot");
+      if (!root) {
+        root = document.createElement("div");
+        root.id = "budgetManageRoot";
+        if (annualCard && annualCard.parentElement === viewEl) {
+          viewEl.insertBefore(root, annualCard);
+        } else {
+          viewEl.prepend(root);
+        }
+      }
 
-        const groupCard = document.createElement("div");
-        groupCard.className = "history-group";
+      const goals = Array.isArray(meta.savingGoals) ? meta.savingGoals : [];
 
-        const band = document.createElement("div");
-        band.className = "history-date-band";
-        band.innerHTML = `
-          <span>${formatDateJa(dateStr)}</span>
-          <span>${dayTotal > 0 ? "-" + formatYen(dayTotal) : ""}</span>
-        `;
-        groupCard.appendChild(band);
+      root.innerHTML = `
+        <div style="text-align: center; font-size: 1.05rem; font-weight: 800; color: var(--text); padding: 4px 0 12px;">
+          予算管理
+        </div>
 
-        list.forEach(tx => {
-          const color = getCategoryColor(tx.category, tx.type);
-          const offBadge = tx.includeInCalc === false ? `<span class="badge-off">対象外</span>` : "";
-          const pendingBadge = (tx.type === "income" && tx.targetBankId && tx.appliedToBank === false) ? `<span class="badge-bank">入金予定</span>` : "";
-          const subText = [tx.payment, tx.memo].filter(Boolean).join(" ・ ");
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="card-header" style="margin-bottom: 10px;">
+            <div class="card-title"><span>目標</span></div>
+            <button type="button" class="icon-btn" id="budgetGeminiAssistBtn" title="Gemini AI（次回アップデートで連携予定）" style="width: 34px; height: 34px; color: var(--primary); background: var(--primary-soft); border-color: #bfdbfe;">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width: 17px; height: 17px;">
+                <path d="M12 2C12.4 7.2 16.8 11.6 22 12C16.8 12.4 12.4 16.8 12 22C11.6 16.8 7.2 12.4 2 12C7.2 11.6 11.6 7.2 12 2Z"/>
+              </svg>
+            </button>
+          </div>
 
+          <div id="savingGoalsList" style="display: grid; gap: 8px;"></div>
+
+          <button type="button" id="addSavingGoalBtn" style="width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1.5px dashed #cbd5e1; background: #f8fafc; color: var(--primary); font-size: 0.84rem; font-weight: 700; cursor: pointer;">
+            ＋ 目標を追加
+          </button>
+        </div>
+      `;
+
+      const listEl = document.getElementById("savingGoalsList");
+      if (goals.length === 0) {
+        listEl.innerHTML = `<div class="empty-box" style="padding: 14px;">設定されている目標はまだありません</div>`;
+      } else {
+        goals.forEach(g => {
           const row = createSwipeItem({
             innerHtml: `
               <div class="item-left">
-                <span class="color-dot" style="background: ${color};"></span>
-                <div style="min-width:0;">
-                  <div class="item-name">${escapeHtml(tx.category)} ${offBadge} ${pendingBadge}</div>
-                  ${subText ? `<div class="item-sub">${escapeHtml(subText)}</div>` : ""}
-                </div>
+                <span class="color-dot" style="background: ${g.color || '#3b82f6'};"></span>
+                <span class="item-name">${escapeHtml(g.name)}</span>
               </div>
-              <div class="item-right" style="color: ${tx.type === 'expense' ? 'var(--text)' : 'var(--income)'};">
-                ${tx.type === "expense" ? "" : "+"}${formatYen(tx.amount)}
+              <div class="item-right" style="font-weight: 800; font-variant-numeric: tabular-nums;">
+                ${formatYen(g.amount)}
               </div>
             `,
-            onTap: () => openTxEditModal(tx),
-            onDelete: async () => {
-              let metaChanged = false;
-              if (tx.type === "expense" && BANK_DEDUCT_CATEGORIES.has(tx.category) && tx.sourceBankId) {
-                adjustBankBalanceById(tx.sourceBankId, Number(tx.amount || 0));
-                metaChanged = true;
-              }
-              if (shouldDeductCashAsset(tx)) {
-                adjustCashAsset(Number(tx.amount || 0));
-                metaChanged = true;
-              }
-              if (tx.type === "income" && tx.targetBankId && tx.appliedToBank !== false) {
-                adjustBankBalanceById(tx.targetBankId, -Number(tx.amount || 0));
-                metaChanged = true;
-              }
-              if (metaChanged) saveMetaLocalAndCloud();
-
-              transactions = transactions.filter(x => x.id !== tx.id);
-              saveTransactionsLocal();
-              renderAll();
-              const acc = getActiveAccount();
-              if (acc && acc.url && acc.token) {
-                postToGas({ action: "delete", id: tx.id }).catch(() => {});
-              }
-              showToast("削除しました");
+            onTap: () => openSavingGoalModal(g),
+            onDelete: () => {
+              meta.savingGoals = meta.savingGoals.filter(x => x.id !== g.id);
+              saveMetaLocalAndCloud();
+              renderHistory();
+              showToast("目標を削除しました");
             }
           });
-          groupCard.appendChild(row);
+          listEl.appendChild(row);
         });
+      }
 
-        container.appendChild(groupCard);
+      document.getElementById("addSavingGoalBtn").addEventListener("click", () => {
+        openSavingGoalModal(null);
       });
+
+      document.getElementById("budgetGeminiAssistBtn").addEventListener("click", () => {
+        showToast("Gemini予算相談連携は次回アップデートで実装予定です");
+      });
+
+      renderAnnualPlan();
     }
 
     // ========== 4. Gemini チャット ==========
