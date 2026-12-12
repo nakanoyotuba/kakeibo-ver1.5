@@ -1245,8 +1245,10 @@
                   ${tx.type === "expense" ? "" : "+"}${formatYen(tx.amount)}
                 </div>
               `,
-              onTap: () => {
-                closeModal();
+                           onTap: () => {
+                returnToMonthHistoryOnClose = false;
+                editModal.classList.remove("open");
+                returnToMonthHistoryOnClose = true;
                 openTxEditModal(tx);
               },
               onDelete: async () => {
