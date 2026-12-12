@@ -5914,9 +5914,9 @@
 
       let isSecurityAccordionOpen = false;
 
-    function injectSecuritySettingsCard() {
+       function injectSecuritySettingsCard() {
       const verFooter = document.getElementById("appVersionFooter");
-      const exportBtn = document.getElementById("exportJsonBtn");
+      const exportBtn = document.getElementById("exportJsonBtn") || document.getElementById("exportCsvBtn");
       const settingsView =
         document.getElementById("view-settings") ||
         (verFooter ? verFooter.parentElement : null) ||
@@ -5924,8 +5924,8 @@
 
       if (!settingsView) return;
 
-      // 他の設定カードのクラス構成・配置に合わせて挿入
-      const sampleCard = settingsView.querySelector(".card");
+      const dataManageCard = exportBtn ? exportBtn.closest(".card") : null;
+      const sampleCard = dataManageCard || settingsView.querySelector(".card");
       const cardClassName = sampleCard ? sampleCard.className : "card";
       const targetParent = sampleCard ? sampleCard.parentElement : settingsView;
 
@@ -5934,11 +5934,14 @@
         card = document.createElement("div");
         card.id = "securityLockSettingsCard";
         card.className = cardClassName;
-        if (verFooter && verFooter.parentElement === targetParent) {
-          targetParent.insertBefore(card, verFooter);
-        } else {
-          targetParent.appendChild(card);
-        }
+      }
+
+      if (dataManageCard && dataManageCard.parentElement === targetParent) {
+        targetParent.insertBefore(card, dataManageCard);
+      } else if (verFooter && verFooter.parentElement === targetParent) {
+        targetParent.insertBefore(card, verFooter);
+      } else if (!card.parentElement) {
+        targetParent.appendChild(card);
       }
 
       const cfg = getAppLockConfig();
