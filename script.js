@@ -223,9 +223,10 @@
         color: c.color || "#3b82f6",
         closingDay: c.closingDay !== undefined ? Number(c.closingDay) : 0,
         paymentMonthOffset: c.paymentMonthOffset !== undefined ? Number(c.paymentMonthOffset) : 1,
-        paymentDay: c.paymentDay !== undefined ? Number(c.paymentDay) : 27,
+              paymentDay: c.paymentDay !== undefined ? Number(c.paymentDay) : 27,
         paymentBankId: c.paymentBankId || "",
-        lastDeductedMonth: c.lastDeductedMonth || ""
+        lastDeductedMonth: c.lastDeductedMonth || "",
+        allowInstallments: Boolean(c.allowInstallments)
       }));
 
       const fixedCosts = (Array.isArray(saved.fixedCosts) ? saved.fixedCosts : DEFAULT_META.fixedCosts).map(f => ({
