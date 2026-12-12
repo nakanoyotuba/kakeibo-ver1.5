@@ -6067,11 +6067,12 @@
       }
     });
 
-    selectedMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+       selectedMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
     updateDateDisplay();
     syncInputModeUI();
     processScheduledUpdates();
     setMonth(selectedMonth);
+    injectSecuritySettingsCard();
     showAppLockOverlay(true);
     fetchFromGas(true);
 
