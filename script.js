@@ -2869,8 +2869,38 @@
       const isBankDeduct = isExpense && BANK_DEDUCT_CATEGORIES.has(selectedCategoryName);
       document.getElementById("sourceBankRowWrap").style.display = isBankDeduct ? "block" : "none";
 
-      const payWrap = document.getElementById("paymentRowWrap");
-      if (payWrap) payWrap.style.display = isBankDeduct ? "none" : "block";
+           const payWrap = document.getElementById("paymentRowWrap");
+      if (payWrap) {
+        payWrap.style.display = isBankDeduct ? "none" : "block";
+        let instWrap = document.getElementById("cardInstallmentRowWrap");
+        if (!instWrap) {
+          instWrap = document.createElement("div");
+          instWrap.id = "cardInstallmentRowWrap";
+          instWrap.className = "field-group";
+          instWrap.style.cssText = "margin-top: 8px; display: none;";
+          instWrap.innerHTML = `
+            <label>支払い回数（分割払い）</label>
+            <select id="cardInstallmentSelect" class="std-input">
+              <option value="1">1回払い（一括）</option>
+              <option value="2">2回払い</option>
+              <option value="3">3回払い</option>
+              <option value="5">5回払い</option>
+              <option value="6">6回払い</option>
+              <option value="10">10回払い</option>
+              <option value="12">12回払い</option>
+              <option value="24">24回払い</option>
+            </select>
+          `;
+          payWrap.appendChild(instWrap);
+        }
+        const matchedCard = (meta.creditCards || []).find(c => c.name === selectedPaymentName);
+        const showInst = !isBankDeduct && Boolean(matchedCard && matchedCard.allowInstallments);
+        instWrap.style.display = showInst ? "block" : "none";
+        if (!showInst) {
+          const sel = document.getElementById("cardInstallmentSelect");
+          if (sel) sel.value = "1";
+        }
+      }
     }
 
     document.getElementById("clearIncomeDateBtn").addEventListener("click", () => {
