@@ -1696,10 +1696,7 @@
       prevCardBreakdownEl.innerHTML = "";
       let totalPrevCardPayment = 0;
 
-      if (registeredCards.length === 0) {
-        prevCardBreakdownEl.innerHTML = `<div class="card-breakdown-row" style="justify-content:center; color:var(--muted);">クレジットカードが未登録です</div>`;
-      } else {
-        registeredCards.forEach(c => {
+             registeredCards.forEach(c => {
           const range = getCardBillingRangeForPayMonth(c, selectedMonth);
           const autoAmount = transactions
             .filter(t =>
@@ -1712,6 +1709,7 @@
             .reduce((s, t) => s + Number(t.amount), 0);
 
           const overrideKey = `${selectedMonth}_${c.id}`;
+
           const hasOverride = meta.prevCardOverrides && meta.prevCardOverrides[overrideKey] !== undefined;
           const displayAmount = hasOverride ? Number(meta.prevCardOverrides[overrideKey]) : autoAmount;
           totalPrevCardPayment += displayAmount;
