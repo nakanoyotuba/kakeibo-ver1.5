@@ -5906,7 +5906,9 @@
       }
     }
 
-        function injectSecuritySettingsCard() {
+      let isSecurityAccordionOpen = false;
+
+    function injectSecuritySettingsCard() {
       const verFooter = document.getElementById("appVersionFooter");
       const exportBtn = document.getElementById("exportJsonBtn");
       const settingsView =
@@ -5916,95 +5918,110 @@
 
       if (!settingsView) return;
 
+      // 他の設定カードのクラス構成・配置に合わせて挿入
+      const sampleCard = settingsView.querySelector(".card");
+      const cardClassName = sampleCard ? sampleCard.className : "card";
+      const targetParent = sampleCard ? sampleCard.parentElement : settingsView;
+
       let card = document.getElementById("securityLockSettingsCard");
       if (!card) {
         card = document.createElement("div");
         card.id = "securityLockSettingsCard";
-        card.className = "card";
-        if (verFooter && verFooter.parentElement === settingsView) {
-          settingsView.insertBefore(card, verFooter);
+        card.className = cardClassName;
+        if (verFooter && verFooter.parentElement === targetParent) {
+          targetParent.insertBefore(card, verFooter);
         } else {
-          settingsView.appendChild(card);
+          targetParent.appendChild(card);
         }
       }
 
       const cfg = getAppLockConfig();
-      const statusLabel = cfg.enabled ? (cfg.webauthnCredId ? "PIN + Face ID有効" : "PINロック有効") : "オフ";
+      const statusLabel = cfg.enabled ? (cfg.webauthnCredId ? "有効（Face ID連携）" : "有効") : "オフ";
 
       card.innerHTML = `
-        <div class="card-header" style="margin-bottom: 10px;">
-          <div class="card-title"><span>🔒 アプリロック（パスワード・Face ID）</span></div>
-          <span style="font-size: 0.76rem; font-weight: 700; color: ${cfg.enabled ? 'var(--income)' : 'var(--muted)'};">${statusLabel}</span>
+        <div class="card-header collapsible-header ${isSecurityAccordionOpen ? "open" : ""}" id="securityAccordionHeader" style="cursor: pointer; margin-bottom: ${isSecurityAccordionOpen ? "12px" : "0"};">
+          <div class="card-title">
+            <span>Face IDとパスコード</span>
+            <span class="triangle-icon ${isSecurityAccordionOpen ? "open" : ""}">▶</span>
+          </div>
+          <span style="font-size: 0.8rem; font-weight: 700; color: ${cfg.enabled ? 'var(--income)' : 'var(--muted)'};">${statusLabel}</span>
         </div>
 
-        <div style="display: grid; gap: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <div style="font-size: 0.84rem; font-weight: 700;">起動時ロックを有効にする</div>
-              <div style="font-size: 0.72rem; color: var(--muted);">アプリを開いたときに認証を求めます</div>
+        <div id="securityAccordionBody" style="display: ${isSecurityAccordionOpen ? "block" : "none"};">
+          <div style="display: grid; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.84rem; font-weight: 700;">パスコードを要求</div>
+                <div style="font-size: 0.72rem; color: var(--muted);">アプリ起動時に認証を求めます</div>
+              </div>
+              <label class="ios-switch">
+                <input type="checkbox" id="toggleAppLockEnabled" ${cfg.enabled ? "checked" : ""} />
+                <span class="ios-slider"></span>
+              </label>
             </div>
-            <label class="ios-switch">
-              <input type="checkbox" id="toggleAppLockEnabled" ${cfg.enabled ? "checked" : ""} />
-              <span class="ios-slider"></span>
-            </label>
-          </div>
 
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn-secondary" id="setupLockPinBtn" style="flex: 1; font-size: 0.8rem;">
-              🔑 ${cfg.pinHash ? "パスワード変更" : "パスワード設定"}
-            </button>
-            <button type="button" class="btn-secondary" id="setupFaceIdBtn" style="flex: 1; font-size: 0.8rem; color: var(--primary);">
-              👤 ${cfg.webauthnCredId ? "Face ID再登録" : "Face IDを登録"}
-            </button>
-          </div>
-
-          ${cfg.webauthnCredId ? `
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted);">
-              <span>✓ この端末にFace ID / Touch IDが登録されています</span>
-              <button type="button" id="removeFaceIdBtn" style="border: none; background: none; color: var(--expense); font-size: 0.75rem; font-weight: 700; cursor: pointer;">解除</button>
+            <div class="grid-2col">
+              <button type="button" class="btn-secondary" id="setupLockPinBtn" style="font-size: 0.8rem;">
+                ${cfg.pinHash ? "パスコードを変更" : "パスコードをオンにする"}
+              </button>
+              <button type="button" class="btn-secondary" id="setupFaceIdBtn" style="font-size: 0.8rem; color: var(--primary);">
+                ${cfg.webauthnCredId ? "Face IDを再登録" : "Face IDを設定"}
+              </button>
             </div>
-          ` : ""}
 
-          <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px dashed var(--border);">
-            <span style="font-size: 0.8rem; font-weight: 700;">バックグラウンド復帰時の再ロック</span>
-            <select id="autoLockMinutesSelect" class="std-input" style="width: auto; padding: 6px 10px; font-size: 0.8rem;">
-              <option value="0" ${cfg.autoLockMinutes === 0 ? "selected" : ""}>すぐにロック</option>
-              <option value="1" ${cfg.autoLockMinutes === 1 ? "selected" : ""}>1分後</option>
-              <option value="5" ${cfg.autoLockMinutes === 5 ? "selected" : ""}>5分後</option>
-              <option value="-1" ${cfg.autoLockMinutes === -1 ? "selected" : ""}>しない</option>
-            </select>
+            ${cfg.webauthnCredId ? `
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); padding: 6px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border);">
+                <span>この端末のFace ID / Touch IDと連携中</span>
+                <button type="button" id="removeFaceIdBtn" style="border: none; background: none; color: var(--expense); font-size: 0.75rem; font-weight: 700; cursor: pointer;">解除</button>
+              </div>
+            ` : ""}
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px dashed var(--border);">
+              <span style="font-size: 0.8rem; font-weight: 700;">再ロックまでの時間</span>
+              <select id="autoLockMinutesSelect" class="std-input" style="width: auto; padding: 6px 10px; font-size: 0.8rem;">
+                <option value="0" ${cfg.autoLockMinutes === 0 ? "selected" : ""}>即時</option>
+                <option value="1" ${cfg.autoLockMinutes === 1 ? "selected" : ""}>1分後</option>
+                <option value="5" ${cfg.autoLockMinutes === 5 ? "selected" : ""}>5分後</option>
+                <option value="-1" ${cfg.autoLockMinutes === -1 ? "selected" : ""}>しない</option>
+              </select>
+            </div>
           </div>
         </div>
       `;
 
+      document.getElementById("securityAccordionHeader").onclick = () => {
+        isSecurityAccordionOpen = !isSecurityAccordionOpen;
+        injectSecuritySettingsCard();
+      };
+
       document.getElementById("setupLockPinBtn").onclick = () => {
-        openModal(cfg.pinHash ? "ロック用パスワードの変更" : "ロック用パスワードの設定", `
+        openModal(cfg.pinHash ? "パスコードを変更" : "パスコードを設定", `
           <div class="field-group">
-            <label>新しいパスワード（4桁以上の数字推奨）</label>
+            <label>新しいパスコード（4桁以上の数字）</label>
             <input type="password" inputmode="numeric" id="mNewPin1" class="std-input" placeholder="例: 1234" />
           </div>
           <div class="field-group">
             <label>確認のためもう一度入力</label>
-            <input type="password" inputmode="numeric" id="mNewPin2" class="std-input" placeholder="同じパスワードを入力" />
+            <input type="password" inputmode="numeric" id="mNewPin2" class="std-input" placeholder="同じパスコードを入力" />
           </div>
           <div class="btn-row">
             <button type="button" class="btn-secondary" id="mCancel">キャンセル</button>
-            <button type="button" class="btn-save" id="mSave">保存して有効化</button>
+            <button type="button" class="btn-save" id="mSave">保存</button>
           </div>
         `, () => {
           document.getElementById("mCancel").onclick = closeModal;
           document.getElementById("mSave").onclick = async () => {
             const p1 = document.getElementById("mNewPin1").value.trim();
             const p2 = document.getElementById("mNewPin2").value.trim();
-            if (p1.length < 4) return alert("4文字以上のパスワードを設定してください");
-            if (p1 !== p2) return alert("確認用パスワードが一致しません");
+            if (p1.length < 4) return alert("4文字以上のパスコードを設定してください");
+            if (p1 !== p2) return alert("確認用パスコードが一致しません");
             const latest = getAppLockConfig();
             latest.pinHash = await hashPinString(p1);
             latest.enabled = true;
             saveAppLockConfig(latest);
             closeModal();
             injectSecuritySettingsCard();
-            showToast("起動時パスワードロックを有効にしました");
+            showToast("パスコードを有効にしました");
           };
         });
       };
@@ -6019,13 +6036,13 @@
         latest.enabled = e.target.checked;
         saveAppLockConfig(latest);
         injectSecuritySettingsCard();
-        showToast(latest.enabled ? "アプリロックをオンにしました" : "アプリロックをオフにしました");
+        showToast(latest.enabled ? "パスコードをオンにしました" : "パスコードをオフにしました");
       };
 
       document.getElementById("setupFaceIdBtn").onclick = async () => {
         const latest = getAppLockConfig();
         if (!latest.pinHash) {
-          showToast("先にバックアップ用のパスワードを設定してください");
+          showToast("先にパスコードを設定してください");
           document.getElementById("setupLockPinBtn").click();
           return;
         }
@@ -6035,7 +6052,7 @@
           updated.enabled = true;
           saveAppLockConfig(updated);
           injectSecuritySettingsCard();
-          showToast("Face ID / Touch ID を登録しました");
+          showToast("Face IDを登録しました");
         } catch (err) {
           showToast("登録失敗: " + err.message);
         }
@@ -6052,11 +6069,11 @@
         };
       }
 
-       document.getElementById("autoLockMinutesSelect").onchange = e => {
+      document.getElementById("autoLockMinutesSelect").onchange = e => {
         const latest = getAppLockConfig();
         latest.autoLockMinutes = Number(e.target.value);
         saveAppLockConfig(latest);
-        showToast("自動再ロック設定を保存しました");
+        showToast("再ロック設定を保存しました");
       };
     }
 
