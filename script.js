@@ -713,18 +713,44 @@
       if (metaChanged) saveMetaLocalAndCloud();
     }
 
-    // タブ切り替え & FAB・チャット入力バー表示制御
-
+        // タブ切り替え & FAB・チャット入力バー表示制御（iOS Liquid Glass スライド追従対応）
     const fabInputBtn = document.getElementById("fabInputBtn");
     const chatInputBar = document.getElementById("chatInputBar");
+    const navInnerEl = document.querySelector(".bottom-nav-inner");
+    const navGlassPill = document.getElementById("navGlassPill");
+    const navTabButtons = Array.from(document.querySelectorAll(".nav-item[data-tab]"));
+
+    function updateNavGlassPillToTab(tabName, instant = false) {
+      if (!navGlassPill || !navInnerEl) return;
+      const targetBtn = navTabButtons.find(b => b.dataset.tab === tabName) || navTabButtons[0];
+      if (!targetBtn) return;
+
+      const x = targetBtn.offsetLeft;
+      const w = targetBtn.offsetWidth;
+      if (w <= 0) return;
+
+      if (instant) {
+        navGlassPill.style.transition = "none";
+      }
+      navGlassPill.style.width = `${w}px`;
+      navGlassPill.style.transform = `translate3d(${x}px, 0, 0) scale(1, 1)`;
+      if (instant) {
+        navGlassPill.offsetHeight; // reflow
+        navGlassPill.style.transition = "";
+      }
+    }
 
     function switchTab(target) {
       if (target !== "input") {
         activeMainTab = target;
       }
-      document.querySelectorAll(".nav-item[data-tab]").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === target);
+      const highlightTab = target === "input" ? activeMainTab : target;
+      navTabButtons.forEach(b => {
+        b.classList.remove("lens-hover");
+        b.classList.toggle("active", b.dataset.tab === highlightTab);
       });
+      updateNavGlassPillToTab(highlightTab, false);
+
       document.querySelectorAll(".tab-view").forEach(v => {
         v.classList.toggle("active", v.id === `view-${target}`);
       });
@@ -738,9 +764,150 @@
       }
     }
 
-    document.querySelectorAll(".nav-item[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
+    // 指のタッチ・スライドに追従する Liquid Glass ジェスチャー制御
+    (function setupLiquidGlassTabBar() {
+      if (!navInnerEl || !navGlassPill || navTabButtons.length === 0) return;
+
+      let isTouching = false;
+      let hasDragged = false;
+      let startX = 0;
+      let lastX = 0;
+      let lastTime = 0;
+      let velocityX = 0;
+      let currentHoverTab = activeMainTab;
+
+      function getClosestTabByCenter(centerX) {
+        let bestBtn = navTabButtons[0];
+        let minDist = Infinity;
+        navTabButtons.forEach(btn => {
+          const btnCenter = btn.offsetLeft + btn.offsetWidth / 2;
+          const dist = Math.abs(centerX - btnCenter);
+          if (dist < minDist) {
+            minDist = dist;
+            bestBtn = btn;
+          }
+        });
+        return bestBtn;
+      }
+
+      function moveGlassToPointer(clientX, stretchAmount = 0) {
+        const rect = navInnerEl.getBoundingClientRect();
+        const sampleBtn = navTabButtons[0];
+        const baseW = sampleBtn ? sampleBtn.offsetWidth : (rect.width / 5);
+        const relX = clientX - rect.left;
+
+        // 端からはみ出さないようにラバーバンド制限
+        const minLeft = 0;
+        const maxLeft = Math.max(0, rect.width - baseW);
+        let targetLeft = relX - baseW / 2;
+        if (targetLeft < minLeft) {
+          targetLeft = minLeft + (targetLeft - minLeft) * 0.25;
+        } else if (targetLeft > maxLeft) {
+          targetLeft = maxLeft + (targetLeft - maxLeft) * 0.25;
+        }
+
+        // 指を乗せた瞬間に少し大きく膨らみ、速く動かすほど液体のように横へ伸びる
+        const stretchX = 1.13 + Math.min(0.18, Math.abs(stretchAmount) * 0.09);
+        const squashY = 1.11 - Math.min(0.06, Math.abs(stretchAmount) * 0.03);
+
+        navGlassPill.style.width = `${baseW}px`;
+        navGlassPill.style.transform = `translate3d(${targetLeft}px, 0, 0) scale(${stretchX.toFixed(3)}, ${squashY.toFixed(3)})`;
+
+        // レンズの下にあるタブをリアルタイムに拡大・ハイライト
+        const hoveredBtn = getClosestTabByCenter(targetLeft + baseW / 2);
+        if (hoveredBtn) {
+          const nextTab = hoveredBtn.dataset.tab;
+          if (nextTab !== currentHoverTab) {
+            currentHoverTab = nextTab;
+            if (navigator.vibrate) {
+              try { navigator.vibrate(8); } catch (e) {}
+            }
+          }
+          navTabButtons.forEach(b => {
+            const isMatch = b.dataset.tab === nextTab;
+            b.classList.toggle("active", isMatch);
+            b.classList.toggle("lens-hover", isMatch);
+          });
+        }
+      }
+
+      function onPointerStart(clientX) {
+        isTouching = true;
+        hasDragged = false;
+        startX = clientX;
+        lastX = clientX;
+        lastTime = performance.now();
+        velocityX = 0;
+        currentHoverTab = activeMainTab;
+        navGlassPill.classList.add("dragging");
+        moveGlassToPointer(clientX, 0);
+      }
+
+      function onPointerMove(clientX) {
+        if (!isTouching) return;
+        const now = performance.now();
+        const dt = Math.max(1, now - lastTime);
+        const dx = clientX - lastX;
+        if (Math.abs(clientX - startX) > 6) {
+          hasDragged = true;
+        }
+        velocityX = dx / dt;
+        lastX = clientX;
+        lastTime = now;
+        moveGlassToPointer(clientX, velocityX);
+      }
+
+      function onPointerEnd() {
+        if (!isTouching) return;
+        isTouching = false;
+        navGlassPill.classList.remove("dragging");
+        navTabButtons.forEach(b => b.classList.remove("lens-hover"));
+
+        const targetTab = currentHoverTab || activeMainTab;
+        if (targetTab !== activeMainTab || document.getElementById("view-input")?.classList.contains("active")) {
+          switchTab(targetTab);
+        } else {
+          updateNavGlassPillToTab(targetTab, false);
+        }
+      }
+
+      navInnerEl.addEventListener("touchstart", e => {
+        if (e.touches.length > 0) onPointerStart(e.touches[0].clientX);
+      }, { passive: true });
+
+      navInnerEl.addEventListener("touchmove", e => {
+        if (!isTouching || e.touches.length === 0) return;
+        e.preventDefault();
+        onPointerMove(e.touches[0].clientX);
+      }, { passive: false });
+
+      navInnerEl.addEventListener("touchend", () => onPointerEnd());
+      navInnerEl.addEventListener("touchcancel", () => onPointerEnd());
+
+      // PCブラウザでのマウスドラッグ確認にも対応
+      navInnerEl.addEventListener("mousedown", e => {
+        if (e.button === 0) onPointerStart(e.clientX);
+      });
+      window.addEventListener("mousemove", e => {
+        if (isTouching) onPointerMove(e.clientX);
+      });
+      window.addEventListener("mouseup", () => {
+        if (isTouching) onPointerEnd();
+      });
+
+      navTabButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (hasDragged) return;
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        updateNavGlassPillToTab(activeMainTab, true);
+      });
+
+      requestAnimationFrame(() => updateNavGlassPillToTab(activeMainTab, true));
+    })();
 
     document.getElementById("closeInputBtn").addEventListener("click", () => {
       switchTab(activeMainTab || "home");
