@@ -356,9 +356,9 @@
         border-radius: 0 !important;
         box-shadow: none !important;
       }
-      .bottom-nav-inner {
+           .bottom-nav-inner {
         width: 100% !important;
-        max-width: 680px !important;
+        max-width: 520px !important;
         min-height: 62px !important;
         margin: 0 !important;
         border-radius: 999px !important;
@@ -370,11 +370,16 @@
         padding: 5px 6px !important;
         display: flex !important;
         align-items: center !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
       }
       .bottom-nav-inner .nav-item {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
         height: 50px !important;
-        padding: 4px 6px !important;
+        padding: 4px 2px !important;
       }
+
       #navGlassPill {
         top: 5px !important;
         bottom: 5px !important;
