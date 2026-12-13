@@ -325,28 +325,31 @@
         justify-content: center !important;
         flex-shrink: 0;
       }
-                    #fabInputBtn {
+      #fabInputBtn {
         position: fixed !important;
-        right: max(16px, calc((100vw - 520px) / 2)) !important;
-
-        bottom: calc(84px + env(safe-area-inset-bottom)) !important;
-        width: 52px !important;
-        height: 52px !important;
+        right: max(12px, calc((100vw - 560px) / 2)) !important;
+        bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+        width: 58px !important;
+        height: 58px !important;
         border-radius: 50% !important;
-        background: #dbeafe !important;
+        background: rgba(219, 234, 254, 0.72) !important;
+        backdrop-filter: blur(20px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
         color: #2563eb !important;
-        border: 1px solid #bfdbfe !important;
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
+        border: 1px solid rgba(191, 219, 254, 0.9) !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 8px 20px rgba(37, 99, 235, 0.2) !important;
         z-index: 45 !important;
       }
       #fabInputBtn svg {
+        width: 26px !important;
+        height: 26px !important;
         stroke: #2563eb !important;
       }
       .bottom-nav-wrap, .bottom-nav, nav.bottom-nav {
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        padding: 0 16px max(10px, env(safe-area-inset-bottom)) !important;
+        padding: 0 12px max(10px, env(safe-area-inset-bottom)) !important;
         display: flex !important;
         justify-content: center !important;
         background: none !important;
@@ -357,17 +360,17 @@
         border-radius: 0 !important;
         box-shadow: none !important;
       }
-           .bottom-nav-inner {
+      .bottom-nav-inner {
         width: 100% !important;
-        max-width: 520px !important;
+        max-width: 560px !important;
         min-height: 62px !important;
         margin: 0 !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.92) !important;
-        backdrop-filter: blur(20px) !important;
-        -webkit-backdrop-filter: blur(20px) !important;
-        border: 1px solid rgba(226, 232, 240, 0.95) !important;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+        background: rgba(255, 255, 255, 0.65) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.85) !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 8px 24px rgba(15, 23, 42, 0.1) !important;
         padding: 5px 6px !important;
         display: flex !important;
         align-items: center !important;
@@ -380,14 +383,18 @@
         height: 50px !important;
         padding: 4px 2px !important;
       }
-
       #navGlassPill {
         top: 5px !important;
         bottom: 5px !important;
         height: calc(100% - 10px) !important;
         border-radius: 999px !important;
-        background: rgba(37, 99, 235, 0.12) !important;
+        background: rgba(255, 255, 255, 0.55) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.85) !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 10px rgba(37, 99, 235, 0.12) !important;
       }
+
       .modal.no-anim, .modal.no-anim .modal-dialog, .modal.no-anim .modal-card, .modal.no-anim > div {
         transition: none !important;
         animation: none !important;
