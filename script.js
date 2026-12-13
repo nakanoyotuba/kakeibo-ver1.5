@@ -1364,21 +1364,16 @@
       `;
       histBtn.addEventListener("click", openMonthHistoryModal);
 
-      const rightGroup = monthTrigger.parentElement;
-      rightGroup.style.display = "inline-flex";
-      rightGroup.style.alignItems = "center";
-      rightGroup.style.gap = "6px";
-      rightGroup.style.marginLeft = "auto";
-
-      const cardHeader = rightGroup.closest(".card-header") || rightGroup.parentElement;
-      if (cardHeader) {
-        cardHeader.style.display = "flex";
-        cardHeader.style.alignItems = "center";
-        cardHeader.style.justifyContent = "space-between";
-        cardHeader.style.width = "100%";
+          const parentHeader = monthTrigger.parentElement;
+      let rightGroup = document.getElementById("homeMonthRightGroup");
+      if (!rightGroup) {
+        rightGroup = document.createElement("div");
+        rightGroup.id = "homeMonthRightGroup";
+        rightGroup.style.cssText = "display:inline-flex; align-items:center; gap:6px; margin-left:auto; flex-shrink:0;";
+        parentHeader.insertBefore(rightGroup, monthTrigger);
+        rightGroup.appendChild(histBtn);
+        rightGroup.appendChild(monthTrigger);
       }
-
-      rightGroup.insertBefore(histBtn, monthTrigger);
     })();
 
     // スワイプ削除コンポーネント生成
