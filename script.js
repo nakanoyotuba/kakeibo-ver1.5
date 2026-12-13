@@ -325,9 +325,10 @@
         justify-content: center !important;
         flex-shrink: 0;
       }
-                #fabInputBtn {
+                    #fabInputBtn {
         position: fixed !important;
-        right: max(16px, calc((100vw - 680px) / 2 + 16px)) !important;
+        right: max(16px, calc((100vw - 520px) / 2)) !important;
+
         bottom: calc(84px + env(safe-area-inset-bottom)) !important;
         width: 52px !important;
         height: 52px !important;
