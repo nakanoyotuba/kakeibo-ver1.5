@@ -332,7 +332,7 @@
         width: 58px !important;
         height: 58px !important;
         border-radius: 50% !important;
-        background: rgba(219, 234, 254, 0.72) !important;
+        background: rgba(219, 234, 254, 0.3) !important;
         backdrop-filter: blur(20px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
         color: #2563eb !important;
