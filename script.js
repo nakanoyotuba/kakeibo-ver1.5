@@ -349,7 +349,7 @@
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        padding: 0 12px max(10px, env(safe-area-inset-bottom)) !important;
+        padding: 0 15px max(10px, env(safe-area-inset-bottom)) !important;
         display: flex !important;
         justify-content: center !important;
         background: none !important;
